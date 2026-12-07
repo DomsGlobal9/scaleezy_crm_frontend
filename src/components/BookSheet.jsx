@@ -56,6 +56,9 @@ export default function BookSheet({ customer: given, appointment, staffNames = [
   const [workRef, setWorkRef] = useState(appointment?.work?.ref ?? '');
   const [day, setDay] = useState(start ? dayKey(start) : dayKey(new Date(Date.now() + 86_400_000)));
   const [time, setTime] = useState(start ? `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}` : '11:00');
+  // The day and time as the sheet opened: an edit that leaves them alone never sends a time (a phone on
+  // another clock would otherwise move the booking by the difference).
+  const [opened] = useState(() => ({ day, time }));
   const [minutes, setMinutes] = useState(appointment?.minutes ?? 30);
   const [staff, setStaff] = useState(appointment?.staff ?? '');
   const [note, setNote] = useState(appointment?.note ?? '');
@@ -105,8 +108,9 @@ export default function BookSheet({ customer: given, appointment, staffNames = [
     };
     try {
       if (editing) {
-        const { work: _w, ...rest } = body;
-        const r = await change.mutateAsync({ id: appointment.id, ...rest, ...(workRef !== (appointment.work?.ref ?? '') ? { work: body.work } : {}) });
+        const { work: _w, startsAt: _s, ...rest } = body;
+        const timeChanged = day !== opened.day || time !== opened.time;
+        const r = await change.mutateAsync({ id: appointment.id, ...rest, ...(timeChanged ? { startsAt: body.startsAt } : {}), ...(workRef !== (appointment.work?.ref ?? '') ? { work: body.work } : {}) });
         told(r, 'Saved.');
       } else {
         const r = await book.mutateAsync({ customerId: customer.id, ...body });

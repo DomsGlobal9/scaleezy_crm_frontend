@@ -202,6 +202,28 @@ async function main() {
     await page.getByTestId('customer-appointments').waitFor({ timeout: 8000 }).catch(() => {});
     check('...it opens Boutique work, which lists her appointments', await page.getByTestId('customer-appointments').isVisible() && /Trial/.test(await page.getByTestId('customer-appointments').innerText()));
 
+    console.log('\n5b. A phone on another clock changes only who it is with');
+    {
+      // The shop is on India time; this phone is on Dubai time (1 h 30 behind), so the sheet shows the trial at 11:00.
+      const away = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, timezoneId: 'Asia/Dubai' });
+      await away.addCookies([{ name: 'token', value: TOKEN, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
+      const p2 = await away.newPage();
+      await p2.goto(`${APP}/appointments?view=tomorrow`); await settle(p2);
+      await p2.getByTestId('appt').filter({ hasText: s.name }).getByTestId('appt-move').click();
+      await p2.getByTestId('book-staff').fill('Priya');
+      await p2.getByTestId('book-save').click();
+      await p2.getByTestId('book-sheet').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+      await away.close();
+      await page.goto(`${APP}/appointments?view=tomorrow`); await settle(page);
+      const card = await page.getByTestId('appt').filter({ hasText: s.name }).innerText().catch(() => '');
+      check('saved from a phone on Dubai time with only the staff changed: still 12:30 pm, now with Priya (the time is never moved by the phone\'s clock)', /12:30/.test(card) && /Priya/.test(card), card);
+      // Back to Meena for the checks after this one.
+      await page.getByTestId('appt').filter({ hasText: s.name }).getByTestId('appt-move').click();
+      await page.getByTestId('book-staff').fill('Meena');
+      await page.getByTestId('book-save').click();
+      await page.getByTestId('book-sheet').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+    }
+
     console.log('\n6. The lead after booking');
     await page.goto(`${APP}/leads?show=booked`); await settle(page);
     check('the lead is Booked now', await page.getByTestId('lead').filter({ hasText: `UI Lead Kavya ${STAMP}` }).isVisible());
