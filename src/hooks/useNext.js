@@ -50,6 +50,9 @@ const setting = (key) => ({
 export const parcelSetting = setting('parcel');
 export const duesSetting = setting('dues');
 export const referralSetting = setting('referral');
+/** Bag reminders and kept-order reminders (approved 7 Dec). */
+export const bagSetting = setting('bags');
+export const keptSetting = setting('kept');
 
 export const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 export const rupeesFromPaise = (p) => rupees((p ?? 0) / 100);

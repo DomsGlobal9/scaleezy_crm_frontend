@@ -57,3 +57,13 @@
 .nx-warn { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; border: 1px solid color-mix(in srgb, var(--accent-warning) 50%, transparent); background: color-mix(in srgb, var(--accent-warning) 9%, transparent); }
 
 .ld-visit { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--brand-ink); }
+
+/* Parcel steps, one tick each (7 Dec). */
+.nx-steps { border: 0; margin: 10px 0 4px; padding: 0; display: grid; gap: 8px; }
+.nx-steps legend { margin-bottom: 6px; font-weight: 600; }
+.nx-step { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 12px; cursor: pointer; min-height: 44px; }
+.nx-step input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--brand-solid); }
+.nx-step b { font-size: 14px; display: block; }
+.nx-step > span > span { display: block; color: var(--text-secondary); font-size: 13px; }
+.nx-step em { font-style: normal; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+@media (max-width: 480px) { .nx-step > span > span { display: none; } }

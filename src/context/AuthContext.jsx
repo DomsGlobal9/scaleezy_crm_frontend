@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
     try {
       const res = await api.get('/auth/session');
       if (res?.authenticated && res.user) {
-        setUser({ ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, inventory: res.client?.inventory !== false });
+        setUser({ ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, inventory: res.client?.inventory !== false, logistics: res.client?.logistics === true });
         setStatus('in');
       } else {
         setUser(null);
@@ -59,6 +59,8 @@ export function AuthProvider({ children }) {
     roles: user?.roles || [],
     // Does the shop have ScaleEzy Inventory? Without it, what only Inventory has (points, stock, bills, the door QR) is hidden.
     hasInventory: user ? user.inventory !== false : true,
+    // Does the client have ScaleEzy Logistics? Parcel features show only then (the owner, 7 Dec).
+    hasLogistics: user ? user.logistics === true : false,
     refresh: checkSession
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

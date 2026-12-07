@@ -1,15 +1,15 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { Loader2, Search } from 'lucide-react';
-import { api } from '../lib/api';
+import { enoughToSuggest, isNumberLike, KIND_WORDS, markDigits, useSettled, useSuggestions } from '../utils/suggest';
 import { formatPhone } from '../utils/phone';
-import { formatDay } from '../utils/dates';
 
 /**
- * The top bar's customer search (the mockup approved 29 Oct): a name, any part of a phone number, a
- * customer code, or the exact number of an order, invoice or old bill. The best five show as you type; Enter opens the one highlighted, or the full list on
- * All customers (?q=). "/" jumps here from anywhere that is not already a text box.
+ * The top bar's search (29 Oct; suggests as you type since 7 Dec, the rule every module follows): from 2 letters
+ * or 4 digits, a name, any part of a phone number (spaces, +91 and a leading 0 ignored), a code, or part of an
+ * order, invoice or old bill number. Up to 8, each saying what it is (a customer, a lead, a bill); "Nothing
+ * matches" when nothing does. Arrows and Enter open the one highlighted; Enter with none opens All customers
+ * (?q=). "/" jumps here from anywhere that is not already a text box.
  *
  * `onDone` closes the phone's search when something is opened.
  */
@@ -27,7 +27,6 @@ function Marked({ text, query }) {
 export default function CustomerSearch({ autoFocus = false, onDone, shortcut = false }) {
   const navigate = useNavigate();
   const [typed, setTyped] = useState('');
-  const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const input = useRef(null);
@@ -35,15 +34,9 @@ export default function CustomerSearch({ autoFocus = false, onDone, shortcut = f
   const listId = useId();
 
   // Asked when typing pauses: a phone number is ten keystrokes.
-  useEffect(() => { const t = setTimeout(() => setQuery(typed.trim()), 200); return () => clearTimeout(t); }, [typed]);
+  const query = useSettled(typed);
   useEffect(() => { setActive(-1); }, [query]);
-  const found = useQuery({
-    queryKey: ['customers', 'top-search', query],
-    queryFn: async () => (await api.get('/customers', { params: { search: query, page: 1, pageSize: 5 } })).data,
-    enabled: query.length >= 2,
-    placeholderData: keepPreviousData,
-    staleTime: 30_000
-  });
+  const found = useSuggestions(query);
 
   // "/" from anywhere, unless they are already typing somewhere.
   useEffect(() => {
@@ -59,48 +52,58 @@ export default function CustomerSearch({ autoFocus = false, onDone, shortcut = f
     return () => document.removeEventListener('mousedown', away);
   }, [open]);
 
-  const rows = query.length >= 2 ? (found.data?.customers ?? []) : [];
-  const total = found.data?.total ?? 0;
-  const digits = /^[\d\s+]+$/.test(query);
-  const finish = (to) => { setOpen(false); setTyped(''); setQuery(''); input.current?.blur(); navigate(to); onDone?.(); };
-  const openAll = () => query && finish(`/customers?q=${encodeURIComponent(query)}`);
+  const enough = enoughToSuggest(query);
+  const rows = enough ? (found.data?.items ?? []) : [];
+  const digits = isNumberLike(query);
+  // Nothing stays highlighted for the next search (typed again within the pause, the list would not change).
+  const finish = (to) => { setOpen(false); setTyped(''); setActive(-1); input.current?.blur(); navigate(to); onDone?.(); };
+  // What is in the box now, not what was settled a moment ago (Enter straight after typing).
+  const openAll = () => { const q = typed.trim(); if (q) finish(`/customers?q=${encodeURIComponent(q)}`); };
 
   const onKeyDown = (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive(a => Math.min(rows.length - 1, a + 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(-1, a - 1)); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0 && rows[active]) finish(`/customers/${rows[active].id}`); else openAll(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0 && rows[active]) finish(`/customers/${rows[active].customerId}`); else openAll(); }
     else if (e.key === 'Escape') { setOpen(false); input.current?.blur(); onDone?.(); }
   };
 
-  const showList = open && query.length >= 2;
+  const showList = open && enough;
   return (
     <div className="tb-search" ref={wrap}>
       <div className={`tb-field${open ? ' on' : ''}`}>
         <Search size={16} aria-hidden="true" />
         <input ref={input} type="search" value={typed} autoFocus={autoFocus} placeholder="Search: name, phone, code or bill number"
-          onChange={(e) => { setTyped(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKeyDown}
+          onChange={(e) => { setTyped(e.target.value); setActive(-1); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKeyDown}
           role="combobox" aria-label="Find a customer" aria-expanded={showList} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined} data-testid="top-search" />
-        {found.isFetching && query.length >= 2 ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : shortcut && !typed && <kbd aria-hidden="true">/</kbd>}
+        {found.isFetching && enough ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : shortcut && !typed && <kbd aria-hidden="true">/</kbd>}
       </div>
       {showList && (
-        <div className="tb-drop" role="listbox" id={listId} aria-label="Customers found" data-testid="top-search-results">
+        <div className="tb-drop" role="listbox" id={listId} aria-label="Found" data-testid="top-search-results">
           {found.isError ? <p className="tb-empty">The search did not work just now. Try again in a moment.</p>
-            : !found.isLoading && rows.length === 0 ? <p className="tb-empty">No customer matches "{query}".</p>
+            : !found.isLoading && rows.length === 0 ? <p className="tb-empty" data-testid="top-search-none">Nothing matches "{query}".</p>
             : rows.map((c, i) => (
-              <button key={c.id} id={`${listId}-${i}`} type="button" role="option" aria-selected={i === active} className={`tb-hit${i === active ? ' on' : ''}`}
-                onMouseEnter={() => setActive(i)} onClick={() => finish(`/customers/${c.id}`)}>
-                <span className="tb-av" aria-hidden="true">{initials(c.name)}</span>
+              <button key={`${c.kind}-${c.customerId}-${i}`} id={`${listId}-${i}`} type="button" role="option" aria-selected={i === active} className={`tb-hit${i === active ? ' on' : ''}`}
+                onMouseEnter={() => setActive(i)} onClick={() => finish(`/customers/${c.customerId}`)} data-kind={c.kind}>
+                <span className={`tb-av tb-av-${c.kind}`} aria-hidden="true">{c.kind === 'bill' ? '₹' : initials(c.title)}</span>
                 <span className="tb-who">
-                  <b><Marked text={c.name} query={digits ? '' : query} /></b>
-                  <small>{[c.matched, c.code, c.phone ? (digits ? formatPhone(c.phone) : `…${c.phone.replace(/\D/g, '').slice(-4)}`) : 'no phone'].filter(Boolean).join(' · ')}</small>
+                  <b>{c.kind === 'bill' ? <Marked text={c.title} query={query} /> : <Marked text={c.title} query={digits ? '' : query} />}</b>
+                  <small>{c.phone && digits ? <><PhoneMarked phone={formatPhone(c.phone)} typed={query} /> · </> : null}{c.line}</small>
                 </span>
-                <span className="tb-when">{c.lastVisit ? `Last visit ${formatDay(c.lastVisit)}` : 'Not yet'}</span>
+                <span className="tb-kind">{KIND_WORDS[c.kind] ?? 'Customer'}</span>
               </button>
             ))}
-          {rows.length > 0 && <button type="button" className="tb-all" onClick={openAll}>See all {total.toLocaleString('en-IN')} {total === 1 ? 'customer' : 'customers'} for "{query}" ›</button>}
+          {rows.length > 0 && <button type="button" className="tb-all" onClick={openAll}>All customers for "{query}" ›</button>}
+          {rows.length > 0 && <p className="tb-keys" aria-hidden="true">↑ ↓ to move · Enter to open · Esc to close</p>}
         </div>
       )}
     </div>
   );
+}
+
+/** A phone with the typed digits marked, wherever they sit in it. */
+function PhoneMarked({ phone, typed }) {
+  const at = markDigits(phone, typed);
+  if (!at) return phone;
+  return <>{phone.slice(0, at.from)}<mark>{phone.slice(at.from, at.to)}</mark>{phone.slice(at.to)}</>;
 }

@@ -2,11 +2,11 @@ import { useAuth } from '../context/AuthContext';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ChevronRight, Gift, HandCoins, Loader2, PackageCheck, Shirt, Star, ThumbsUp, UserRoundCheck } from 'lucide-react';
+import { ChevronRight, Gift, HandCoins, Loader2, PackageCheck, PackageOpen, Shirt, ShoppingBag, Star, ThumbsUp, UserRoundCheck } from 'lucide-react';
 import { useArrivalsSettings, useFeedbackSettings, useReviewAskSettings, useSaveArrivals, useSaveFeedback, useSaveReviewAsk, useSaveWinback, useWinbackSettings } from '../hooks/useMessages';
 import Select from './common/Select';
-import { Parcel, Dues, Referral } from './NextSettings';
-import { parcelSetting, duesSetting, referralSetting } from '../hooks/useNext';
+import { Parcel, Dues, Referral, Bags, Kept } from './NextSettings';
+import { parcelSetting, duesSetting, referralSetting, bagSetting, keptSetting } from '../hooks/useNext';
 import { HowItWorks, Lede, SidePanel, filled } from './SettingsHelp';
 import LoadFailed from './LoadFailed';
 
@@ -21,30 +21,36 @@ const ALL_MESSAGES = [
   { key: 'review-ask', title: 'Ask online customers to rate what they bought', plain: 'After an online order arrives, one message asks them to rate it.', icon: Star },
   { key: 'arrivals', title: 'New in their size and colour', plain: 'When new pieces arrive, customers who would want them hear first, with a photo.', icon: Shirt },
   { key: 'winback', title: 'Win back regulars', plain: 'A good customer who stopped coming gets one offer to come back.', icon: UserRoundCheck },
-  { key: 'parcel', title: 'Parcel updates', plain: 'Online buyers hear when their parcel ships and when it arrives.', icon: PackageCheck },
+  { key: 'parcel', title: 'Parcel updates', plain: 'Online buyers hear where their parcel is, and if anything goes wrong.', icon: PackageCheck },
+  { key: 'bags', title: 'Bag reminders', plain: 'A shopper who left pieces in their online bag gets one reminder, if they asked for it.', icon: ShoppingBag },
+  { key: 'kept', title: 'Kept order reminders', plain: 'The day before a kept order should be collected, the customer gets a reminder.', icon: PackageOpen },
   { key: 'dues', title: 'Money owed reminders', plain: 'A gentle reminder of money still due, with a link to pay when there is one.', icon: HandCoins },
   { key: 'referral', title: 'Bring a friend', plain: 'Customers bring friends with a code; both get points when the friend buys.', icon: Gift }
 ];
 
 // Messages that need Inventory's bills, stock, parcels or points: not offered to a shop without Inventory.
-const NEEDS_INVENTORY = new Set(['review-ask', 'arrivals', 'parcel', 'dues', 'referral']);
+const NEEDS_INVENTORY = new Set(['review-ask', 'arrivals', 'parcel', 'dues', 'referral', 'bags', 'kept']);
+// Parcel updates only for clients with ScaleEzy Logistics (the owner, 7 Dec), boutique or Inventory shop alike.
+const NEEDS_LOGISTICS = new Set(['parcel']);
 
 export default function FeedbackSettings({ shop }) {
   const [params, setParams] = useSearchParams();
-  const { hasInventory } = useAuth();
-  const MESSAGES = hasInventory ? ALL_MESSAGES : ALL_MESSAGES.filter(m => !NEEDS_INVENTORY.has(m.key));
+  const { hasInventory, hasLogistics } = useAuth();
+  const MESSAGES = ALL_MESSAGES.filter(m => (hasInventory || !NEEDS_INVENTORY.has(m.key)) && (hasLogistics || !NEEDS_LOGISTICS.has(m.key)));
   const feedback = useFeedbackSettings();
   const reviewAsk = useReviewAskSettings();
   const arrivals = useArrivalsSettings();
   const winback = useWinbackSettings();
-  const parcel = parcelSetting.use();
+  const parcel = parcelSetting.use(hasLogistics);
+  const bags = bagSetting.use(hasInventory);
+  const kept = keptSetting.use(hasInventory);
   const dues = duesSetting.use();
   const referral = referralSetting.use();
-  const on = { feedback: feedback.data?.on, 'review-ask': reviewAsk.data?.on, arrivals: arrivals.data?.on, winback: winback.data?.on, parcel: parcel.data?.on, dues: dues.data?.on, referral: referral.data?.on };
+  const on = { feedback: feedback.data?.on, 'review-ask': reviewAsk.data?.on, arrivals: arrivals.data?.on, winback: winback.data?.on, parcel: parcel.data?.on, dues: dues.data?.on, referral: referral.data?.on, bags: bags.data?.on, kept: kept.data?.on };
   const openKey = MESSAGES.some(m => m.key === params.get('msg')) ? params.get('msg') : null;
   const open = (key) => setParams(p => { const n = new URLSearchParams(p); if (key) n.set('msg', key); else n.delete('msg'); return n; });
   const current = MESSAGES.find(m => m.key === openKey);
-  const Body = { feedback: VisitAsk, 'review-ask': ReviewAsk, arrivals: Arrivals, winback: WinBack, parcel: Parcel, dues: Dues, referral: Referral }[openKey];
+  const Body = { feedback: VisitAsk, 'review-ask': ReviewAsk, arrivals: Arrivals, winback: WinBack, parcel: Parcel, dues: Dues, referral: Referral, bags: Bags, kept: Kept }[openKey];
 
   if (feedback.isError) return <LoadFailed what="the automatic messages" error={feedback.error} onRetry={() => feedback.refetch()} />;
   return (

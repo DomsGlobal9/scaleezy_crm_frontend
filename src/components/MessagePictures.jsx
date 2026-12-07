@@ -92,7 +92,7 @@ function UploadTab({ onFile, onError }) {
 function ProductsTab({ onChoose }) {
   const [typed, setTyped] = useState('');
   const [q, setQ] = useState('');
-  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), 300); return () => clearTimeout(t); }, [typed]);
+  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), 250); return () => clearTimeout(t); }, [typed]);
   const photos = useProductPhotos(q);
   const [chosen, setChosen] = useState(null);
   const tiles = (photos.data ?? []).flatMap(p => p.images.map(i => ({ ...i, title: p.title })));

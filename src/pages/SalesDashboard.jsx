@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { enoughToSuggest, useSettled } from '../utils/suggest';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { LayoutDashboard, Loader2, MapPin, Search, ShieldOff, UserPlus, DoorOpen, ListChecks, Hand, X, ChevronDown, QrCode } from 'lucide-react';
@@ -146,8 +147,9 @@ const TALK_WHY = { promise: 'you promised to get back to them', stock: 'asked to
 /** "Customer with you?": their number (or name, or a bill), then one tap to look after them, or add them. */
 function FindCustomer({ onServe, busy, mayAdd, needsStore }) {
   const [typed, setTyped] = useState('');
-  const [q, setQ] = useState('');
-  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), 300); return () => clearTimeout(t); }, [typed]);
+  // The rule every search box follows (7 Dec): about 250 ms after the last key, from 2 letters or 4 digits.
+  const settled = useSettled(typed);
+  const q = enoughToSuggest(settled) ? settled : '';
   const found = useFindCustomer(q);
   const f = found.data;
   const isPhone = !!f?.phone;
@@ -175,7 +177,7 @@ function FindCustomer({ onServe, busy, mayAdd, needsStore }) {
         mayAdd ? <AddCustomer phone={f.phone} near={f.near} onServe={onServe} busy={busy} />
           : <p className="sd-small" data-testid="sd-not-customer">Nobody has {formatPhone(f.phone)} yet. Adding customers is not part of your role.</p>
       )}
-      {f && !isPhone && q.length >= 2 && f.people.length === 0 && <p className="crm-muted sd-small">Nobody found. For a new customer, type their mobile number.</p>}
+      {f && !isPhone && q && f.people.length === 0 && <p className="crm-muted sd-small" data-testid="sd-none">Nothing matches "{q}". For a new customer, type their mobile number.</p>}
       <button type="button" className="si-link sd-nophone" disabled={busy} onClick={() => onServe({})} data-testid="sd-no-phone">No phone? Continue without one</button>
     </section>
   );

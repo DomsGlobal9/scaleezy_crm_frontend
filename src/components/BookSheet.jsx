@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Loader2, Search, X } from 'lucide-react';
-import { api } from '../lib/api';
+import { enoughToSuggest, KIND_WORDS, useSettled, useSuggestions } from '../utils/suggest';
+import { formatPhone } from '../utils/phone';
 import { useCustomerWork } from '../hooks/useBoutique';
 import { KINDS, useBook, useChangeAppointment, dayKey, clock, dayName } from '../hooks/useBookings';
 
@@ -17,30 +17,39 @@ const LENGTHS = [15, 30, 45, 60, 90, 120];
 const firstOf = (name) => (name || '').trim().split(/\s+/)[0] || 'them';
 
 function PickCustomer({ onPick }) {
+  // Suggests as you type, the rule every search box follows (7 Dec): 2 letters or 4 digits, part of a number anywhere.
   const [q, setQ] = useState('');
+  const [active, setActive] = useState(-1);
   const box = useRef(null);
   useEffect(() => { box.current?.focus(); }, []);
-  const found = useQuery({
-    queryKey: ['book-pick', q], enabled: q.trim().length >= 2,
-    queryFn: async () => (await api.get('/customers', { params: { search: q.trim(), page: 1, pageSize: 6 } })).data
-  });
-  const rows = q.trim().length >= 2 ? (found.data?.customers ?? []) : [];
+  const query = useSettled(q);
+  useEffect(() => { setActive(-1); }, [query]);
+  const found = useSuggestions(query);
+  const enough = enoughToSuggest(query);
+  // A bill is a way to its customer: each person once.
+  const rows = enough ? (found.data?.items ?? []).filter((r, i, all) => all.findIndex(x => x.customerId === r.customerId) === i) : [];
+  const pick = (r) => onPick({ id: r.customerId, name: r.kind === 'bill' ? r.line.split(' · ')[0] : r.title });
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(rows.length - 1, a + 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(-1, a - 1)); }
+    else if (e.key === 'Enter' && active >= 0 && rows[active]) { e.preventDefault(); pick(rows[active]); }
+  };
   return (
     <div className="bk-pick">
       <label className="bk-search"><Search size={16} aria-hidden="true" />
-        <input ref={box} className="input-field" value={q} onChange={e => setQ(e.target.value)} placeholder="Name or phone number" aria-label="Find the customer or lead" data-testid="book-search" />
+        <input ref={box} className="input-field" value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKeyDown} placeholder="Name or phone number" aria-label="Find the customer or lead" data-testid="book-search" />
       </label>
-      {found.isFetching && <p className="pe-hint"><Loader2 size={12} className="animate-spin" /> Looking…</p>}
+      {found.isFetching && enough && <p className="pe-hint"><Loader2 size={12} className="animate-spin" /> Looking…</p>}
       {rows.length > 0 && (
         <ul className="bk-found" role="listbox" aria-label="Customers found">
-          {rows.map(c => (
-            <li key={c.id}><button type="button" onClick={() => onPick({ id: c.id, name: c.name })}>
-              <b>{c.name}</b><small>{[c.code, c.phone ? `…${c.phone.replace(/\D/g, '').slice(-4)}` : null].filter(Boolean).join(' · ')}</small>
+          {rows.map((r, i) => (
+            <li key={r.customerId}><button type="button" role="option" aria-selected={i === active} className={i === active ? 'on' : undefined} onMouseEnter={() => setActive(i)} onClick={() => pick(r)}>
+              <b>{r.kind === 'bill' ? r.line.split(' · ')[0] : r.title}</b><small>{[KIND_WORDS[r.kind] ?? 'Customer', r.phone ? formatPhone(r.phone) : null, r.kind === 'bill' ? r.title : r.line].filter(Boolean).join(' · ')}</small>
             </button></li>
           ))}
         </ul>
       )}
-      {!found.isFetching && q.trim().length >= 2 && rows.length === 0 && <p className="pe-hint">No one matches "{q.trim()}". Add them as a lead first.</p>}
+      {!found.isFetching && enough && rows.length === 0 && <p className="pe-hint" data-testid="book-search-none">Nothing matches "{query}". Add them as a lead first.</p>}
     </div>
   );
 }

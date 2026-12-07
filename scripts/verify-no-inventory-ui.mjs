@@ -69,7 +69,8 @@ try {
   const withIt = await look('with');
   check('with Inventory: picks from stock are back', withIt.cards.picks > 0, withIt.cards);
   check('...a till-only customer is changed where Inventory keeps them, so not here', !tillOnly || (withIt.cards.own.change === 0 && withIt.cards.own.more === 0), withIt.cards.own);
-  check('...and every automatic message is offered', withIt.rows.length === 7, withIt.rows);
+  // With Inventory: all of them, bag and kept order reminders too (7 Dec); parcel updates only with Logistics, which this shop has not.
+  check('...and every automatic message is offered (parcel updates only with Logistics)', ['feedback', 'review-ask', 'arrivals', 'winback', 'bags', 'kept', 'dues', 'referral'].every(k => withIt.rows.includes(k)) && !withIt.rows.includes('parcel'), withIt.rows);
 } finally {
   sql(`update crm.shops set platform_version=${v0 ? v0 : 'null'}, platform_modules=ARRAY[${m0 ? m0.split(',').map(m => `'${m}'`).join(',') : ''}]::text[] where client_id='${SHOP}'`);
   await browser.close();

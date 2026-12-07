@@ -5,7 +5,7 @@ import { Loader2, Star } from 'lucide-react';
 import Select from './common/Select';
 import LoadFailed from './LoadFailed';
 import { HowItWorks, HowSteps, Lede, filled } from './SettingsHelp';
-import { parcelSetting, duesSetting, referralSetting, useLevels, useSaveLevels, rupees } from '../hooks/useNext';
+import { parcelSetting, duesSetting, referralSetting, bagSetting, keptSetting, useLevels, useSaveLevels, rupees } from '../hooks/useNext';
 
 /**
  * The owner's switches for the next features (the mockups approved 19 Nov), under Automatic messages: parcel updates
@@ -20,27 +20,127 @@ function Switch({ id, title, on, busy, onFlip, children, testid }) {
   );
 }
 
+const STEP_WORDS = {
+  SHIPPED: { b: 'On its way', span: 'When the courier picks it up.', em: 'once' },
+  OUT_FOR_DELIVERY: { b: 'Out for delivery', span: 'The morning it is out with the delivery person.', em: 'once' },
+  MISSED: { b: 'Missed delivery', span: 'The courier came and could not deliver. The link lets them pick another time.', em: 'at most once a day' },
+  RETURNING: { b: 'Going back to the shop', span: 'After failed tries, the parcel is returning. They can reply to sort it out.', em: 'once' },
+  DELIVERED: { b: 'Delivered', span: 'When it arrives.', em: 'once' }
+};
+
+/** Parcel updates (C10, 19 Nov; more steps and a tick for each, 7 Dec). Shown only to clients with ScaleEzy Logistics. */
 export function Parcel({ shop }) {
   const s = parcelSetting.use();
   const save = parcelSetting.save();
   const [error, setError] = useState(null);
   if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
   if (!s.data) return null;
+  if (!s.data.available) return <p className="sh-plain" data-testid="parcel-no-logistics">Parcel updates are for shops that use ScaleEzy Logistics. Ask ScaleEzy to add Logistics to turn them on.</p>;
+  const put = async (body, said) => {
+    setError(null);
+    try { await save.mutateAsync(body); if (said) toast.success(said); }
+    catch (e) { setError(e?.message || 'Could not save.'); }
+  };
+  const steps = s.data.steps ?? [];
+  const flipStep = (k) => {
+    const next = steps.includes(k) ? steps.filter(x => x !== k) : [...steps, k];
+    put({ steps: next }, `${STEP_WORDS[k].b}: ${next.includes(k) ? 'customers hear about it' : 'no message'}.`);
+  };
+  return (
+    <>
+      <Switch id="pe-parcel" title="Parcel updates" on={s.data.on} busy={save.isPending} onFlip={() => put({ on: !s.data.on }, !s.data.on ? 'From now on, customers hear where their parcel is.' : 'Parcel updates are off.')} testid="parcel-switch">
+        <p className="sh-plain">Online buyers hear where their parcel is: on its way, out for delivery, delivered, and if anything goes wrong.</p>
+      </Switch>
+      <fieldset className="nx-steps" aria-label="Which steps send a message" data-testid="parcel-steps">
+        <legend className="sh-plain">Which steps send a message</legend>
+        {(s.data.allSteps ?? Object.keys(STEP_WORDS)).map(k => (
+          <label key={k} className="nx-step">
+            <input type="checkbox" checked={steps.includes(k)} disabled={save.isPending} onChange={() => flipStep(k)} data-testid={`parcel-step-${k}`} />
+            <span><b>{STEP_WORDS[k].b}</b><span>{STEP_WORDS[k].span}</span></span>
+            <em>{STEP_WORDS[k].em}</em>
+          </label>
+        ))}
+      </fieldset>
+      <HowItWorks testid="how-parcel" rows={[
+        ['When', 'The moment the courier\'s update reaches Inventory, between 10 am and 8 pm. An update at night waits for the morning, and is left out if a later step has already happened (no "out for delivery" after "delivered").'],
+        ['Who gets it', 'The customer who ordered. It is about their own order, so it goes even if they did not agree to offers, and it never counts as an offer.'],
+        ['Who never does', 'Anyone who replied STOP.'],
+        ['Never sent', 'Packed, booked, a problem the courier is fixing, a new delivery time being arranged: you see these on the order; the customer is not messaged.'],
+        ['From when', 'Steps that happen after you turn a step on.']
+      ]} message={{ text: filled('Hello {name}, your order SO-1042 from {shop} is out for delivery today. Track it: delhivery.com/t/4419…', shop), foot: 'Missed: "…the courier could not deliver your order SO-1042 today. Pick another time here: … or reply to this message and we will help."' }} />
+      {error && <p className="pe-err" role="alert">{error}</p>}
+    </>
+  );
+}
+
+/** Bag reminders (approved 7 Dec): one reminder to a signed-in online shopper who asked for it. Needs Inventory's online shop. */
+export function Bags({ shop }) {
+  const s = bagSetting.use();
+  const save = bagSetting.save();
+  const [error, setError] = useState(null);
+  if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
+  if (!s.data) return null;
+  const d = s.data;
+  const put = async (body, said) => {
+    setError(null);
+    try { await save.mutateAsync(body); if (said) toast.success(said); }
+    catch (e) { setError(e?.message || 'Could not save.'); }
+  };
+  const hours = (n) => `${n} hour${n === 1 ? '' : 's'} after their last change`;
+  return (
+    <>
+      <Switch id="pe-bags" title="Bag reminders" on={d.on} busy={save.isPending} onFlip={() => put({ on: !d.on }, !d.on ? 'Shoppers who asked will get a reminder about their bag.' : 'Bag reminders are off.')} testid="bags-switch">
+        <p className="sh-plain">A shopper who left pieces in their online bag gets one reminder, if they asked for it.</p>
+        <HowItWorks testid="how-bags" rows={[
+          ['When', `${hours(d.afterHours)}, if they have not ordered, between 10 am and 8 pm.`],
+          ['Who gets it', 'Only shoppers who signed in with their WhatsApp code and ticked "Message me on WhatsApp about my bag". That tick is its own yes, for bag reminders only. It is not a yes to offers.'],
+          ['Who never does', 'Anyone who replied STOP, anyone who already ordered, a bag whose pieces are all sold out, or a shop that has stopped taking orders. Never more than the shop\'s weekly limit.'],
+          ['How often', d.againDays ? `Once per bag. If they change the bag later, at most one more, ${d.againDays} days after the first.` : 'Once per bag.'],
+          ['Checked again', 'Just before sending, CRM reads the bag fresh from Inventory: today\'s prices, what is still in stock, whether they ordered meanwhile.'],
+          ['A new shopper', 'Someone who has never bought becomes a customer here when they tick the box, so the reminder and a later order are on one page.'],
+          ['Your staff see', '"Bag reminder on WhatsApp · 2 pieces" on the customer\'s page, and "Ordered after the bag reminder" when they buy.']
+        ]} message={{ text: filled('Hi {name}, you left 2 pieces in your bag at {shop}: Kanchipuram silk saree, maroon, and 1 more. Both are still in stock. Your bag: …', shop), foot: 'With a photo of the first piece. If only one is left of a piece, it says "Only 1 left of the maroon."' }} />
+      </Switch>
+      <div className="nx-sched">
+        <label className="pe-field"><span>Send it</span>
+          <Select value={String(d.afterHours)} onChange={(e) => put({ afterHours: Number(e.target.value) }, 'Saved.')} aria-label="Send it">
+            {[1, 2, 4, 6, 12, 24].map(n => <option key={n} value={n}>{hours(n)}</option>)}
+          </Select>
+        </label>
+        <label className="pe-field"><span>If they change the bag again</span>
+          <Select value={String(d.againDays)} onChange={(e) => put({ againDays: Number(e.target.value) }, 'Saved.')} aria-label="If they change the bag again">
+            <option value="0">No second reminder</option>
+            {[3, 7, 14].map(n => <option key={n} value={n}>One more, after {n} days</option>)}
+          </Select>
+        </label>
+      </div>
+      {error && <p className="pe-err" role="alert">{error}</p>}
+    </>
+  );
+}
+
+/** Kept order reminders (approved 7 Dec): the day before the collect-by day, while it has not been collected. */
+export function Kept({ shop }) {
+  const s = keptSetting.use();
+  const save = keptSetting.save();
+  const [error, setError] = useState(null);
+  if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
+  if (!s.data) return null;
   const flip = async () => {
     setError(null);
-    try { await save.mutateAsync({ on: !s.data.on }); toast.success(!s.data.on ? 'From now on, customers hear when their parcel is on its way and when it arrives.' : 'Parcel updates are off.'); }
+    try { await save.mutateAsync({ on: !s.data.on }); toast.success(!s.data.on ? 'Customers will be reminded the day before a kept order should be collected.' : 'Kept order reminders are off.'); }
     catch (e) { setError(e?.message || 'Could not save.'); }
   };
   return (
     <>
-      <Switch id="pe-parcel" title="Parcel updates" on={s.data.on} busy={save.isPending} onFlip={flip} testid="parcel-switch">
-        <p className="sh-plain">Online buyers hear when their parcel ships and when it arrives.</p>
-        <HowItWorks testid="how-parcel" rows={[
-          ['When', 'An online order is shipped, and again when it is delivered.'],
-          ['Who gets it', 'The customer who ordered. It is about their own order, so it goes even if they did not agree to offers, and it does not count as an offer.'],
-          ['Who never does', 'Anyone who replied STOP.'],
-          ['From when', 'Orders shipped after you turn it on.']
-        ]} message={{ text: filled('Hello {name}, your order SO-1042 from {shop} is on its way with Delhivery. Track it: {link}', shop), foot: 'Then, when it arrives: "…has been delivered. Thank you for shopping with us!"' }} />
+      <Switch id="pe-kept" title="Kept order reminders" on={s.data.on} busy={save.isPending} onFlip={flip} testid="kept-switch">
+        <p className="sh-plain">The day before a kept order should be collected, the customer gets a reminder.</p>
+        <HowItWorks testid="how-kept" rows={[
+          ['When', 'The day before the collect-by day you set at the till, between 10 am and 8 pm.'],
+          ['Who gets it', 'The customer the order is kept for. It is about their own order, so it goes even if they did not agree to offers, and it never counts as an offer.'],
+          ['Who never does', 'Anyone who replied STOP, and anyone who already collected it. An order with no collect-by day gets no reminder.'],
+          ['Checked again', 'Just before sending: collected meanwhile, or the day moved, and it is not sent.']
+        ]} message={{ text: filled('Hello {name}, a reminder from {shop}: your order SO-1042 is kept for you. Please collect it by tomorrow, Tue 9 Dec.', shop) }} />
       </Switch>
       {error && <p className="pe-err" role="alert">{error}</p>}
     </>

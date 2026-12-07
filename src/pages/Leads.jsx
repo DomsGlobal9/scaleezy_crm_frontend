@@ -107,7 +107,7 @@ export default function Leads() {
   const open = params.get('lead');
   const [typed, setTyped] = useState(params.get('q') ?? '');
   const [q, setQ] = useState(typed.trim());
-  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), 300); return () => clearTimeout(t); }, [typed]);
+  useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), 250); return () => clearTimeout(t); }, [typed]);
 
   const leads = useLeadInbox({ show: view ? 'all' : stage, ...(view ? { view } : {}), ...(source ? { source } : {}), ...(q ? { q } : {}) });
   const [adding, setAdding] = useState(false);
