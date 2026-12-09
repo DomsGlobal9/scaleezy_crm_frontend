@@ -98,7 +98,8 @@ async function main() {
     check('no Parcel updates row for a client without Logistics', (await page.getByTestId('auto-open-parcel').count()) === 0);
     check('...but bag and kept order reminders stay (they need Inventory, not Logistics)', await vis(page, 'auto-open-bags').isVisible() && await vis(page, 'auto-open-kept').isVisible());
     const refused = await api('PUT', '/shop/parcel', { on: true });
-    check('and switching parcel updates on through the API is refused in plain words', refused.status === 409 && /Logistics/.test(refused.body.message ?? ''), refused.body);
+    // Plain words, and no nudge to take a module (the owner, 9 Dec): which modules a shop has is its own business.
+    check('and switching parcel updates on through the API is refused in plain words, with no "ask ScaleEzy"', refused.status === 409 && /not on for this shop/.test(refused.body.message ?? '') && !/ask scaleezy/i.test(refused.body.message ?? ''), refused.body);
 
     console.log('\n4. The top search suggests');
     const phone = sql(`select phone from crm.customers where client_id = '${SHOP}' and phone is not null and merged_into_id is null and removed_at is null and customer_type <> 'WALK_IN' order by first_seen_at limit 1`);

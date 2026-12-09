@@ -217,7 +217,7 @@ export default function Customers() {
             <UserX size={26} />
             <h3>{search ? 'Nobody matches that' : notOn ? (shop.data.paused ? 'Copying is paused for your shop' : 'CRM is not switched on for your shop yet') : 'No customers yet'}</h3>
             <p>{search ? 'Try fewer letters, or the phone number written differently.'
-              : notOn ? 'Your customers stay safe in Inventory. Ask ScaleEzy to switch CRM on for your shop.'
+              : notOn ? 'Your customers stay safe in Inventory.'
               : 'Customers appear here as soon as a sale is made, an order arrives, or one is added in Inventory.'}</p>
           </div>
         </div>

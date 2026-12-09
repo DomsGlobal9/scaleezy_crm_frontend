@@ -35,7 +35,8 @@ export function Parcel({ shop }) {
   const [error, setError] = useState(null);
   if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
   if (!s.data) return null;
-  if (!s.data.available) return <p className="sh-plain" data-testid="parcel-no-logistics">Parcel updates are for shops that use ScaleEzy Logistics. Ask ScaleEzy to add Logistics to turn them on.</p>;
+  // Without Logistics there is no parcel to tell anyone about: nothing shows, and nothing nudges (the owner, 9 Dec).
+  if (!s.data.available) return null;
   const put = async (body, said) => {
     setError(null);
     try { await save.mutateAsync(body); if (said) toast.success(said); }
