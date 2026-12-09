@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Undo2, Phone } from 'lucide-react';
 import { dueWords } from '../utils/days';

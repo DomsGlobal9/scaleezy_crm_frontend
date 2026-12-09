@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check } from 'lucide-react';
+import { useLatest } from '../../hooks/useLatest';
 
 const styles = `
   .custom-select-container {
@@ -152,8 +153,7 @@ export default function Select({
   const listId = useId();
   const optionId = (i) => `${listId}-opt-${i}`;
   // Read by the document-level Escape handler, which is attached once.
-  const openRef = useRef(false);
-  openRef.current = isOpen;
+  const openRef = useLatest(isOpen);
 
   // Parse standard <option> children into a usable array. Fragments are opened up: a caller that
   // wraps a group of options in <>...</> (Record Stock Movement's reasons, per type) otherwise got
@@ -270,7 +270,7 @@ export default function Select({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, []);
+  }, [openRef]);
 
   const handleSelect = (optValue) => {
     if (disabled) return;

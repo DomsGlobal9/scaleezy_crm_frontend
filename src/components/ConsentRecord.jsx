@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { X, Loader2, ShieldCheck, ShieldOff, ExternalLink } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useProfileState, useSetOffers } from '../hooks/useProfileEdit';
 import { formatDay } from '../utils/dates';
 import LoadFailed from './LoadFailed';
 import { useAuth } from '../context/AuthContext';
+import { useLatest } from '../hooks/useLatest';
 
 /**
  * A customer's WhatsApp consent record (plan M6, the DPDP Act): where it stands now, in one sentence,
@@ -24,15 +25,14 @@ export default function ConsentRecord({ customerId, name, inventoryHref, editabl
   const closeRef = useRef(null);
   const opener = useRef(document.activeElement);
 
-  const closing = useRef(onClose);
-  closing.current = onClose;
+  const closing = useLatest(onClose);
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e) => { if (e.key === 'Escape') closing.current(); };
     window.addEventListener('keydown', onKey);
     const back = opener.current;
     return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
-  }, []);
+  }, [closing]);
 
   const d = consent.data;
   return createPortal(

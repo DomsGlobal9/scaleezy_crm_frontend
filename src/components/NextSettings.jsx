@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Loader2, Star } from 'lucide-react';
@@ -31,7 +31,7 @@ const STEP_WORDS = {
 /** Parcel updates (C10, 19 Nov; more steps and a tick for each, 7 Dec). Shown only to clients with ScaleEzy Logistics. */
 export function Parcel({ shop }) {
   const s = parcelSetting.use();
-  const save = parcelSetting.save();
+  const save = parcelSetting.useSave();
   const [error, setError] = useState(null);
   if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
   if (!s.data) return null;
@@ -76,7 +76,7 @@ export function Parcel({ shop }) {
 /** Bag reminders (approved 7 Dec): one reminder to a signed-in online shopper who asked for it. Needs Inventory's online shop. */
 export function Bags({ shop }) {
   const s = bagSetting.use();
-  const save = bagSetting.save();
+  const save = bagSetting.useSave();
   const [error, setError] = useState(null);
   if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
   if (!s.data) return null;
@@ -122,7 +122,7 @@ export function Bags({ shop }) {
 /** Kept order reminders (approved 7 Dec): the day before the collect-by day, while it has not been collected. */
 export function Kept({ shop }) {
   const s = keptSetting.use();
-  const save = keptSetting.save();
+  const save = keptSetting.useSave();
   const [error, setError] = useState(null);
   if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
   if (!s.data) return null;
@@ -149,7 +149,7 @@ export function Kept({ shop }) {
 
 export function Dues({ shop }) {
   const s = duesSetting.use();
-  const save = duesSetting.save();
+  const save = duesSetting.useSave();
   const [error, setError] = useState(null);
   if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
   if (!s.data) return null;
@@ -197,9 +197,9 @@ export function Dues({ shop }) {
   );
 }
 
-export function Referral({ shop }) {
+export function Referral() {
   const s = referralSetting.use();
-  const save = referralSetting.save();
+  const save = referralSetting.useSave();
   const [points, setPoints] = useState('');
   const [error, setError] = useState(null);
   useEffect(() => { if (s.data) setPoints(String(s.data.points)); }, [s.data]);
@@ -234,7 +234,7 @@ export function Referral({ shop }) {
 }
 
 export default function NextSettings({ shop }) {
-  return (<><Parcel shop={shop} /><Dues shop={shop} /><Referral shop={shop} /></>);
+  return (<><Parcel shop={shop} /><Dues shop={shop} /><Referral /></>);
 }
 
 /** C9: the shop's levels are its groups with a spending rule, each with a points rate and a perk. */

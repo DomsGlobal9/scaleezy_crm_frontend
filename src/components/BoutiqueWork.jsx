@@ -1,4 +1,3 @@
-import React from 'react';
 import { ExternalLink, Loader2, Phone, Ruler, Scissors, ChevronRight } from 'lucide-react';
 import { useCustomerWork, rupees } from '../hooks/useBoutique';
 import { formatDay } from '../utils/dates';

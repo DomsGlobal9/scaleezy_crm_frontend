@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ChevronDown, Loader2, Plus, X } from 'lucide-react';
 import LoadFailed from './LoadFailed';

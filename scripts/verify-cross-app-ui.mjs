@@ -61,7 +61,6 @@ async function main() {
   const B = customer(2, `Bhargavi Xapp${STAMP}`, true);
   const C = customer(3, `Chandana Xapp${STAMP}`, false);
   ts('src/scripts/support/refresh-customers.ts', made);
-  const crmId = (inv) => sql(`select customer_id from crm.identities where source = 'inventory' and external_id = '${inv}'`);
 
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });

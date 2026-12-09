@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Loader2, ShieldOff, Phone, Check, Clock, MessageCircle, Undo2 } from 'lucide-react';
@@ -74,7 +74,7 @@ export default function Today() {
           )}
           {left === 0 && doneCount === 0 ? <FirstSteps /> : (
             <ol className="tk-list">
-              {d.items.map((item, i) => <Row key={item.key} item={item} rank={i + 1} shopName={d.shopName} today={d.today} mayAct={can('crm:customer:update')} />)}
+              {d.items.map((item, i) => <Row key={item.key} item={item} rank={i + 1} shopName={d.shopName} mayAct={can('crm:customer:update')} />)}
             </ol>
           )}
           {d.done.length > 0 && <DoneToday done={d.done} mayAct={can('crm:customer:update')} />}
@@ -98,7 +98,7 @@ function FirstSteps() {
   );
 }
 
-function reasonOf(item, today) {
+function reasonOf(item) {
   const f = item.facts;
   switch (item.kind) {
     case 'promise':
@@ -114,7 +114,7 @@ function reasonOf(item, today) {
 }
 const Who = ({ item }) => <Link to={`/customers/${item.customer.id}`}>{item.customer.name}</Link>;
 
-function Row({ item, rank, shopName, today, mayAct }) {
+function Row({ item, rank, shopName, mayAct }) {
   const act = useTodayAct();
   const followUpDone = useFollowUpDone();
   const setLanguage = useSetLanguage();
@@ -125,7 +125,7 @@ function Row({ item, rank, shopName, today, mayAct }) {
   const [text, setText] = useState(() => messageFor(item, item.customer.language || 'en', shopName));
   const [how, setHow] = useState(null);
   useEffect(() => { setText(messageFor(item, language, shopName)); }, [language]); // eslint-disable-line react-hooks/exhaustive-deps
-  const r = reasonOf(item, today);
+  const r = reasonOf(item);
   const c = item.context;
   const body = { customerId: item.customer.id, kind: item.kind, ref: item.ref, followUpId: item.followUpId };
   const busy = act.isPending || followUpDone.isPending;

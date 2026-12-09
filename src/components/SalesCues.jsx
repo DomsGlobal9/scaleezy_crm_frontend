@@ -1,4 +1,3 @@
-import React from 'react';
 import { Ruler, IndianRupee, Gift, Heart, AlertTriangle, StickyNote, Cake, Sparkles } from 'lucide-react';
 import { formatRupees } from '../utils/money';
 import { formatDay } from '../utils/dates';

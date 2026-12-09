@@ -1,5 +1,5 @@
 import { useAuth } from '../context/AuthContext';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ChevronRight, Gift, HandCoins, Loader2, PackageCheck, PackageOpen, Shirt, ShoppingBag, Star, ThumbsUp, UserRoundCheck } from 'lucide-react';
@@ -195,7 +195,7 @@ function Arrivals({ shop }) {
 }
 
 /** A4: regulars not seen lately get the shop's own offer, once each; and the weekly limit for all of these. */
-function WinBack({ shop }) {
+function WinBack() {
   const s = useWinbackSettings();
   const save = useSaveWinback();
   const [offer, setOffer] = useState(null);

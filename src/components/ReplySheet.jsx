@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { Loader2, X } from 'lucide-react';
 import { useLead, useReplyLead, sourceWords, ago, clock, dayName } from '../hooks/useBookings';
+import { useLatest, useSendKey } from '../hooks/useLatest';
 
 /**
  * A reply to a lead (the owner, 20 Nov: "WhatsApp messages will be typed and sent automatically"). Typed here, sent
@@ -19,12 +20,11 @@ export default function ReplySheet({ leadId, onBook, onClose }) {
   const [error, setError] = useState(null);
   const box = useRef(null);
   // One id per message typed: a double tap or a retry sends it once.
-  const ref = useMemo(() => `${leadId}-${Date.now().toString(36)}`, [leadId, reply.isSuccess]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sendKey = useSendKey(leadId);
   const l = lead.data?.lead;
   const first = firstOf(l?.customer?.name);
 
-  const closing = useRef(onClose);
-  closing.current = onClose;
+  const closing = useLatest(onClose);
   const opener = useRef(document.activeElement);
   useEffect(() => {
     box.current?.focus();
@@ -32,13 +32,14 @@ export default function ReplySheet({ leadId, onBook, onClose }) {
     window.addEventListener('keydown', onKey);
     const back = opener.current;
     return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
-  }, []);
+  }, [closing]);
 
   const send = async (e) => {
     e.preventDefault();
     setError(null);
     try {
-      const r = await reply.mutateAsync({ id: leadId, text: text.trim(), ref });
+      const r = await reply.mutateAsync({ id: leadId, text: text.trim(), ref: sendKey.take() });
+      sendKey.answered();
       if (r?.message?.state === 'not-sent') { setError(`It did not go: ${r.message.reason}`); return; }
       toast.success(`Sent to ${first} on WhatsApp.`);
       setText('');

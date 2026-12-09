@@ -123,7 +123,7 @@ async function main() {
     check('nothing changed behind it yet', !/rules=/.test(page.url()));
     await page.getByTestId('filters-show').click();
     await applied();
-    await page.waitForFunction((n) => /^2 customers match/.test(document.querySelector('.cf-result')?.innerText ?? ''), null, { timeout: 15000 });
+    await page.waitForFunction(() => /^2 customers match/.test(document.querySelector('.cf-result')?.innerText ?? ''), null, { timeout: 15000 });
     check('it filters: both Pattu customers', (await rows().count()) === 2 && /Pastsilk/.test(await page.locator('main').innerText()) && /Pastnophone/.test(await page.locator('main').innerText()), { rows: await rows().count(), text: (await page.locator('main').innerText()).slice(0, 500) });
     check('chosen filters stay in view', new RegExp(`Buys.*${PATTU}`, 's').test(await page.getByTestId('filter-chip').first().innerText()));
     check('the list shows what they buy, and last visit not known', new RegExp(PATTU).test(await page.getByTestId('customer-table').innerText()) && /Not known/.test(await page.getByTestId('customer-table').innerText()));

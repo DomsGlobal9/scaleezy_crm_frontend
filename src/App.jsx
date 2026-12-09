@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Loader2, CloudOff, RotateCw } from 'lucide-react';
 import { useAuth } from './context/AuthContext';

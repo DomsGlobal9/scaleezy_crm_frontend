@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -6,6 +6,7 @@ import { X, Loader2 } from 'lucide-react';
 import { useDeleteCustomer, useDeletePreview } from '../hooks/useProfileEdit';
 import LoadFailed from './LoadFailed';
 import { useAuth } from '../context/AuthContext';
+import { useLatest } from '../hooks/useLatest';
 
 /**
  * Deleting a customer (the owner only, as in Inventory, which does it). Inventory says first what
@@ -24,15 +25,14 @@ export default function DeleteCustomer({ customerId, onClose }) {
   const closeRef = useRef(null);
   const opener = useRef(document.activeElement);
 
-  const closing = useRef(onClose);
-  closing.current = onClose;
+  const closing = useLatest(onClose);
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e) => { if (e.key === 'Escape') closing.current(); };
     window.addEventListener('keydown', onKey);
     const back = opener.current;
     return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
-  }, []);
+  }, [closing]);
 
   const p = preview.data;
   const expected = p ? (p.phoneLast4 ?? p.name ?? '') : '';

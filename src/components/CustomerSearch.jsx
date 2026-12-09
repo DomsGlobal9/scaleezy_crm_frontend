@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Search } from 'lucide-react';
 import { enoughToSuggest, isNumberLike, KIND_WORDS, markDigits, useSettled, useSuggestions } from '../utils/suggest';

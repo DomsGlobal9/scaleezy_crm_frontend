@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { X, Loader2 } from 'lucide-react';
 import { useSendOne } from '../hooks/useMessages';
+import { useLatest } from '../hooks/useLatest';
 
 /**
  * A note to one customer on WhatsApp, from their page (Phase 3). The same rules as any offer --
@@ -16,15 +17,14 @@ export default function SendOne({ customerId, name, onClose }) {
   const opener = useRef(document.activeElement);
   const first = (name || '').trim().split(/\s+/)[0] || 'them';
 
-  const closing = useRef(onClose);
-  closing.current = onClose;
+  const closing = useLatest(onClose);
   useEffect(() => {
     box.current?.focus();
     const onKey = (e) => { if (e.key === 'Escape') closing.current(); };
     window.addEventListener('keydown', onKey);
     const back = opener.current;
     return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
-  }, []);
+  }, [closing]);
 
   const submit = async (e) => {
     e.preventDefault();

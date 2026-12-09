@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { CalendarDays, Loader2, Phone, Plus, BellRing } from 'lucide-react';
@@ -6,6 +6,7 @@ import { useShopServices } from '../hooks/useBoutique';
 import { useAppointments, useChangeAppointment, useReminderSetting, dayKey, addDays, clock, dayName, howLong, STATUS_WORDS } from '../hooks/useBookings';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { usePermission } from '../hooks/usePermission';
+import { useNow } from '../hooks/useLatest';
 import BookSheet from '../components/BookSheet';
 import LoadFailed from '../components/LoadFailed';
 
@@ -22,10 +23,10 @@ const VIEWS = [
 ];
 const firstOf = (name) => (name || '').trim().split(/\s+/)[0] || 'them';
 
-function Card({ a, onMove, onCame, busy }) {
+function Card({ a, now, onMove, onCame, busy }) {
   const open = ['booked', 'confirmed'].includes(a.status);
-  const past = new Date(a.endsAt).getTime() < Date.now();
-  const tone = a.status === 'cancelled' || a.status === 'missed' ? 'off' : a.status === 'came' ? 'came' : !past && new Date(a.startsAt).getTime() - Date.now() < 3_600_000 ? 'soon' : '';
+  const past = new Date(a.endsAt).getTime() < now;
+  const tone = a.status === 'cancelled' || a.status === 'missed' ? 'off' : a.status === 'came' ? 'came' : !past && new Date(a.startsAt).getTime() - now < 3_600_000 ? 'soon' : '';
   return (
     <article className={`ap-card ${tone}`} data-testid="appt">
       <div className="ap-time"><b>{clock(a.startsAt)}</b><small>{howLong(a.minutes)}</small></div>
@@ -83,6 +84,7 @@ export default function Appointments() {
     unmarked: counts.data?.unmarked ?? 0
   };
   const items = list.data?.items ?? [];
+  const now = useNow();
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(today, i)), [today]);
   const set = (next) => setParams(Object.fromEntries(Object.entries({ view, staff, ...next }).filter(([k, v]) => v && !(k === 'view' && v === 'today'))), { replace: true });
 
@@ -157,7 +159,7 @@ export default function Appointments() {
                 return (
                   <section key={d ?? 'one'} aria-label={d ? dayName(`${d}T12:00`) : 'Appointments'}>
                     {d && <h2 className="ap-dayhead">{dayName(`${d}T12:00`)}{d === today ? ' · today' : ''}</h2>}
-                    {mine.map(a => <Card key={a.id} a={a} busy={change.isPending} onCame={mark} onMove={(x) => setSheet({ appointment: x })} />)}
+                    {mine.map(a => <Card key={a.id} a={a} now={now} busy={change.isPending} onCame={mark} onMove={(x) => setSheet({ appointment: x })} />)}
                   </section>
                 );
               })}

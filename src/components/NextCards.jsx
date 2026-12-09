@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { Check, Gift, Loader2, Send, Star, Wallet, X, ShoppingBag } from 'lucide-react';

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { CalendarDays, ChevronRight, Plus } from 'lucide-react';
 import { useCustomerAppointments, useAppointments, clock, dayName, dayKey, STATUS_WORDS } from '../hooks/useBookings';
 import { usePermission } from '../hooks/usePermission';

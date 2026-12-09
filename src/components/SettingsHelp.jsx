@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useId, useRef, useState } 
 import { createPortal } from 'react-dom';
 import { ChevronDown, X } from 'lucide-react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useLatest } from '../hooks/useLatest';
 
 /**
  * Settings that explain themselves (25 Nov, the mockup mockups/settings-explained.html; then "pages are too long, do
@@ -84,8 +85,7 @@ export function SidePanel({ title, onClose, children, testid }) {
   const box = useRef(null);
   const back = useRef(typeof document !== 'undefined' ? document.activeElement : null);
   // The latest onClose, without opening the panel again (focus, scroll lock) each time the page redraws.
-  const close = useRef(onClose);
-  close.current = onClose;
+  const close = useLatest(onClose);
   useEffect(() => {
     box.current?.focus();
     const k = (e) => { if (e.key === 'Escape') close.current(); };
@@ -94,7 +94,7 @@ export function SidePanel({ title, onClose, children, testid }) {
     document.body.style.overflow = 'hidden';
     const was = back.current;
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = before; was?.focus?.(); };
-  }, []);
+  }, [close]);
   return createPortal(
     <div className="sh-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <aside className="sh-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={box} data-testid={testid}>

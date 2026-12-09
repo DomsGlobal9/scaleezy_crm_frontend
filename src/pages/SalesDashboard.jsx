@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { enoughToSuggest, useSettled } from '../utils/suggest';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -14,6 +14,9 @@ import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
 import SalesCues from '../components/SalesCues';
 
+/** One empty list for every render, so effects that watch the list run only when it really changes. */
+const NONE = [];
+
 /**
  * Shop floor (the owner's OK, 11 Nov): the salesperson's own screen. The customer in front of them
  * comes first: who is in the shop (door QR, or started here by phone), what to know before saying hello,
@@ -24,7 +27,7 @@ export default function SalesDashboard() {
   const navigate = useNavigate();
   const [storeId, setStoreId] = useState(readStore);
   const stores = useStores();
-  const storeList = stores.data ?? [];
+  const storeList = stores.data ?? NONE;
   const store = storeList.find(s => s.id === storeId) ?? null;
   const dash = useSalesDashboard(store?.name);
   const start = useStartVisit();

@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * The Scaleezy CRM lockup (the owner approved it, 28 Oct): Inventory's own wordmark with "crm" under

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Loader2, Phone, ShoppingBag, StickyNote, Store, MessageCircle, CalendarDays, UserRound, Flame } from 'lucide-react';
@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import Select from './common/Select';
 import { PicksSheet } from './NextCards';
 import BookSheet from './BookSheet';
+import { useSendKey } from '../hooks/useLatest';
 
 /**
  * One lead, open (the mockup approved 25 Nov): who they are and where they came from, who on the team has them, the
@@ -73,7 +74,7 @@ export default function LeadPanel({ id, boutique, onBack }) {
   const [picks, setPicks] = useState(false);
   const [booking, setBooking] = useState(false);
   const end = useRef(null);
-  const ref = useMemo(() => `${id}-${Date.now().toString(36)}`, [id, reply.isSuccess]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sendKey = useSendKey(id);
   const l = q.data?.lead;
   const mayWork = can('crm:customer:update');
 
@@ -98,7 +99,8 @@ export default function LeadPanel({ id, boutique, onBack }) {
   };
   const send = async () => {
     try {
-      const r = await reply.mutateAsync({ id: l.id, text: text.trim(), ref });
+      const r = await reply.mutateAsync({ id: l.id, text: text.trim(), ref: sendKey.take() });
+      sendKey.answered();
       if (r?.message?.state === 'not-sent') return toast.error(`It did not go: ${r.message.reason}`);
       setText('');
     } catch (e) { toast.error(e?.message || 'It could not be sent.'); }

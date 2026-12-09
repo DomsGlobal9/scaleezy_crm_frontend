@@ -42,7 +42,7 @@ export function useSendPicks(customerId) {
 
 const setting = (key) => ({
   use: (enabled = true) => useQuery({ queryKey: ['shop', key], queryFn: async () => (await api.get(`/shop/${key}`)).data, enabled }),
-  save: () => {
+  useSave: () => {
     const qc = useQueryClient();
     return useMutation({ mutationFn: async (body) => (await api.put(`/shop/${key}`, body)).data, onSuccess: (d) => qc.setQueryData(['shop', key], d) });
   }

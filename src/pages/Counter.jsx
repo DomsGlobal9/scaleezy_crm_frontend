@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { DoorOpen, QrCode, ExternalLink, Search, Loader2, ShieldOff, UserPlus, Users, MapPin, Hand } from 'lucide-react';
+import { DoorOpen, QrCode, Search, Loader2, ShieldOff, UserPlus, Users, MapPin, Hand } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useAuth } from '../context/AuthContext';
 import { useArrivals, useLookup, useStores } from '../hooks/useCounter';
 import { formatPhone } from '../utils/phone';
 import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
-import { INVENTORY_URL } from '../lib/config';
 import { STORE_KEY, readStore } from '../components/WhatTheyWear';
+
+/** One empty list for every render, so effects that watch the list run only when it really changes. */
+const NONE = [];
 
 /**
  * In the store: who scanned the door QR in the last two hours, and who is looking after them -- read
@@ -34,7 +36,7 @@ export default function Counter() {
   const navigate = useNavigate();
   const [storeId, setStoreId] = useState(readStore);
   const stores = useStores();
-  const storeList = stores.data ?? [];
+  const storeList = stores.data ?? NONE;
   const storeName = storeList.find(s => s.id === storeId)?.name ?? '';
   const [typed, setTyped] = useState('');
   const [asked, setAsked] = useState('');

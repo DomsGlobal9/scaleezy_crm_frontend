@@ -105,7 +105,7 @@ async function main() {
 
     // Copy on a message in the list (one made for the check, removed after).
     const owner = tokenFor('owner');
-    const made = await (await fetch('http://localhost:4008/api/v1/messages', { method: 'POST', headers: { Authorization: `Bearer ${owner}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: `${STAMP} message`, text: 'Hi {name}, our Diwali silk week starts Friday. {shop}', audience: { everyone: true } }) })).json();
+    await (await fetch('http://localhost:4008/api/v1/messages', { method: 'POST', headers: { Authorization: `Bearer ${owner}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: `${STAMP} message`, text: 'Hi {name}, our Diwali silk week starts Friday. {shop}', audience: { everyone: true } }) })).json();
     await page.goto(`${APP}/campaigns`);
     const row = page.getByTestId('message').filter({ hasText: `${STAMP} message` }).first();
     await row.waitFor({ timeout: 20000 }).catch(() => {});

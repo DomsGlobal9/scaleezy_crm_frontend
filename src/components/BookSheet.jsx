@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { Loader2, Search, X } from 'lucide-react';
@@ -6,6 +6,7 @@ import { enoughToSuggest, KIND_WORDS, useSettled, useSuggestions } from '../util
 import { formatPhone } from '../utils/phone';
 import { useCustomerWork } from '../hooks/useBoutique';
 import { KINDS, useBook, useChangeAppointment, dayKey, clock, dayName } from '../hooks/useBookings';
+import { useLatest } from '../hooks/useLatest';
 
 /**
  * Book an appointment, or move or change one (the mockup approved 20 Nov). Who (searched, or the person whose page or
@@ -63,7 +64,7 @@ export default function BookSheet({ customer: given, appointment, staffNames = [
   const [kind, setKind] = useState(appointment?.kind ?? (boutique ? 'trial' : 'visit'));
   const [kindNote, setKindNote] = useState(appointment?.kindNote ?? '');
   const [workRef, setWorkRef] = useState(appointment?.work?.ref ?? '');
-  const [day, setDay] = useState(start ? dayKey(start) : dayKey(new Date(Date.now() + 86_400_000)));
+  const [day, setDay] = useState(() => (start ? dayKey(start) : dayKey(new Date(Date.now() + 86_400_000))));
   const [time, setTime] = useState(start ? `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}` : '11:00');
   // The day and time as the sheet opened: an edit that leaves them alone never sends a time (a phone on
   // another clock would otherwise move the booking by the difference).
@@ -81,15 +82,14 @@ export default function BookSheet({ customer: given, appointment, staffNames = [
   const busy = book.isPending || change.isPending;
   const first = firstOf(customer?.name);
 
-  const closing = useRef(onClose);
-  closing.current = onClose;
+  const closing = useLatest(onClose);
   const opener = useRef(document.activeElement);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') closing.current(); };
     window.addEventListener('keydown', onKey);
     const back = opener.current;
     return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
-  }, []);
+  }, [closing]);
 
   const pickKind = (k) => {
     setKind(k);

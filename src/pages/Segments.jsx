@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ListFilter, Plus, Loader2, ShieldOff, Sparkles } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';

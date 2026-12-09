@@ -1,4 +1,3 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, MapPin, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';

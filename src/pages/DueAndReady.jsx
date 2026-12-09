@@ -1,10 +1,13 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, Phone, Scissors } from 'lucide-react';
 import { useOpenWork, useShopServices, rupees, daysFrom } from '../hooks/useBoutique';
 import { formatDay } from '../utils/dates';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import LoadFailed from '../components/LoadFailed';
+
+/** One empty list for every render, so effects that watch the list run only when it really changes. */
+const NONE = [];
 
 /**
  * Due and ready (the mockup approved 19 Nov): the boutique's work across every customer, for whoever runs the counter.
@@ -34,7 +37,7 @@ export default function DueAndReady() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const wide = useMediaQuery('(min-width: 861px)');
-  const rows = work.data ?? [];
+  const rows = work.data ?? NONE;
   const counts = useMemo(() => Object.fromEntries(GROUPS.map(g => [g.key, rows.filter(g.test).length])), [rows]);
   const pick = params.get('show');
   const shown = GROUPS.filter(g => !pick || g.key === pick);
