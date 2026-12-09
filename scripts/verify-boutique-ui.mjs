@@ -53,7 +53,7 @@ async function main() {
     check('the strip says what needs the shop: ready to collect, waiting, and the overdue one', await strip.isVisible() && /Silk blouse, boat neck is ready to collect/.test(await strip.innerText()) && /waiting 3 days/.test(await strip.innerText()) && /1 overdue/.test(await strip.innerText()), await strip.innerText().catch(() => ''));
     check('"Due and ready" is in the menu, with 1 overdue', (await page.getByRole('link', { name: /Due and ready/ }).count()) > 0 && /1/.test(await page.getByRole('link', { name: /Due and ready/ }).first().innerText()));
     await strip.click(); await page.waitForURL(/tab=boutique/, { timeout: 8000 }).catch(() => {});
-    const opened = await page.waitForFunction(() => [...document.querySelectorAll('[role=tab]')].some(t => t.textContent.trim() === 'Boutique work' && t.getAttribute('aria-selected') === 'true'), null, { timeout: 8000 }).then(() => true, () => false);
+    const opened = await page.waitForFunction(() => [...document.querySelectorAll('[role=tab]')].some(t => (t.getAttribute('aria-label') ?? t.textContent).trim() === 'Boutique work' && t.getAttribute('aria-selected') === 'true'), null, { timeout: 8000 }).then(() => true, () => false);
     check('the strip opens the Boutique work tab', /tab=boutique/.test(page.url()) && opened, page.url());
     const jobs = page.getByTestId('boutique-job');
     check('open work: four jobs, the done one listed below', (await jobs.count()) === 4 && await page.getByText('Fall and pico · Kanchi silk').isVisible(), await jobs.count());

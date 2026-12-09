@@ -26,7 +26,9 @@ import './styles/sign-in.css';
 import './styles/boutique.css';
 import './styles/bookings.css';
 import './styles/next.css';
-import './styles/responsive.css'; // last: every device (19 Nov)
+import './styles/responsive.css'; // every device (19 Nov)
+import './styles/sheets.css'; // popups as sheets on phones (9 Dec)
+import './styles/phone-rows.css'; // last: rows and tabs on phones (9 Dec)
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 

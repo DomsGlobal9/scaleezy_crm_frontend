@@ -58,7 +58,7 @@ export default function DeleteCustomer({ customerId, onClose }) {
     : 'No bills, so they are deleted for good.';
 
   return createPortal(
-    <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !remove.isPending) onClose(); }}>
       <div className="cr-dialog" role="dialog" aria-modal="true" aria-labelledby="dc-title" data-testid="delete-customer">
         <header className="cr-head">
           <div style={{ minWidth: 0 }}>

@@ -52,7 +52,7 @@ export default function App() {
         <div className="crm-card">
           <CloudOff size={28} style={{ color: 'var(--accent-warning)' }} />
           <h2>We could not check your sign-in</h2>
-          <p>Your sign-in could not be checked just now. Please try again in a moment.</p>
+          <p>The server is busy or out of reach just now. CRM is trying again by itself, so there is no need to sign in again.</p>
           <button type="button" className="btn-primary" onClick={refresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <RotateCw size={14} /> Try again
           </button>

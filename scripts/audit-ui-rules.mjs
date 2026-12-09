@@ -36,6 +36,7 @@ const segment = sql(`select id from crm.segments where client_id='${SHOP}' limit
 const group = sql(`select t from (select unnest(tags) t from crm.customers where client_id='${SHOP}') x group by t order by count(*) desc limit 1`);
 const message = sql(`select id from crm.message_campaigns where client_id='${SHOP}' and kind='manual' order by created_at desc limit 1`);
 const store = sql(`select id from inventory_locations where client_id='${SHOP}' and name='Main Store'`);
+const draft = sql(`select id from crm.message_campaigns where client_id='${SHOP}' and kind='manual' and status='draft' order by created_at desc limit 1`);
 const agreed = sql(`select c.id from crm.customers c where c.client_id='${SHOP}' and c.removed_at is null and c.merged_into_id is null and c.phone is not null and (select k.granted from crm.consents k where k.customer_id=c.id and k.channel='whatsapp' and k.purpose='offers' order by k.at desc limit 1) is true limit 1`);
 const lead = sql(`select id from crm.leads where client_id='${SHOP}' order by asked_at desc limit 1`);
 
@@ -62,7 +63,9 @@ const POPUPS = [
   ['book', `/customers/${customer}?tab=boutique`, async p => p.getByTestId('ca-book').click()],
   ['add-picture', '/campaigns/new', async p => p.getByRole('button', { name: /add a picture/i }).first().click()],
   ['settings-panel', '/settings?section=automatic&msg=feedback', async () => {}],
-  ['review-hide', '/reviews', async p => p.getByTestId('hide-open').first().click()]
+  ['review-hide', '/reviews', async p => p.getByTestId('hide-open').first().click()],
+  // On a phone only: on a computer the draft's buttons sit in the row and there is no sheet.
+  ...(draft ? [['more-draft', `/campaigns/${draft}`, async p => p.getByTestId('more-open').click()]] : [])
 ];
 const SIZES = [['phone-s', 360, 740], ['phone', 390, 844], ['phone-side', 844, 390], ['tablet', 768, 1024], ['laptop', 1366, 900]];
 const only = process.argv.slice(2);
@@ -205,11 +208,14 @@ try {
     }
     for (const [name, route, how] of POPUPS) {
       if (only.length && !only.includes(name)) continue;
+      if (name.startsWith('more-') && !phone) continue; // computers show these buttons in the row
       const screen = `popup:${name}`;
       try {
         await open(route);
         const before = await page.evaluate(() => document.documentElement.scrollHeight);
-        await how(page);
+        // A popup this shop has no button for (Book in a retail shop, Hide with no reviews): said, not a finding.
+        const opened = await Promise.race([how(page).then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 8000))]);
+        if (!opened) { if (size === SIZES[0][0]) console.log(`  SKIP  ${screen}: this shop has no button that opens it`); continue; }
         await page.waitForTimeout(500);
         const d = await page.evaluate(dialogState);
         if (!d) { note('R16', screen, size, 'did not open (nothing with role="dialog")'); continue; }

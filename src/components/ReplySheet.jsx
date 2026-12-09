@@ -48,7 +48,7 @@ export default function ReplySheet({ leadId, onBook, onClose }) {
 
   const thread = [...(lead.data?.messages ?? [])].reverse();
   return createPortal(
-    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !reply.isPending) onClose(); }}>
       <form className="cr-dialog bk-sheet" role="dialog" aria-modal="true" aria-labelledby="rp-title" onSubmit={send} data-testid="reply-sheet">
         <header className="cr-head">
           <div style={{ minWidth: 0 }}>

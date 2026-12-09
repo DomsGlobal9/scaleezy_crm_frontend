@@ -181,7 +181,7 @@ async function main() {
     await page.goto('http://localhost:5177/customers');
     await page.getByRole('heading', { name: 'We could not check your sign-in' }).waitFor({ timeout: 30000 });
     const text = await page.locator('body').innerText();
-    check('Inventory unreachable: the screen says the sign-in could not be checked', /could not be checked just now/.test(text));
+    check('Inventory unreachable: the screen says the sign-in could not be checked, and that it tries again by itself', /could not check your sign-in/i.test(text) && /trying again by itself/.test(text));
     check('...it does not tell a signed-in person to sign in', !/^Sign in$/m.test(text));
     check('...no customer is shown, and nothing technical (503, ECONNREFUSED, an address)', (await page.getByTestId('customer-row').count()) === 0 && !/503|ECONN|127\.0\.0\.1|fetch failed/.test(text), text.slice(0, 200));
     check('...and offers to try again', await page.getByRole('button', { name: 'Try again' }).isVisible());

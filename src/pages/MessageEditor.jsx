@@ -145,7 +145,7 @@ export default function MessageEditor() {
           )}
           {willGet > 0 && <p className="pe-hint">{n(willGet)} {willGet === 1 ? 'message' : 'messages'} at up to {perDay} a day: {days === 1 ? 'about a day' : `about ${days} days`}, 10 am to 8 pm.</p>}
           {error && <p className="pe-err" role="alert">{error}</p>}
-          <div className="pe-btns">
+          <div className="pe-btns ms-foot">
             <button type="submit" className="btn-primary" disabled={save.isPending}>{save.isPending && <Loader2 size={14} className="animate-spin" />} Save draft</button>
             <button type="button" className="btn-secondary ms-small" disabled={!text.trim()} onClick={() => setSaving(true)} data-testid="save-as-template"><BookmarkPlus size={14} /> Save as a template</button>
             <Link to={id ? `/campaigns/${id}` : '/campaigns'} className="btn-secondary">Cancel</Link>

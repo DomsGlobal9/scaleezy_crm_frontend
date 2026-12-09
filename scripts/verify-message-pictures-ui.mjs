@@ -8,8 +8,10 @@ import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
-import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+import { randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
 
 const APP = 'http://localhost:5176';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -21,14 +23,6 @@ const check = (name, ok, detail) => { if (ok) console.log(`PASS  ${name}`); else
 const tokenFor = (who) => execFileSync('npm', ['run', '--silent', 'login:test', '--', who], { cwd: backend, encoding: 'utf8', shell: true }).trim();
 const sql = (q) => execFileSync('docker', ['exec', 'inventory-local-db', 'psql', '-U', 'postgres', '-d', 'inventory', '-tAc', q], { encoding: 'utf8' }).trim();
 // A real w x w PNG in the shop's green, made here so the check needs no file.
-function greenPng(w) {
-  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(w, 4); ihdr[8] = 8; ihdr[9] = 2;
-  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: w }, () => [22, 75, 30]).flat())]);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.concat(Array.from({ length: w }, () => row)))), chunk('IEND', Buffer.alloc(0))]);
-}
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 async function as(browser, viewport = { width: 1366, height: 900 }) {
@@ -132,22 +126,36 @@ async function main() {
     }
     check('"Save as a template" waits for words first', await page.getByTestId('save-as-template').isDisabled());
 
-    // A picture too big, and a drop that is not a picture: refused here, before anything is sent.
+    // Big photos are made smaller, never refused (the owner's rule 12, 9 Dec); only an absurd file (over 80 MB) is,
+    // and an iPhone HEIC this browser cannot open is explained at once. A drop that is not a picture: refused here.
     await page.getByRole('button', { name: 'Add a picture' }).click();
     const pk = page.getByTestId('picture-picker');
-    await pk.getByTestId('pp-file').setInputFiles({ name: 'huge.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(15 * 1024 * 1024 + 1, 1) });
-    check('a picture over 15 MB: refused on the spot, saying so', /larger than 15 MB/.test(await pk.getByTestId('pp-error').innerText()));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-pics-'));
+    const absurd = path.join(tmp, 'huge.jpg');
+    fs.writeFileSync(absurd, Buffer.alloc(80 * 1024 * 1024 + 1, 1));
+    await pk.getByTestId('pp-file').setInputFiles(absurd);
+    await pk.getByTestId('pp-error').waitFor({ timeout: 15000 });
+    check('a file over 80 MB: refused on the spot, saying so', /over 80 MB/.test(await pk.getByTestId('pp-error').innerText()));
+    await pk.getByTestId('pp-file').setInputFiles({ name: 'IMG_0412.HEIC', mimeType: 'image/heic', buffer: Buffer.from('not a picture this browser can open') });
+    await page.waitForFunction(() => /HEIC/.test(document.querySelector('[data-testid="pp-error"]')?.innerText ?? ''), null, { timeout: 15000 }).catch(() => {});
+    check('an iPhone HEIC this browser cannot open: said at once, with what to do', /HEIC.*JPG/s.test(await pk.getByTestId('pp-error').innerText()));
     await pk.getByTestId('pp-drop').evaluate(el => {
       const dt = new DataTransfer(); dt.items.add(new File(['%PDF-1.4'], 'bill.pdf', { type: 'application/pdf' }));
       el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
     });
     check('a PDF dropped on it: "not a picture"', /not a picture/.test(await pk.getByTestId('pp-error').innerText()));
-    // A real picture: CRM makes it ready and keeps it, so the picker closes and the message shows it.
-    await pk.getByTestId('pp-file').setInputFiles({ name: 'green.png', mimeType: 'image/png', buffer: greenPng(160) });
+    // A real photo far over the old 15 MB limit (a 5000x3500 camera-sized JPEG): made smaller here, then CRM makes it
+    // ready and keeps it, so the picker closes and the message shows it.
+    const sharp = createRequire(path.join(backend, 'package.json'))('sharp');
+    const bigPhoto = path.join(tmp, 'camera.jpg');
+    fs.writeFileSync(bigPhoto, await sharp(randomBytes(5000 * 3500 * 3), { raw: { width: 5000, height: 3500, channels: 3 } }).jpeg({ quality: 98 }).toBuffer());
+    check(`(the photo is ${(fs.statSync(bigPhoto).size / 1048576).toFixed(1)} MB, over the old 15 MB)`, fs.statSync(bigPhoto).size > 15 * 1024 * 1024);
+    await pk.getByTestId('pp-file').setInputFiles(bigPhoto);
     const added = await page.getByTestId('picture-picker').waitFor({ state: 'detached', timeout: 30000 }).then(() => true, () => false);
     const shown = added && await page.waitForFunction(() => [...document.querySelectorAll('img')].some(i => i.complete && i.naturalWidth > 0 && /\/api\/v1\/pictures\/|message-pictures/.test(i.src)), null, { timeout: 15000 }).then(() => true, () => false);
     check('a real picture: CRM makes it ready and keeps it, and the message shows it', added && shown && (await page.getByRole('button', { name: 'Remove the picture' }).count()) === 1, await pk.getByTestId('pp-error').innerText().catch(() => 'no message'));
     if (!added) await page.keyboard.press('Escape');
+    fs.rmSync(tmp, { recursive: true, force: true });
 
     // A name that already exists, and one full of HTML: said plainly, shown as text, never run.
     const nasty = `${STAMP} <img src=x onerror=alert(1)> ${'very long name '.repeat(3)}`.slice(0, 80);

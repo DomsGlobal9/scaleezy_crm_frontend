@@ -37,7 +37,7 @@ export default function SendOne({ customerId, name, onClose }) {
   };
 
   return createPortal(
-    <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !send.isPending) onClose(); }}>
       <form className="cr-dialog" role="dialog" aria-modal="true" aria-labelledby="so-title" onSubmit={submit} data-testid="send-one">
         <header className="cr-head">
           <div style={{ minWidth: 0 }}><h2 id="so-title">Message to {first}</h2><p>On WhatsApp, from the shop's number.</p></div>

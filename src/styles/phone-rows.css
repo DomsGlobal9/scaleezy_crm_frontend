@@ -1,0 +1,48 @@
+/* Rows on a phone (the owner's rules 2, 4 and 5, 9 Dec): nothing hides off to the side, no button or tab is left
+   alone on a last line, and tabs keep one row with short labels. Loaded last. */
+
+/* The customer page's tabs: on a phone, one row of short labels sharing the width; never a row that scrolls aside. */
+.cp-tab-short { display: none; }
+@media (max-width: 640px) {
+  .cp-tabs {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 0 6px;
+    overflow: visible; -webkit-mask-image: none; mask-image: none;
+  }
+  .cp-tabs > .cp-tab { justify-content: center; text-align: center; padding-left: 2px; padding-right: 2px; }
+  .cp-tab-long { display: none; }
+  .cp-tab-short { display: inline; }
+}
+@media (max-width: 380px) {
+  .cp-tabs > .cp-tab { font-size: 12px; letter-spacing: -0.01em; }
+}
+
+/* "More · N" (rule 3): a screen's other buttons as big tiles in a sheet from the bottom; a dangerous one red and
+   last; a lone last tile takes the full row (rule 4). components/common/MoreActions.jsx. */
+.ma-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.ma-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ma-tile {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-height: 76px; padding: 12px 14px;
+  border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-primary);
+  font: inherit; font-size: 14px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer;
+}
+/* (responsive.css centres every plain button: a tile keeps its words at the left, like a link tile.) */
+.ma-tiles > .ma-tile { display: flex !important; align-items: flex-start !important; }
+.ma-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ma-tile small { font-weight: 400; font-size: 12px; color: var(--text-secondary); }
+.ma-tile:disabled { opacity: .45; cursor: default; }
+.ma-tile:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.ma-tile.danger { color: var(--accent-danger); border-color: color-mix(in srgb, var(--accent-danger) 35%, transparent); }
+.ma-tile.danger small { color: inherit; opacity: .8; }
+
+/* A new message's buttons on a phone: Save draft on its own row, the other two side by side under it (never one
+   left alone on the last line). */
+@media (max-width: 640px) {
+  .ms-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ms-foot > .btn-primary { grid-column: 1 / -1; }
+  .ms-foot > * { justify-content: center; }
+}
+
+/* Settings' "Your choices": where the tiles sit two across (a tablet), an odd last one takes the full row. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .st-choices > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

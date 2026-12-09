@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 
@@ -16,9 +16,13 @@ export function AuthProvider({ children }) {
   const [status, setStatus] = useState('checking');
   const queryClient = useQueryClient();
 
-  const checkSession = useCallback(async () => {
+  // While the sign-in cannot be checked, it is asked again by itself: after 5, 10, 20, then every 30 seconds.
+  const retry = useRef({ timer: null, tries: 0 });
+  const checkSession = useCallback(async function check() {
+    clearTimeout(retry.current.timer);
     try {
       const res = await api.get('/auth/session');
+      retry.current.tries = 0;
       if (res?.authenticated && res.user) {
         setUser({ ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, inventory: res.client?.inventory !== false, logistics: res.client?.logistics === true });
         setStatus('in');
@@ -28,12 +32,24 @@ export function AuthProvider({ children }) {
       }
     } catch (error) {
       setUser(null);
-      // 503: CRM could not ask Inventory who this is. Saying "sign in" would be untrue and would not help.
-      setStatus(error?.statusCode === 503 || error?.statusCode === 0 ? 'unavailable' : 'out');
+      // Only a real "not signed in" (401) or "not allowed" (403) signs someone out (the owner's rule 14, 9 Dec).
+      // No connection, a busy server (429), CRM waking up (502) or Inventory not answering (503) is not that:
+      // saying "sign in" would be untrue and would not help, so it waits and asks again by itself.
+      const signedOut = error?.statusCode === 401 || error?.statusCode === 403;
+      setStatus(signedOut ? 'out' : 'unavailable');
+      if (!signedOut) {
+        const wait = Math.min(30_000, 5_000 * 2 ** retry.current.tries);
+        retry.current.tries += 1;
+        retry.current.timer = setTimeout(check, wait);
+      }
     }
   }, []);
 
-  useEffect(() => { checkSession(); }, [checkSession]);
+  useEffect(() => {
+    const r = retry.current;
+    checkSession();
+    return () => clearTimeout(r.timer);
+  }, [checkSession]);
 
   // A 401 from any request means the sign-in ended while the page was open.
   useEffect(() => {

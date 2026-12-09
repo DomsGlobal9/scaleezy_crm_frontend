@@ -50,7 +50,7 @@ function AddLead({ onClose, onAdded }) {
     } catch (err) { setError(err?.message || 'It could not be saved.'); }
   };
   return createPortal(
-    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !add.isPending) onClose(); }}>
       <form className="cr-dialog bk-sheet" role="dialog" aria-modal="true" aria-labelledby="al-title" onSubmit={save} data-testid="add-lead">
         <header className="cr-head"><div style={{ minWidth: 0 }}><h2 id="al-title">Add a lead</h2><p>Someone who asked on Instagram, on a call, at the counter… WhatsApp messages and walk-ins who left come in by themselves.</p></div><button type="button" className="crm-iconbtn" onClick={onClose} aria-label="Close"><X size={18} /></button></header>
         <div className="bk-two">

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Loader2, Copy } from 'lucide-react';
+import { ArrowLeft, Loader2, Copy, Pencil, Send, Trash2 } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useCopyMessage, useDeleteDraft, useMessage, useMessageAction, useMessagesOverview } from '../hooks/useMessages';
 import { formatRupees } from '../utils/money';
 import { formatDay } from '../utils/dates';
 import MessageBubble from '../components/MessageBubble';
 import LoadFailed from '../components/LoadFailed';
+import MoreActions from '../components/common/MoreActions';
 import { StatusPill } from './Messages';
 
 /**
@@ -72,9 +73,12 @@ export default function MessageDetail() {
             {d.status === 'draft' && !confirm && (
               <>
                 <button type="button" className="btn-primary" disabled={busy} onClick={() => setConfirm('start')}>Start</button>
-                <Link to={`/campaigns/${id}/edit`} className="btn-secondary">Change</Link>
-                <button type="button" className="btn-secondary" disabled={busy || !overview.data?.sendingSetUp} onClick={() => run('test')}>{act.isPending && act.variables === 'test' && <Loader2 size={14} className="animate-spin" />} Send me a test</button>
-                <button type="button" className="btn-secondary" disabled={busy} onClick={() => setConfirm('delete')}>Delete draft</button>
+                {/* Start is the one main action; the rest sit in the row on a computer, behind "More · 3" on a phone. */}
+                <MoreActions title="This draft" items={[
+                  { key: 'change', label: 'Change', icon: Pencil, to: `/campaigns/${id}/edit` },
+                  { key: 'test', label: act.isPending && act.variables === 'test' ? 'Sending a test…' : 'Send me a test', icon: Send, disabled: busy || !overview.data?.sendingSetUp, hint: overview.data?.sendingSetUp ? 'To your own WhatsApp' : 'WhatsApp is not set up yet', onClick: () => run('test') },
+                  { key: 'delete', label: 'Delete draft', icon: Trash2, danger: true, disabled: busy, onClick: () => setConfirm('delete') }
+                ]} />
               </>
             )}
             {confirm === 'delete' && (

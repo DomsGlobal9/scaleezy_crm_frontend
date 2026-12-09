@@ -132,7 +132,7 @@ export function PicksSheet({ customerId, name, onClose, asReply = false }) {
   };
   const pieces = list.data?.pieces ?? [];
   return createPortal(
-    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !send.isPending) onClose(); }}>
       <div className="cr-dialog bk-sheet nx-picks" role="dialog" aria-modal="true" aria-labelledby="pk-title" data-testid="picks-sheet">
         <header className="cr-head">
           <div style={{ minWidth: 0 }}><h2 id="pk-title">Send picks to {firstOf(name)}</h2><p>{chosen.length} of 6 chosen · in stock, with a photo</p></div>

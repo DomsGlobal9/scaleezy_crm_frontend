@@ -4,13 +4,13 @@ import { createPortal } from 'react-dom';
 import { Loader2, X, Upload, Search, Trash2 } from 'lucide-react';
 import LoadFailed from './LoadFailed';
 import { useAddPicture, useDeleteTemplate, usePictures, useProductPhotos, useSaveTemplate, useTemplates } from '../hooks/useMessages';
+import { shrinkPhoto } from '../utils/shrinkPhoto';
 
 /**
  * Adding a picture to a message (18 Nov, the approved mockup): upload one, use a product's photo, or one used
  * before. ScaleEzy makes it ready for WhatsApp (the size, turned the right way, no location inside); this only
  * chooses. And the templates: messages saved to use again, and saving one.
  */
-const MAX_BYTES = 15 * 1024 * 1024;
 
 function Dialog({ title, sub, onClose, children, testid, wide }) {
   const closeRef = useRef(null);
@@ -68,23 +68,23 @@ export function PicturePicker({ onPick, onClose }) {
 function UploadTab({ onFile, onError }) {
   const input = useRef(null);
   const [over, setOver] = useState(false);
-  const take = (file) => {
-    if (!file) return;
-    if (!/^image\//.test(file.type)) { onError('That is not a picture. Choose a photo (JPG or PNG).'); return; }
-    if (file.size > MAX_BYTES) { onError('The picture is larger than 15 MB. Choose a smaller one.'); return; }
-    const r = new FileReader();
-    r.onload = () => onFile(String(r.result));
-    r.onerror = () => onError('The picture could not be read. Choose it again.');
-    r.readAsDataURL(file);
+  const [shrinking, setShrinking] = useState(false);
+  // Big photos are made smaller here first, never refused (the owner's rule 12, 9 Dec): utils/shrinkPhoto.
+  const take = async (file) => {
+    if (!file || shrinking) return;
+    setShrinking(true);
+    try { onFile(await shrinkPhoto(file)); }
+    catch (e) { onError(e?.message || 'The picture could not be read. Choose it again.'); }
+    finally { setShrinking(false); }
   };
   return (
     <div className={`mp-drop${over ? ' over' : ''}`} data-testid="pp-drop"
       onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}>
       <b>Drop a picture here</b>
-      <button type="button" className="btn-primary" onClick={() => input.current?.click()}><Upload size={15} /> Choose a picture</button>
-      <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} data-testid="pp-file" />
-      <small>A photo from your phone or computer, up to 15 MB. CRM makes it ready for WhatsApp: the right size, turned the right way, and with no location or camera details inside.</small>
+      <button type="button" className="btn-primary" disabled={shrinking} onClick={() => input.current?.click()}>{shrinking ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />} {shrinking ? 'Making it smaller…' : 'Choose a picture'}</button>
+      <input ref={input} type="file" accept="image/*,.heic,.heif" hidden onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} data-testid="pp-file" />
+      <small>A photo from your phone or computer, any size: a big one is made smaller first. CRM makes it ready for WhatsApp: the right size, turned the right way, and with no location or camera details inside.</small>
     </div>
   );
 }

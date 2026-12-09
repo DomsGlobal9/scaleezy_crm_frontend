@@ -1,0 +1,47 @@
+/* Popups (the owner's rules 7 and 8, 9 Dec): on a phone, held either way, every popup slides up from the bottom as a
+   sheet across the whole width, scrolls inside itself, and keeps its buttons in view; the top of the screen stays
+   showing, so tapping there closes it. On tablets and computers it stays a centred box (or a side panel for Filters
+   and Settings). "A phone" = narrower than 640 px, or shorter than 500 px (a phone turned sideways).
+   Loaded last, after responsive.css. */
+
+.tb-shade { display: none; }
+
+@keyframes sheet-up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+
+/* The buttons at the end of a popup stay in view while what is above them scrolls (every size). */
+.cr-dialog > .pe-btns:last-child {
+  position: sticky; bottom: calc(-1 * clamp(16px, 3vw, 24px)); z-index: 1;
+  margin: 0 calc(-1 * clamp(16px, 3vw, 24px)) calc(-1 * clamp(16px, 3vw, 24px));
+  padding: 12px clamp(16px, 3vw, 24px) clamp(16px, 3vw, 24px);
+  background: var(--bg-card); border-top: 1px solid var(--border-light);
+}
+
+@media (max-width: 640px), (max-height: 500px) {
+  /* Centred boxes and booking sheets. */
+  .cr-backdrop, .bk-backdrop { place-items: end stretch; padding: 0; padding-top: 24px; }
+  .cr-dialog, .cr-dialog.mp-wide, .bk-sheet {
+    width: 100%; max-height: calc(100dvh - 24px); border-radius: 16px 16px 0 0; border-bottom: none;
+    padding-bottom: calc(clamp(16px, 3vw, 24px) + env(safe-area-inset-bottom));
+    animation: sheet-up .18s ease-out;
+  }
+  .cr-dialog > .pe-btns:last-child { padding-bottom: calc(clamp(16px, 3vw, 24px) + env(safe-area-inset-bottom)); }
+
+  /* Filters and Settings panels: from the side on a computer, from the bottom on a phone. */
+  .cf-backdrop, .sh-backdrop { align-items: flex-end; justify-content: stretch; padding-top: 24px; }
+  .cf-panel, .sh-panel {
+    width: 100%; height: auto; max-height: calc(100dvh - 24px); border-left: 0; border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom); animation: sheet-up .18s ease-out;
+  }
+  .cf-body, .sh-panel-body { flex: 1 1 auto; min-height: 0; }
+
+  /* Notifications: a sheet from the bottom, not a box hanging from the top bar, over a dimmed page. */
+  .tb-shade { display: block; position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, .45); }
+  .tb-notes, .crm-mobilebar .tb-notes {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 70dvh; overflow-y: auto;
+    border-radius: 16px 16px 0 0; padding-bottom: calc(6px + env(safe-area-inset-bottom)); animation: sheet-up .18s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-dialog, .bk-sheet, .cf-panel, .sh-panel, .tb-notes { animation: none !important; }
+}

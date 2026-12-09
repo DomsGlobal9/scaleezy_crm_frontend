@@ -35,6 +35,8 @@ export default function NotificationsBell() {
         <Bell size={18} />
         {total > 0 && <span className="tb-dot" aria-hidden="true">{total > 99 ? '99+' : total}</span>}
       </button>
+      {/* On a phone the panel is a sheet from the bottom: tapping the dimmed page closes it and presses nothing behind. */}
+      {open && <div className="tb-shade" aria-hidden="true" onMouseDown={close} data-testid="bell-shade" />}
       {open && (
         <div className="tb-drop tb-notes" role="dialog" aria-label="Needs you now" data-testid="bell-panel">
           <h3>Needs you now</h3>

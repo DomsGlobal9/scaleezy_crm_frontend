@@ -142,7 +142,7 @@ export default function BookSheet({ customer: given, appointment, staffNames = [
   };
 
   return createPortal(
-    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <form className="cr-dialog bk-sheet" role="dialog" aria-modal="true" aria-labelledby="bk-title" onSubmit={submit} data-testid="book-sheet">
         <header className="cr-head">
           <div style={{ minWidth: 0 }}>

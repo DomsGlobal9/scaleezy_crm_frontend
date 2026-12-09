@@ -98,12 +98,13 @@ function amountText(e) {
   return e.amount < 0 ? `−${r}` : r;
 }
 
+// `short` is the label on a phone, where every tab sits on one row (the owner's rule 5, 9 Dec).
 const TABS = [
-  { key: 'wear', label: 'What they wear' },
-  { key: 'festivals', label: 'Festivals' },
-  { key: 'timeline', label: 'Timeline' },
-  { key: 'reviews', label: 'Reviews and feedback' },
-  { key: 'work', label: 'Follow-ups & groups', phoneOnly: true }
+  { key: 'wear', label: 'What they wear', short: 'Style' },
+  { key: 'festivals', label: 'Festivals', short: 'Festivals' },
+  { key: 'timeline', label: 'Timeline', short: 'Timeline' },
+  { key: 'reviews', label: 'Reviews and feedback', short: 'Reviews' },
+  { key: 'work', label: 'Follow-ups & groups', short: 'Follow-ups', phoneOnly: true }
 ];
 
 export default function CustomerDetail() {
@@ -122,7 +123,7 @@ export default function CustomerDetail() {
   const boutique = useUsesServices(can('crm:customer:view'));
   // Money owed, picks from stock and bring-a-friend points all live in Inventory: a shop without it has none.
   const { hasInventory } = useAuth();
-  const tabs = boutique ? [...TABS.slice(0, 4), { key: 'boutique', label: 'Boutique work' }, ...TABS.slice(4)] : TABS;
+  const tabs = boutique ? [...TABS.slice(0, 4), { key: 'boutique', label: 'Boutique work', short: 'Boutique' }, ...TABS.slice(4)] : TABS;
   const asked = params.get('tab');
   const tab = tabs.some(t => t.key === asked) ? asked : params.get('followup') ? 'work' : 'wear';
   const reviews = useCustomerReviews(id, can('crm:customer:view'));
@@ -198,8 +199,9 @@ export default function CustomerDetail() {
               <div className="cp-tabs" role="tablist" aria-label="About this customer">
                 {tabs.map(t => (
                   <button key={t.key} type="button" role="tab" id={`cp-tab-${t.key}`} aria-selected={tab === t.key}
-                    className={`cp-tab${tab === t.key ? ' on' : ''}${t.phoneOnly ? ' phone-only' : ''}`} onClick={() => show(t.key)}>
-                    {t.label}
+                    className={`cp-tab${tab === t.key ? ' on' : ''}${t.phoneOnly ? ' phone-only' : ''}`} onClick={() => show(t.key)}
+                    aria-label={t.key === 'reviews' && waiting > 0 ? `${t.label}, ${waiting} waiting` : t.label}>
+                    <span className="cp-tab-long">{t.label}</span><span className="cp-tab-short" aria-hidden="true">{t.short}</span>
                     {t.key === 'reviews' && waiting > 0 && <span className="rv-tabcount" aria-label={`${waiting} waiting`} data-testid="reviews-tab-count">{waiting}</span>}
                   </button>
                 ))}
