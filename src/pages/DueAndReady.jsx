@@ -43,10 +43,6 @@ export default function DueAndReady() {
   const shown = GROUPS.filter(g => !pick || g.key === pick);
   const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  if (services.isLoading) return <main className="crm-page"><div className="crm-card crm-row crm-muted"><Loader2 size={16} className="animate-spin" /> Loading…</div></main>;
-  if (!services.data?.using) {
-    return <main className="crm-page"><div className="crm-card"><div className="crm-empty"><Scissors size={24} /><h3>This shop does not use Boutique</h3><p>Stitching and alterations show here for shops that take them in Boutique.</p><Link className="btn-secondary" to="/today">Go to To do today</Link></div></div></main>;
-  }
   const choose = (key) => setParams(key === pick ? {} : { show: key }, { replace: true });
   const open = (w) => navigate(`/customers/${w.customer.id}?tab=boutique`);
 

@@ -6,6 +6,7 @@ import Select from './common/Select';
 import LoadFailed from './LoadFailed';
 import { HowItWorks, HowSteps, Lede, filled } from './SettingsHelp';
 import { parcelSetting, duesSetting, referralSetting, bagSetting, keptSetting, useLevels, useSaveLevels, rupees } from '../hooks/useNext';
+import { useUsesServices } from '../hooks/useBoutique';
 
 /**
  * The owner's switches for the next features (the mockups approved 19 Nov), under Automatic messages: parcel updates
@@ -199,6 +200,7 @@ export function Dues({ shop }) {
 }
 
 export function Referral() {
+  const boutique = useUsesServices(); // a retail shop is told nothing about boutique work
   const s = referralSetting.use();
   const save = referralSetting.useSave();
   const [points, setPoints] = useState('');
@@ -218,7 +220,7 @@ export function Referral() {
         <p className="sh-plain">Customers bring friends with a code, and both get points when the friend buys.</p>
         <HowItWorks testid="how-referral" rows={[
           ['How', 'Each customer has a short code, like ANJALI-7K2, on their page. They share it with a friend.'],
-          ['When', 'A new customer says whose code brought them (at the counter, or on their page), and their first bill or boutique order comes in.'],
+          ['When', `A new customer says whose code brought them (at the counter, or on their page), and their first bill${boutique ? ' or boutique order' : ''} comes in.`],
           ['What they get', 'Both get the points you set below, in Inventory\'s points.'],
           ['Rules', 'One friend counts once. Nobody can bring themselves, or someone on their own number.']
         ]} />
@@ -240,6 +242,7 @@ export default function NextSettings({ shop }) {
 
 /** C9: the shop's levels are its groups with a spending rule, each with a points rate and a perk. */
 export function LevelsSettings() {
+  const boutique = useUsesServices();
   const q = useLevels();
   const save = useSaveLevels();
   const [rows, setRows] = useState(null);
@@ -261,7 +264,7 @@ export function LevelsSettings() {
       <Lede>Reward customers who spend more: a level like Silver or Gold gives them more points on every bill.</Lede>
       <HowSteps testid="levels-steps" steps={[
         ['Make a group with a spending rule', 'In Customer groups, for example "spent ₹25,000 in a year".'],
-        ['Customers join by themselves', 'Their bills in the shop and online, and boutique work, count. They leave if they stop spending.'],
+        ['Customers join by themselves', `Their bills in the shop and online${boutique ? ', and boutique work,' : ''} count. They leave if they stop spending.`],
         ['They earn more points', 'At the till and online. Staff see the level and its perk on their page.']
       ]} />
       <p className="pe-hint">A level is one of your groups with a spending rule ("spent ₹25,000 in a year"). Customers in it earn its points at the till and online, never less than your usual {q.data.normalPointsPer100 ?? 1} per ₹100, and see its perk on their page.{q.data.loyaltyOn === false ? ' Points are off in Inventory, so levels earn nothing until you switch points on there.' : ''}</p>

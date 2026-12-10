@@ -28,6 +28,7 @@ import Groups from './pages/Groups';
 import GroupView from './pages/GroupView';
 import Reviews from './pages/Reviews';
 import RatedLow from './pages/RatedLow';
+import BoutiqueOnly from './components/BoutiqueOnly';
 
 /** /messages/... (the screen's name until 19 Nov) opens the same place under /campaigns, with its ?tab= kept. */
 function OldMessagesAddress() {
@@ -68,8 +69,8 @@ export default function App() {
           <Route path="/today" element={<Today />} />
           <Route path="/week" element={<Week />} />
           <Route path="/counter" element={<Counter />} />
-          <Route path="/due" element={<DueAndReady />} />
-          <Route path="/appointments" element={<Appointments />} />
+          <Route path="/due" element={<BoutiqueOnly><DueAndReady /></BoutiqueOnly>} />
+          <Route path="/appointments" element={<BoutiqueOnly><Appointments /></BoutiqueOnly>} />
           <Route path="/leads" element={<Leads />} />
           <Route path="/sales" element={<SalesDashboard />} />
           <Route path="/sales/visit/:id" element={<SalesVisit />} />

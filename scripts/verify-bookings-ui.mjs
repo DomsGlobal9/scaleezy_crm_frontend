@@ -51,7 +51,7 @@ async function main() {
     await page.goto(`${APP}/today`); await settle(page);
     check('Leads is in the menu; Appointments and Due and ready (boutique) are not', (await page.getByRole('link', { name: /^Leads/ }).count()) > 0 && (await page.getByRole('link', { name: /^Appointments/ }).count()) === 0 && (await page.getByRole('link', { name: /Due and ready/ }).count()) === 0);
     await page.goto(`${APP}/appointments`); await settle(page);
-    check('/appointments typed in: "for boutique shops", with the way to Leads', await page.getByTestId('appt-retail').isVisible() && /boutique shops/.test(await page.getByTestId('appt-retail').innerText()));
+    check('/appointments typed in: like any address CRM does not have (To do today)', new URL(page.url()).pathname === '/today', page.url());
     await page.goto(`${APP}/leads`); await settle(page);
     const welcome = (await page.locator('.ld-welcome').count()) > 0;
     if (welcome) await page.screenshot({ path: path.join(shots, 'leads-none-yet.png') });

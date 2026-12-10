@@ -185,7 +185,7 @@ export default function CustomerDetail() {
       ) : (
         <>
           <Header profile={customer.data.profile} numbers={customer.data.numbers} back={{ onClick: back, label: backLabel, testid: 'cp-back' }} />
-          <AppointmentStrip customerId={customer.data.profile.id} onOpen={() => boutique ? show('boutique') : navigate('/leads?show=visits')} />
+          {boutique && <AppointmentStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
           {boutique && <BoutiqueStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
           <WinbackOffer customerId={id} />
           {/* A phone or tablet: the side column is a tab, so the level, money owed, picks and bring a friend show here. */}

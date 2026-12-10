@@ -42,7 +42,7 @@ async function main() {
     check('no strip under the header', (await page.getByTestId('boutique-strip').count()) === 0);
     check('no "Due and ready" in the menu', (await page.getByRole('link', { name: /Due and ready/ }).count()) === 0);
     await page.goto(`${APP}/due`); await settle(page);
-    check('/due typed in by hand: says the shop does not use Boutique', await page.getByText('This shop does not use Boutique').isVisible());
+    check('/due typed in by hand: like any address CRM does not have (To do today)', new URL(page.url()).pathname === '/today', page.url());
     await ctx.close();
 
     console.log('\n2. Once Boutique has sent its work');
