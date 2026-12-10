@@ -1,0 +1,42 @@
+/* The record header (the owner's rule 10, 9 Dec): components/common/RecordHeader.jsx. The same layout as
+   Inventory's product page: back beside the title; one quiet line with the status pill (a dot, words, never
+   capitals), code and kind, amber warnings with their action, "How it works" last; actions to the right. */
+.rh { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; min-width: 0; }
+.rh-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.rh-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rh-back {
+  width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px;
+  border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); cursor: pointer; text-decoration: none;
+}
+.rh-back:hover { border-color: var(--brand-ink); }
+.rh-back:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.rh-title { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.rh-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-secondary); padding-left: 52px; }
+/* No dots between: a wrapped line would start with one (Inventory's line works the same way). */
+.rh-sub { padding-left: 52px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; max-width: 72ch; }
+.rh-sub > p { margin: 0; }
+.rh-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: none; }
+.rh-actions .ma-danger { background: none; border-color: transparent; color: var(--accent-danger); }
+
+/* A status: a pill with a dot, in words. (Messages' list uses the same pill.) */
+.ms-status { display: inline-flex; align-items: center; gap: 6px; }
+.ms-status::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: currentColor; flex: none; }
+
+/* A warning: amber, small, with the word that does something about it. */
+.rh-warn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 600;
+  background: rgba(245, 158, 11, .14); color: #b45309; border: 1px solid transparent; text-decoration: none;
+}
+:root[data-theme='dark'] .rh-warn, .dark .rh-warn { color: #fbbf24; }
+button.rh-warn, a.rh-warn { cursor: pointer; }
+button.rh-warn:hover, a.rh-warn:hover { border-color: currentColor; }
+.rh-warn b { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 1024px) { .rh-title { font-size: 22px; } }
+@media (max-width: 640px) {
+  .rh { flex-direction: column; align-items: stretch; gap: 12px; }
+  .rh-back { width: 36px; height: 36px; border-radius: 10px; }
+  .rh-title { font-size: 20px; }
+  .rh-line, .rh-sub { padding-left: 0; }
+  .rh-actions { justify-content: flex-start; }
+}

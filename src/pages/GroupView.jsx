@@ -9,6 +9,7 @@ import { formatPhone } from '../utils/phone';
 import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
 import { RuleBadges } from './Groups';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * One group: who is in it (add and take out), its rules, rename, merge into another, delete.
@@ -34,13 +35,8 @@ export default function GroupView() {
 
   return (
     <main className="crm-page gr-page">
-      <Link to="/groups" className="sg-back"><ArrowLeft size={16} /> Customer groups</Link>
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <h1 data-testid="group-name"><span className="crm-tag gr-title">{g.name}</span></h1>
-          <p>{g.members.length.toLocaleString('en-IN')} {g.members.length === 1 ? 'customer' : 'customers'}</p>
-        </div>
-      </div>
+      <RecordHeader back={{ to: '/groups', label: 'Customer groups' }} title={<span className="crm-tag gr-title">{g.name}</span>} titleTestid="group-name"
+        meta={['Customer group', `${g.members.length.toLocaleString('en-IN')} ${g.members.length === 1 ? 'customer' : 'customers'}`]} />
       {info && <RuleBadges group={info} />}
 
       <div className="gr-split">

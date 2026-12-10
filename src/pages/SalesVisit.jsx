@@ -9,6 +9,7 @@ import { formatRupees } from '../utils/money';
 import { rangeWord, rangesOf } from '../utils/customerFilters';
 import LoadFailed from '../components/LoadFailed';
 import SalesCues from '../components/SalesCues';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * Serving one customer (the owner's OK, 11 Nov): ask what she wants, show her the pieces in stock in this
@@ -55,10 +56,9 @@ export default function SalesVisit() {
 
   return (
     <main className="crm-page sv-page">
-      <Link to="/sales" className="cp-back"><ArrowLeft size={14} /> Shop floor</Link>
       <div className="crm-card sv-who">
-        <div className="sd-person-top"><div><h1 className="sv-name">{who}</h1><span className="crm-muted">with {v.staffName ?? 'you'}{v.storeName ? ` · ${v.storeName}` : ''}</span></div>
-          {v.customer && <Link className="btn-secondary" to={`/customers/${v.customer.id}`}>Full story</Link>}</div>
+        <RecordHeader back={{ to: '/sales', label: 'Shop floor' }} title={who} className="sv-rh" meta={[<>with {v.staffName ?? 'you'}{v.storeName ? ` · ${v.storeName}` : ''}</>]}
+          actions={v.customer && <Link className="btn-secondary" to={`/customers/${v.customer.id}`}>Full story</Link>} />
         <SalesCues cues={v.cues} max={5} />
       </div>
 

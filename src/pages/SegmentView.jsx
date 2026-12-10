@@ -8,6 +8,7 @@ import CustomerList from '../components/CustomerList';
 import LoadFailed from '../components/LoadFailed';
 import { Numbers } from './Segments';
 import { Pager } from './SegmentEditor';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * One saved segment: what it is (its sentence), who is in it now, and -- for the owner or an admin --
@@ -37,13 +38,9 @@ export default function SegmentView() {
 
   return (
     <main className="crm-page sg-page">
-      <Link to="/segments" className="sg-back"><ArrowLeft size={16} /> Saved lists</Link>
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <h1 data-testid="segment-name">{d.segment.name}</h1>
-          <p className="sg-sentence big">{sentence(d.segment.rules)}</p>
-        </div>
-        {mayManage && (
+      <RecordHeader back={{ to: '/segments', label: 'Saved lists' }} title={d.segment.name} titleTestid="segment-name" meta={['Saved list']}
+        sub={<p className="sg-sentence big">{sentence(d.segment.rules)}</p>}
+        actions={mayManage && (
           <div className="crm-row sg-actions">
             <Link to={`/segments/${id}/edit`} className="btn-secondary"><Pencil size={14} /> Change</Link>
             {confirming ? (
@@ -56,8 +53,7 @@ export default function SegmentView() {
               <button type="button" className="btn-secondary" onClick={() => setConfirming(true)}><Trash2 size={14} /> Remove</button>
             )}
           </div>
-        )}
-      </div>
+        )} />
 
       <div className="crm-card sg-now"><Numbers summary={d.summary} big /></div>
 

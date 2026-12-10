@@ -1,9 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Loader2, ShieldOff } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Loader2, ShieldOff } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useRatedLow } from '../hooks/useReviews';
 import CustomerList from '../components/CustomerList';
 import LoadFailed from '../components/LoadFailed';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * "Rated 1 or 2": customers whose latest review or visit rating was 1 or 2. It works itself out, so
@@ -26,13 +27,8 @@ export default function RatedLow() {
   }
   return (
     <main className="crm-page gr-page">
-      <Link to="/groups" className="sg-back"><ArrowLeft size={16} /> Customer groups</Link>
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <h1 data-testid="rated-low-title">Rated 1 or 2</h1>
-          <p>Their latest review or visit rating was 1 or 2 out of 5. Ready-made: nobody adds or removes people. Call them and put it right.</p>
-        </div>
-      </div>
+      <RecordHeader back={{ to: '/groups', label: 'Customer groups' }} title="Rated 1 or 2" titleTestid="rated-low-title" meta={['Ready-made group']}
+        sub={<p>Their latest review or visit rating was 1 or 2 out of 5. Ready-made: nobody adds or removes people. Call them and put it right.</p>} />
       {low.isLoading ? (
         <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>
       ) : low.isError ? (

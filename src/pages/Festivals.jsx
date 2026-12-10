@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { cameFrom } from '../utils/backTo';
-import { ArrowLeft, Loader2, ShieldOff } from 'lucide-react';
+import { Loader2, ShieldOff } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useFestivals, useSetFestivalOn, useSetFestivalDate } from '../hooks/useFestivals';
 import LoadFailed from '../components/LoadFailed';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * The shop's festivals (the owner approved the mockup, 28 Oct): which ones count as festival buying
@@ -33,16 +33,11 @@ export default function Festivals() {
 
   return (
     <main className="crm-page fs-page">
-      <Link to={fromSettings ? '/settings?section=festivals' : '/customers'} className="fs-back" data-testid="fs-back"><ArrowLeft size={15} aria-hidden="true" /> {fromSettings ? 'Settings' : 'All customers'}</Link>
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <h1>The shop's festivals</h1>
-          <p>
+      <RecordHeader back={{ to: fromSettings ? '/settings?section=festivals' : '/customers', label: fromSettings ? 'Settings' : 'All customers', testid: 'fs-back' }}
+        title="The shop's festivals" sub={<p>
             A bill in the {list.data?.windowDays ?? 21} days up to a ticked festival counts as buying for it, on each customer's page.
             {mayManage ? ' Dates that move with the moon come built in; correct one if your almanac differs.' : ''}
-          </p>
-        </div>
-      </div>
+          </p>} />
 
       {list.isLoading ? (
         <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading the festivals…</div>

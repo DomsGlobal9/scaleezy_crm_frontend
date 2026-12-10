@@ -10,6 +10,7 @@ import MessageBubble from '../components/MessageBubble';
 import LoadFailed from '../components/LoadFailed';
 import MoreActions from '../components/common/MoreActions';
 import { StatusPill } from './Messages';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * One message (Phase 3): as Inventory's campaign page -- who gets it, how it is going, why some were
@@ -58,15 +59,9 @@ export default function MessageDetail() {
 
   return (
     <main className="crm-page ms-page">
-      <Link to={d.kind === 'manual' ? '/campaigns' : '/campaigns?tab=automatic'} className="cp-back"><ArrowLeft size={14} /> All campaigns</Link>
       <section className="crm-card ms-detail" data-testid="message-detail">
-        <div className="ms-detail-head">
-          <div style={{ minWidth: 0 }}>
-            <h1>{d.name}</h1>
-            <p>{[kind, d.startedAt ? `Started ${formatDay(d.startedAt)}${d.createdBy ? ` by ${d.createdBy}` : ''}` : `Draft${d.createdBy ? ` by ${d.createdBy}` : ''}`, d.audienceText].filter(Boolean).join(' · ')}</p>
-          </div>
-          <StatusPill status={d.status} />
-        </div>
+        <RecordHeader back={{ to: d.kind === 'manual' ? '/campaigns' : '/campaigns?tab=automatic', label: 'All campaigns' }} title={d.name}
+          status={<StatusPill status={d.status} />} meta={[kind, d.startedAt ? `Started ${formatDay(d.startedAt)}${d.createdBy ? ` by ${d.createdBy}` : ''}` : `Draft${d.createdBy ? ` by ${d.createdBy}` : ''}`, d.audienceText]} />
 
         {mayAct && d.kind === 'manual' && (
           <div className="pe-btns" data-testid="actions">

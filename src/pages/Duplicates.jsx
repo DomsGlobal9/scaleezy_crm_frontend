@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, GitMerge, Users, ShieldOff, Undo2, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Loader2, GitMerge, ShieldOff, Undo2, CheckCircle2 } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useMergeAction, useMerges } from '../hooks/useWork';
 import { formatPhone } from '../utils/phone';
 import { formatRupees } from '../utils/money';
 import { formatDay } from '../utils/dates';
 import LoadFailed from '../components/LoadFailed';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * Customers who may be one person (plan M1): side by side like a fitting comparison -- what matches
@@ -40,20 +41,14 @@ export default function Duplicates() {
 
   return (
     <main className="crm-page">
-      <Link to="/customers" className="sg-back"><ArrowLeft size={16} /> All customers</Link>
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <h1><Users size={26} /> Check duplicates</h1>
-          <p>CRM found records that may be one person. Nothing is merged until you say so.</p>
-        </div>
-        <div className="cp-chips" role="tablist" aria-label="Show">
+      <RecordHeader back={{ to: '/customers', label: 'All customers' }} title="Check duplicates" sub={<p>CRM found records that may be one person. Nothing is merged until you say so.</p>} />
+      <div className="cp-chips dp-tabs" role="tablist" aria-label="Show">
           {[['open', 'To review'], ['merged', 'Merged'], ['dismissed', 'Kept apart']].map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className={`cp-chip${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>
               {l}{k === 'open' && list.data?.open ? ` (${list.data.open})` : ''}
             </button>
           ))}
         </div>
-      </div>
 
       {list.isLoading ? (
         <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>

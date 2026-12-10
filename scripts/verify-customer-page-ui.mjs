@@ -117,14 +117,14 @@ async function main() {
       const left = (sel) => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().left) : null; };
       const right = (sel) => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().right) : null; };
       return {
-        lefts: { avatar: left('.cp-av'), reach: left('.cp-reach-item'), numbers: left('.cp-num'), firstTab: left('.cp-tab'), firstLabel: left('.ct-label') },
+        lefts: { back: left('.cp-rh .rh-back'), reach: left('.cp-reach-item'), numbers: left('.cp-num'), firstTab: left('.cp-tab'), firstLabel: left('.ct-label') },
         cards: { header: left('.cp-head'), main: left('.cp-main') },
         rights: { header: right('.cp-head'), rail: right('.cp-rail'), railCard: right('.cp-rail .wk-card') },
         railText: left('.cp-rail .wk-head h2') - left('.cp-rail .wk-card'), mainText: left('.cp-tab') - left('.cp-main')
       };
     });
     const ls = Object.values(edges.lefts).filter(v => v !== null);
-    check('aligned: the avatar, contact line, numbers, first tab and the labels all start at one edge', ls.length >= 4 && Math.max(...ls) - Math.min(...ls) <= 1, edges.lefts);
+    check('aligned: the back arrow, contact line, numbers, first tab and the labels all start at one edge', ls.length >= 4 && Math.max(...ls) - Math.min(...ls) <= 1, edges.lefts);
     check('aligned: the header and the tabs card share their left edge; the header and the side column their right edge', Math.abs(edges.cards.header - edges.cards.main) <= 1 && Math.abs(edges.rights.header - edges.rights.rail) <= 1 && Math.abs(edges.rights.rail - edges.rights.railCard) <= 1, edges);
     check('aligned: the side cards\' text sits as far in as the tabs\' text', Math.abs(edges.railText - edges.mainText) <= 1, edges);
 
@@ -198,13 +198,14 @@ async function main() {
     await page.goto(`${APP}/customers/${busiest.id}`);
     await page.getByTestId('profile').waitFor({ timeout: 15000 });
     const head = await page.evaluate(() => {
-      const h1 = document.querySelector('.cp-who h1'), acts = document.querySelector('.cp-head-acts'), av = document.querySelector('.cp-av');
+      const h1 = document.querySelector('.cp-rh .rh-title'), acts = document.querySelector('.cp-rh .rh-actions');
       const lh = parseFloat(getComputedStyle(h1).lineHeight);
       const r = (el) => el.getBoundingClientRect();
-      return { nameLines: Math.round(r(h1).height / lh), nameWidth: Math.round(r(h1).width), actsTop: Math.round(r(acts).top), nameBottom: Math.round(r(h1).bottom), actsLeft: Math.round(r(acts).left), avLeft: Math.round(r(av).left) };
+      return { nameLines: Math.round(r(h1).height / lh), nameWidth: Math.round(r(h1).width), actsTop: Math.round(r(acts).top), nameBottom: Math.round(r(h1).bottom), nameRight: Math.round(r(h1).right), actsLeft: Math.round(r(acts).left) };
     });
-    check('800px: the name on one line, not squeezed into a column', head.nameLines <= 1 && head.nameWidth >= 200, head);
-    check('800px: the buttons on their own line below, from the same left edge as the avatar', head.actsTop > head.nameBottom && Math.abs(head.actsLeft - head.avLeft) <= 1, head);
+    check('800px: the name on one line, not squeezed into a column', head.nameLines <= 1, head);
+    // The record header (9 Dec): the buttons below the name, or clear to its right; never over it.
+    check('800px: the buttons below the name or clear to its right', head.actsTop > head.nameBottom || head.actsLeft >= head.nameRight, head);
     await page.screenshot({ path: path.join(shots, 'customer-page-800.png') });
     await context.close();
   }

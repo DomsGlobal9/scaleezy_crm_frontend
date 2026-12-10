@@ -5,7 +5,7 @@ import { backWords } from '../utils/backTo';
 import {
   ArrowLeft, Loader2, IndianRupee, Undo2, Star, Wallet, DoorOpen, Eye, MessageCircle, NotebookPen,
   CircleCheck, CircleAlert, CircleSlash, ExternalLink, UserX, ShieldOff, CalendarClock, ShieldCheck, ChevronRight,
-  Phone, Mail, MapPin, Cake, Heart, Receipt, ChevronDown, Trash2,
+  Phone, Mail, MapPin, Cake, Heart, Receipt, Trash2,
   Scissors
 } from 'lucide-react';
 import { useCounterCard } from '../hooks/useCounter';
@@ -35,6 +35,8 @@ import CustomerAppointments, { AppointmentStrip } from '../components/CustomerAp
 import { LevelCard, MoneyOwedCard, BringAFriendCard, SendPicksCard } from '../components/NextCards';
 import { useUsesServices } from '../hooks/useBoutique';
 import { useAuth } from '../context/AuthContext';
+import RecordHeader from '../components/common/RecordHeader';
+import MoreActions from '../components/common/MoreActions';
 
 /**
  * One customer: who they are and their numbers in one header; below, what they wear, their
@@ -163,7 +165,9 @@ export default function CustomerDetail() {
 
   return (
     <main className="crm-page cp-page">
-      <button type="button" className="cp-back" onClick={back} data-testid="cp-back"><ArrowLeft size={14} /> {backLabel}</button>
+      {!(customer.data && !movedTo && !customer.isLoading) && (
+        <button type="button" className="cp-back" onClick={back} data-testid="cp-back" aria-label={`Back to ${backLabel}`}><ArrowLeft size={14} /> {backLabel}</button>
+      )}
 
       {customer.isLoading || movedTo ? (
         <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading the customer…</div>
@@ -180,7 +184,7 @@ export default function CustomerDetail() {
         <div className="crm-card"><LoadFailed what="this customer" error={customer.error} onRetry={() => customer.refetch()} /></div>
       ) : (
         <>
-          <Header profile={customer.data.profile} numbers={customer.data.numbers} />
+          <Header profile={customer.data.profile} numbers={customer.data.numbers} back={{ onClick: back, label: backLabel, testid: 'cp-back' }} />
           <AppointmentStrip customerId={customer.data.profile.id} onOpen={() => boutique ? show('boutique') : navigate('/leads?show=visits')} />
           {boutique && <BoutiqueStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
           <WinbackOffer customerId={id} />
@@ -289,40 +293,13 @@ function DateReach({ icon: Icon, label, value, onChange }) {
   );
 }
 
-/** The owner's More menu: Delete customer. Closes on a click outside or Escape. */
-function MoreMenu({ onDelete }) {
-  const [open, setOpen] = useState(false);
-  const wrap = React.useRef(null);
-  React.useEffect(() => {
-    if (!open) return undefined;
-    const away = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
-    const key = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', away);
-    window.addEventListener('keydown', key);
-    return () => { document.removeEventListener('mousedown', away); window.removeEventListener('keydown', key); };
-  }, [open]);
-  return (
-    <div className="pe-more" ref={wrap}>
-      <button type="button" className="btn-secondary cp-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        More <ChevronDown size={14} />
-      </button>
-      {open && (
-        <div className="pe-menu" role="menu">
-          <button type="button" role="menuitem" className="danger" onClick={() => { setOpen(false); onDelete(); }}><Trash2 size={15} /> Delete customer…</button>
-          <small>Only the owner sees this.</small>
-        </div>
-      )}
-    </div>
-  );
-}
-
 /**
  * Who they are, how to reach them, and their numbers: one card (the owner, 28 Oct: the page was too
  * long). Points, credit and returns show only when there are some. For a customer Inventory knows,
  * their offers answer and dates can be changed here (customer:update), and the owner can delete them;
  * each is done in Inventory (services/customers/profile-edit there and here).
  */
-function Header({ profile: p, numbers: n }) {
+function Header({ profile: p, numbers: n, back }) {
   const { can, isOwner } = usePermission();
   // A shop without Inventory keeps its customers in CRM: their answer, dates and deleting are done here.
   const { hasInventory } = useAuth();
@@ -343,24 +320,19 @@ function Header({ profile: p, numbers: n }) {
 
   return (
     <section className="crm-card cp-head" data-testid="profile">
-      <div className="cp-head-top">
-        <span className="cp-av" aria-hidden="true">{initials(p.name)}</span>
-        <div className="cp-who">
-          <h1>{p.name}{p.tags.map(t => <span key={t} className="crm-tag">{t}</span>)}</h1>
-          <div className="cp-code">
-            {[p.code, p.companyName, p.customerType === 'WALK_IN' ? 'Walk-in' : null, p.fromRecords ? 'from earlier records' : `customer since ${monthYear(p.createdAt)}`].filter(Boolean).join(' · ')}
-          </div>
-        </div>
-        <div className="cp-head-acts">
-          <Consent consent={p.consent} customerId={p.id} name={p.name} inventoryHref={inventoryHref} editable={editable} hasPhone={!!p.phone} />
-          {/* Only for a person Inventory knows: CRM's own id is not Inventory's (plan §14). */}
-          {inventoryHref && (
-            <a className="btn-secondary cp-btn" href={inventoryHref} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Open in Inventory</a>
-          )}
+      <RecordHeader className="cp-rh" back={back}
+        lead={<span className="cp-av" aria-hidden="true">{initials(p.name)}</span>}
+        title={<>{p.name}{p.tags.map(t => <span key={t} className="crm-tag">{t}</span>)}</>}
+        meta={[p.code, p.companyName, p.customerType === 'WALK_IN' ? 'Walk-in' : null, p.fromRecords ? 'from earlier records' : `customer since ${monthYear(p.createdAt)}`]}
+        badges={<Consent consent={p.consent} customerId={p.id} name={p.name} inventoryHref={inventoryHref} editable={editable} hasPhone={!!p.phone} />}
+        actions={<>
           {mayMessage && <button type="button" className="btn-primary cp-btn" onClick={() => setMessaging(true)} data-testid="message-one"><MessageCircle size={14} /> Message</button>}
-          {isOwner && (inventoryLink || !hasInventory) && <MoreMenu onDelete={() => setDeleting(true)} />}
-        </div>
-      </div>
+          {/* Open in Inventory only for a person Inventory knows: CRM's own id is not Inventory's (plan §14). */}
+          <MoreActions title={p.name} buttonClass="btn-secondary cp-btn" items={[
+            inventoryHref && { key: 'inventory', label: 'Open in Inventory', icon: ExternalLink, href: inventoryHref },
+            isOwner && (inventoryLink || !hasInventory) && { key: 'delete', label: 'Delete customer…', icon: Trash2, danger: true, hint: 'Only the owner sees this.', onClick: () => setDeleting(true), testid: 'delete-open' }
+          ]} />
+        </>} />
       <div className="cp-reach">
         <Reach icon={Phone} label="Phone">{p.phone ? formatPhone(p.phone) : null}</Reach>
         <Reach icon={Mail} label="Email">{p.email}</Reach>

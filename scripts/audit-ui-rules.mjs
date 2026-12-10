@@ -57,7 +57,7 @@ const POPUPS = [
   ['filters', '/customers', async p => p.getByTestId('filters-open').click()],
   ['message-one', `/customers/${agreed}`, async p => p.getByTestId('message-one').click()],
   ['consent', `/customers/${customer}`, async p => p.getByTestId('consent').click()],
-  ['delete-customer', `/customers/${customer}`, async p => { await p.getByRole('button', { name: /more/i }).first().click(); await p.getByRole('menuitem', { name: /delete customer/i }).click(); }],
+  ['delete-customer', `/customers/${customer}`, async p => { if (await p.getByTestId('more-open').isVisible().catch(() => false)) await p.getByTestId('more-open').click(); await p.getByTestId('delete-open').click(); }],
   ['bell', '/today', async p => p.locator('[data-testid="bell"]:visible').first().click()],
   ['add-lead', '/leads', async p => p.getByTestId('lead-add').click()],
   ['book', `/customers/${customer}?tab=boutique`, async p => p.getByTestId('ca-book').click()],
@@ -145,7 +145,8 @@ function measure(phone) {
   }
   // R10: back button in line with the title; CAPITALS.
   const h1 = [...document.querySelectorAll('main h1, h1')].find(visible);
-  const back = [...document.querySelectorAll('main a, main button')].find(el => visible(el) && /^(←|‹)|^back\b/i.test((el.innerText || el.getAttribute('aria-label') || '').trim()));
+  // A back link: words starting with an arrow or "Back", or CRM's arrow icon at its start.
+  const back = [...document.querySelectorAll('main a, main button')].find(el => visible(el) && (/^(←|‹)|^back\b/i.test((el.innerText || el.getAttribute('aria-label') || '').trim()) || !!el.querySelector(':scope > svg.lucide-arrow-left')));
   if (h1 && back) {
     const a = h1.getBoundingClientRect(), b = back.getBoundingClientRect();
     if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < 4) add('R10', `back "${label(back)}" sits on its own line, not beside the title`);

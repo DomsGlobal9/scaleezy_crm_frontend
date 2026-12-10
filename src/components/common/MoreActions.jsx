@@ -11,7 +11,7 @@ export const PHONE = '(max-width: 640px), (max-height: 500px)';
  * A screen's other buttons, after its one main action (the owner's rule 3, 9 Dec; Inventory's MoreActions).
  * On a computer they sit in the row as before. On a phone they are one "More · N" button that opens them as big
  * tiles in a sheet from the bottom; a dangerous one is red and last. One action alone is shown as itself.
- *   items: [{ key, label, icon: Icon, onClick, to, disabled, hint, danger, testid }]  (leave out what this person may not do)
+ *   items: [{ key, label, icon: Icon, onClick, to, href, disabled, hint, danger, testid }]  (href: another app, in a new tab)  (leave out what this person may not do)
  */
 export default function MoreActions({ items, title = 'More', label = 'More', buttonClass = 'btn-secondary' }) {
   const phone = useMediaQuery(PHONE);
@@ -29,13 +29,16 @@ export default function MoreActions({ items, title = 'More', label = 'More', but
 
   if (!list.length) return null;
   if (!phone || list.length === 1) {
-    return list.map(({ key, label: words, icon: Icon, onClick, to, disabled, danger, testid }) => (to
+    return list.map(({ key, label: words, icon: Icon, onClick, to, href, disabled, danger, testid }) => (href
+      ? <a key={key} href={href} target="_blank" rel="noreferrer" className={buttonClass} data-testid={testid}>{Icon && <Icon size={14} />}{words}</a>
+      : to
       ? <Link key={key} to={to} className={buttonClass} data-testid={testid}>{Icon && <Icon size={14} />}{words}</Link>
       : <button key={key} type="button" className={danger ? `${buttonClass} ma-danger` : buttonClass} onClick={onClick} disabled={disabled} data-testid={testid}>{Icon && <Icon size={14} />}{words}</button>));
   }
-  const tile = ({ key, label: words, icon: Icon, onClick, to, disabled, hint, danger, testid }) => {
+  const tile = ({ key, label: words, icon: Icon, onClick, to, href, disabled, hint, danger, testid }) => {
     const body = <>{Icon && <Icon size={20} aria-hidden="true" />}<span>{words}</span>{hint && <small>{hint}</small>}</>;
     const cls = `ma-tile${danger ? ' danger' : ''}`;
+    if (href) return <a key={key} href={href} target="_blank" rel="noreferrer" className={cls} onClick={() => setOpen(false)} data-testid={testid}>{body}</a>;
     return to
       ? <Link key={key} to={to} className={cls} onClick={() => setOpen(false)} data-testid={testid}>{body}</Link>
       : <button key={key} type="button" className={cls} disabled={disabled} data-testid={testid} onClick={() => { setOpen(false); onClick?.(); }}>{body}</button>;

@@ -179,7 +179,7 @@ async function main() {
     check('the pair to review: Sowmya Reddy and Anitha Reddy side by side', /Anitha Reddy/.test(await pair.innerText()));
     check('...the reason in plain words (family phone)', /family often shares one phone/.test(await pair.innerText()));
     check('...the phone matches (quiet), the names differ (marked)', (await pair.locator('.dp-field.same', { hasText: 'Phone' }).count()) === 1);
-    check('Check duplicates has a way back to All customers', (await page.getByRole('link', { name: 'All customers' }).filter({ hasText: 'All customers' }).count()) >= 1);
+    check('Check duplicates has a way back to All customers', (await page.getByRole('link', { name: 'Back to All customers' }).count()) >= 1);
     await page.screenshot({ path: path.join(shots, 'work-duplicates-desktop.png'), fullPage: false });
     check('Merge stays off until one is chosen to keep', await pair.getByRole('button', { name: /Merge into/ }).isDisabled());
     await pair.getByRole('radio', { name: 'Anitha Reddy' }).click();

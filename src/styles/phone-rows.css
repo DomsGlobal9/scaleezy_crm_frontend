@@ -34,9 +34,9 @@
 .ma-tile.danger { color: var(--accent-danger); border-color: color-mix(in srgb, var(--accent-danger) 35%, transparent); }
 .ma-tile.danger small { color: inherit; opacity: .8; }
 
-/* A new message's buttons on a phone: Save draft on its own row, the other two side by side under it (never one
-   left alone on the last line). */
-@media (max-width: 640px) {
+/* A new message's buttons on a phone or a tablet: Save draft on its own row, the other two side by side under it
+   (never one left alone on the last line). */
+@media (max-width: 1024px) {
   .ms-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .ms-foot > .btn-primary { grid-column: 1 / -1; }
   .ms-foot > * { justify-content: center; }

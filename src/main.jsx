@@ -26,6 +26,7 @@ import './styles/sign-in.css';
 import './styles/boutique.css';
 import './styles/bookings.css';
 import './styles/next.css';
+import './styles/record-header.css'; // the record header (9 Dec)
 import './styles/responsive.css'; // every device (19 Nov)
 import './styles/sheets.css'; // popups as sheets on phones (9 Dec)
 import './styles/phone-rows.css'; // last: rows and tabs on phones (9 Dec)

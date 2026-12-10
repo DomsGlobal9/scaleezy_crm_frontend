@@ -1,12 +1,13 @@
 import React from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
-import { ArrowLeft, ExternalLink, Loader2, Printer, ScanLine, Send, Sparkles } from 'lucide-react';
+import { ExternalLink, Loader2, Printer, ScanLine, Send, Sparkles } from 'lucide-react';
 import { api } from '../lib/api';
 import { INVENTORY_URL } from '../lib/config';
 import { useStores } from '../hooks/useCounter';
 import LoadFailed from '../components/LoadFailed';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * The door standee (12 Nov: moved here from Inventory, whose Door QR screen is gone): a card with a QR
@@ -42,8 +43,7 @@ export default function DoorQr() {
     <main className="crm-page dq-page">
       <div className="dq-grid">
         <div className="dq-chrome">
-          <Link to={back.to} className="cp-back"><ArrowLeft size={14} /> {back.label}</Link>
-          <h1>Door QR</h1>
+          <RecordHeader back={{ to: back.to, label: back.label }} title="Door QR" className="dq-rh" />
           <p className="crm-muted">
             {!locationId ? 'Choose your store on Shop floor first: each store has its own door QR.'
               : unknownStore ? 'This store is not one of yours, so there is no QR to print here. Open Door QR from the store you are in.'

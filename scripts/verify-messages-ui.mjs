@@ -163,7 +163,7 @@ async function main() {
     await page.waitForFunction(() => /2\s*sent of 2/.test(document.querySelector('[data-testid="stats"]')?.textContent ?? ''), null, { timeout: 15000 });
     check('its page: 2 sent of 2', true);
     await page.screenshot({ path: path.join(shots, 'messages-detail.png') });
-    await page.getByRole('link', { name: 'All campaigns' }).click();
+    await page.getByRole('link', { name: 'Back to All campaigns' }).click();
     const row = page.getByTestId('message').filter({ hasText: `Diwali silk week ${STAMP}` });
     await row.waitFor({ timeout: 15000 }).catch(async e => { console.log('DEBUG', page.url(), (await page.locator('main').innerText()).slice(0, 900)); throw e; });
     check('the list shows it with its numbers', /2 sent/.test(await row.innerText()), await row.innerText());

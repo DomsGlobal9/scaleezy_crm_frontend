@@ -60,8 +60,9 @@ async function main() {
       const row = page.getByTestId('customer-row').first();
       await row.click({ timeout: 8000 }).catch(() => undefined);
       await page.waitForURL(/\/customers\//, { timeout: 8000 }).catch(() => undefined);
-      const back = (await page.getByTestId('cp-back').innerText().catch(() => '')).trim();
-      check('from a saved list, the customer page says "← The list"', back === 'The list', back);
+      // The back arrow sits beside the name (the owner's rule 10, 9 Dec); where it goes is its spoken name.
+      const back = (await page.getByTestId('cp-back').getAttribute('aria-label').catch(() => '')) ?? '';
+      check('from a saved list, the customer page goes "Back to The list"', back === 'Back to The list', back);
       await page.getByTestId('cp-back').click();
       await page.waitForURL(/\/segments\//);
       check('...and goes back to it', page.url().includes(`/segments/${segment}`));
@@ -69,9 +70,9 @@ async function main() {
     await page.goto(`${APP}/settings?section=festivals`);
     await page.getByTestId('st-festivals').click();
     await page.waitForURL(/\/festivals/);
-    check('Festivals opened from Settings: "← Settings"', (await page.getByTestId('fs-back').innerText()).trim() === 'Settings');
+    check('Festivals opened from Settings: "Back to Settings"', await page.getByTestId('fs-back').getAttribute('aria-label') === 'Back to Settings');
     await page.goto(`${APP}/festivals`);
-    check('Festivals opened directly: "← All customers"', (await page.getByTestId('fs-back').innerText()).trim() === 'All customers');
+    check('Festivals opened directly: "Back to All customers"', await page.getByTestId('fs-back').getAttribute('aria-label') === 'Back to All customers');
 
     console.log('\nLoading and errors');
     let release;

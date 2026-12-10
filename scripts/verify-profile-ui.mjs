@@ -146,9 +146,10 @@ async function main() {
 
     console.log('\n3. Delete (the owner)');
     await page.goto(`${APP}/customers/${id(gone)}`);
-    await page.getByRole('button', { name: /More/ }).click();
-    check('the menu says only the owner sees it', await page.getByText('Only the owner sees this.').isVisible());
-    await page.getByRole('menuitem', { name: /Delete customer/ }).click();
+    // On a computer "Delete customer…" is a quiet red word in the header's row; on a phone it is the last tile of More.
+    await page.getByTestId('delete-open').waitFor({ timeout: 15000 }).catch(() => {});
+    check('the owner sees "Delete customer…" in the header', await page.getByTestId('delete-open').isVisible());
+    await page.getByTestId('delete-open').click();
     const dlg = page.getByTestId('delete-customer');
     await page.getByTestId('delete-what').waitFor({ timeout: 15000 });
     check('REMOVE: "deleted for good", with their try-ons and check-ins', /No bills, so they are deleted for good\./.test(await dlg.innerText()) && /is deleted from Inventory and CRM/.test(await dlg.innerText()), await dlg.innerText());
@@ -167,8 +168,7 @@ async function main() {
     check('...and forgotten in CRM', sql(`select name from crm.customers where id = '${id(gone)}'`) === 'Removed customer');
 
     await page.goto(`${APP}/customers/${id(credit)}`);
-    await page.getByRole('button', { name: /More/ }).click();
-    await page.getByRole('menuitem', { name: /Delete customer/ }).click();
+    await page.getByTestId('delete-open').click();
     const blocked = page.getByTestId('delete-blocked');
     await blocked.waitFor({ timeout: 15000 });
     check('store credit: Inventory\'s sentence, and only Close', /store credit/.test(await blocked.innerText()) && (await dlg.locator('.pe-btns button').allInnerTexts()).join() === 'Close' && (await page.getByTestId('delete-go').count()) === 0, await blocked.innerText());
@@ -197,7 +197,7 @@ async function main() {
     const sp = await sctx.newPage();
     await sp.goto(`${APP}/customers/${id(a)}`);
     await sp.getByTestId('profile').waitFor({ timeout: 20000 });
-    check('Sales can change dates, but has no More menu', await sp.getByRole('button', { name: 'Change birthday' }).isVisible() && (await sp.getByRole('button', { name: /^More/ }).count()) === 0);
+    check('Sales can change dates, but cannot delete', await sp.getByRole('button', { name: 'Change birthday' }).isVisible() && (await sp.getByTestId('delete-open').count()) === 0);
     check('Sales\' name is not a link to Shop settings', (await sp.getByRole('link', { name: /Shop settings/ }).count()) === 0);
     await sp.goto(`${APP}/settings`);
     await sp.getByText('Only the shop owner can see these').waitFor({ timeout: 15000 });
@@ -216,8 +216,9 @@ async function main() {
     check('the dates editor fits', await noOverflow(pp));
     await pp.screenshot({ path: path.join(shots, 'profile-dates-phone.png'), fullPage: true });
     await pp.getByRole('button', { name: 'Cancel' }).click();
-    await pp.getByRole('button', { name: /More/ }).click();
-    await pp.getByRole('menuitem', { name: /Delete customer/ }).click();
+    await pp.getByTestId('more-open').click();
+    check('a phone: Delete is the last tile of More, red, saying only the owner sees it', await pp.getByTestId('delete-open').isVisible() && /Only the owner sees this/.test(await pp.getByTestId('delete-open').innerText()));
+    await pp.getByTestId('delete-open').click();
     await pp.getByTestId('delete-what').waitFor({ timeout: 15000 });
     const box = await pp.getByTestId('delete-customer').boundingBox();
     check('the delete box fits the screen', !!box && box.x >= 0 && box.x + box.width <= 390, box);

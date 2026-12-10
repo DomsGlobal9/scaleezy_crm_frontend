@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Loader2, ImagePlus, Link2, X, ShieldOff, BookmarkPlus, LayoutTemplate } from 'lucide-react';
+import { Loader2, ImagePlus, Link2, X, ShieldOff, BookmarkPlus, LayoutTemplate } from 'lucide-react';
 import Select from '../components/common/Select';
 import MessageBubble from '../components/MessageBubble';
 import LoadFailed from '../components/LoadFailed';
@@ -10,6 +10,7 @@ import { useSegments } from '../hooks/useSegments';
 import { useGroups } from '../hooks/useGroups';
 import { useMessage, useMessagePreview, useMessagesOverview, useSaveMessage } from '../hooks/useMessages';
 import { PicturePicker, SaveTemplateDialog, TemplatesDialog } from '../components/MessagePictures';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * Writing a message (Phase 3, the approved mockup): its name, who gets it -- a Saved list, a Customer
@@ -105,10 +106,8 @@ export default function MessageEditor() {
   const grps = groups.data ?? [];
   return (
     <main className="crm-page ms-page">
-      <Link to={id ? `/campaigns/${id}` : '/campaigns'} className="cp-back"><ArrowLeft size={14} /> {id ? 'Back to the campaign' : 'All campaigns'}</Link>
-      <div className="crm-head"><div><h1>{id ? 'Change the draft' : 'New campaign'}</h1><p>Only customers who agreed to offers get it. STOP ends them all.</p></div>
-        <div className="ms-head-tools"><button type="button" className="btn-secondary ms-small" onClick={() => setTemplates(true)} data-testid="start-from-template"><LayoutTemplate size={14} /> Start from a template</button></div>
-      </div>
+      <RecordHeader back={{ to: id ? `/campaigns/${id}` : '/campaigns', label: id ? 'the campaign' : 'All campaigns' }} title={id ? 'Change the draft' : 'New campaign'}
+        sub={<p>Only customers who agreed to offers get it. STOP ends them all.</p>} actions={<button type="button" className="btn-secondary ms-small" onClick={() => setTemplates(true)} data-testid="start-from-template"><LayoutTemplate size={14} /> Start from a template</button>} />
       <div className="ms-edit">
         <form className="crm-card ms-form" onSubmit={submit} data-testid="message-editor">
           <label className="pe-field"><span>Name (only the shop sees it)</span>

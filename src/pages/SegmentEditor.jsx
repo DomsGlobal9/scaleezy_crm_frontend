@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, X, Loader2, ShieldOff, Plus } from 'lucide-react';
+import { X, Loader2, ShieldOff, Plus } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useCreateSegment, useSegment, useSegmentChoices, useSegmentPreview, useUpdateSegment } from '../hooks/useSegments';
 import { RULES, RULE, WHEN_CHOICES, cleanRules, sentence, STARTERS } from '../utils/segmentWords';
@@ -8,6 +8,7 @@ import { readRules } from '../utils/customerFilters';
 import Select from '../components/common/Select';
 import CustomerList from '../components/CustomerList';
 import { Numbers } from './Segments';
+import RecordHeader from '../components/common/RecordHeader';
 
 /**
  * Building a segment: the rules read down the page as one sentence -- "Customers who spent at least
@@ -102,13 +103,8 @@ export default function SegmentEditor() {
 
   return (
     <main className="crm-page sg-page">
-      <Link to={editing ? `/segments/${id}` : '/segments'} className="sg-back"><ArrowLeft size={16} /> {editing ? 'Back to the list' : 'Saved lists'}</Link>
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <h1>{editing ? 'Change list' : 'New list'}</h1>
-          <p>{mayManage ? 'Choose who belongs in it. The count beside it is who meets it right now.' : 'Try out who meets these rules. Saving a list is for the owner or an admin.'}</p>
-        </div>
-      </div>
+      <RecordHeader back={{ to: editing ? `/segments/${id}` : '/segments', label: editing ? 'the list' : 'Saved lists' }} title={editing ? 'Change list' : 'New list'}
+        sub={<p>{mayManage ? 'Choose who belongs in it. The count beside it is who meets it right now.' : 'Try out who meets these rules. Saving a list is for the owner or an admin.'}</p>} />
 
       <div className="sg-build">
         <section className="crm-card sg-rules" aria-label="Rules">
