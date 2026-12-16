@@ -6,7 +6,7 @@ import { usePermission } from '../hooks/usePermission';
 import { formatDay } from '../utils/dates';
 import {
   useLevel, useDues, useRemindDues, useStopDues, useReferral, useMakeCode, useUseCode, lookupCode,
-  usePickChoices, usePicksSent, useSendPicks, rupees, rupeesFromPaise
+  usePickChoices, usePicksSent, useSendPicks, useSavedPieces, rupees, rupeesFromPaise
 } from '../hooks/useNext';
 
 /**
@@ -120,6 +120,16 @@ export function PicksSheet({ customerId, name, onClose, asReply = false }) {
   const params = { ...(all ? { all: '1' } : {}), ...(q.trim().length >= 2 ? { q: q.trim() } : {}) };
   const list = usePickChoices(customerId, params, true);
   const send = useSendPicks(customerId);
+  // What they saved (in the shop or online) comes ticked first, in stock and on the list (15 Dec); staff can untick.
+  const saved = useSavedPieces(customerId);
+  const savedIds = new Set((saved.data?.available ? saved.data.pieces : []).filter(p => p.inStock && p.variantId).map(p => p.variantId));
+  const [preset, setPreset] = useState(false);
+  useEffect(() => {
+    if (preset || !list.data || !saved.data) return;
+    setPreset(true);
+    const ids = (list.data.pieces ?? []).filter(p => savedIds.has(p.variantId)).slice(0, 6).map(p => p.variantId);
+    if (ids.length) setChosen(c => (c.length ? c : ids));
+  }, [preset, list.data, saved.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const box = useRef(null);
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
   const flip = (id) => setChosen(c => c.includes(id) ? c.filter(x => x !== id) : c.length >= 6 ? c : [...c, id]);
@@ -153,7 +163,7 @@ export function PicksSheet({ customerId, name, onClose, asReply = false }) {
                   <li key={p.variantId}>
                     <button type="button" className={`nx-piece${on ? ' on' : ''}`} aria-pressed={on} onClick={() => flip(p.variantId)} data-testid="pick">
                       <span className="nx-photo">{p.photoUrl ? <img src={p.photoUrl} alt="" loading="lazy" /> : <ShoppingBag size={22} />}{on && <span className="nx-tick"><Check size={14} /></span>}</span>
-                      <b>{p.title}</b><small>{[p.colour, p.size, p.priceRupees ? rupees(p.priceRupees) : null].filter(Boolean).join(' · ')}</small>
+                      <b>{p.title}</b><small>{[savedIds.has(p.variantId) ? 'Saved' : null, p.colour, p.size, p.priceRupees ? rupees(p.priceRupees) : null].filter(Boolean).join(' · ')}</small>
                     </button>
                   </li>
                 );

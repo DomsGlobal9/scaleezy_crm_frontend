@@ -2,11 +2,11 @@ import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ChevronRight, Gift, HandCoins, Loader2, PackageCheck, PackageOpen, Shirt, ShoppingBag, Star, ThumbsUp, UserRoundCheck } from 'lucide-react';
+import { ChevronRight, Gift, HandCoins, Loader2, Mail, PackageCheck, PackageOpen, Shirt, ShoppingBag, Star, ThumbsUp, UserRoundCheck } from 'lucide-react';
 import { useArrivalsSettings, useFeedbackSettings, useReviewAskSettings, useSaveArrivals, useSaveFeedback, useSaveReviewAsk, useSaveWinback, useWinbackSettings } from '../hooks/useMessages';
 import Select from './common/Select';
-import { Parcel, Dues, Referral, Bags, Kept } from './NextSettings';
-import { parcelSetting, duesSetting, referralSetting, bagSetting, keptSetting } from '../hooks/useNext';
+import { Parcel, Dues, Referral, Bags, Kept, EmailBackup } from './NextSettings';
+import { parcelSetting, duesSetting, referralSetting, bagSetting, keptSetting, emailSetting } from '../hooks/useNext';
 import { HowItWorks, Lede, SidePanel, filled } from './SettingsHelp';
 import LoadFailed from './LoadFailed';
 
@@ -25,7 +25,8 @@ const ALL_MESSAGES = [
   { key: 'bags', title: 'Bag reminders', plain: 'A shopper who left pieces in their online bag gets one reminder, if they asked for it.', icon: ShoppingBag },
   { key: 'kept', title: 'Kept order reminders', plain: 'The day before a kept order should be collected, the customer gets a reminder.', icon: PackageOpen },
   { key: 'dues', title: 'Money owed reminders', plain: 'A gentle reminder of money still due, with a link to pay when there is one.', icon: HandCoins },
-  { key: 'referral', title: 'Bring a friend', plain: 'Customers bring friends with a code; both get points when the friend buys.', icon: Gift }
+  { key: 'referral', title: 'Bring a friend', plain: 'Customers bring friends with a code; both get points when the friend buys.', icon: Gift },
+  { key: 'email', title: 'Email when WhatsApp can\'t reach them', plain: 'Messages about their own order go by email to customers WhatsApp can\'t reach.', icon: Mail }
 ];
 
 // Messages that need Inventory's bills, stock, parcels or points: not offered to a shop without Inventory.
@@ -36,7 +37,9 @@ const NEEDS_LOGISTICS = new Set(['parcel']);
 export default function FeedbackSettings({ shop }) {
   const [params, setParams] = useSearchParams();
   const { hasInventory, hasLogistics } = useAuth();
-  const MESSAGES = ALL_MESSAGES.filter(m => (hasInventory || !NEEDS_INVENTORY.has(m.key)) && (hasLogistics || !NEEDS_LOGISTICS.has(m.key)));
+  const email = emailSetting.use();
+  // Email is offered only where the shop has main messages to back up (its list comes from CRM).
+  const MESSAGES = ALL_MESSAGES.filter(m => (hasInventory || !NEEDS_INVENTORY.has(m.key)) && (hasLogistics || !NEEDS_LOGISTICS.has(m.key)) && (m.key !== 'email' || (email.data?.messages?.length ?? 0) > 0));
   const feedback = useFeedbackSettings();
   const reviewAsk = useReviewAskSettings();
   const arrivals = useArrivalsSettings();
@@ -46,11 +49,11 @@ export default function FeedbackSettings({ shop }) {
   const kept = keptSetting.use(hasInventory);
   const dues = duesSetting.use();
   const referral = referralSetting.use();
-  const on = { feedback: feedback.data?.on, 'review-ask': reviewAsk.data?.on, arrivals: arrivals.data?.on, winback: winback.data?.on, parcel: parcel.data?.on, dues: dues.data?.on, referral: referral.data?.on, bags: bags.data?.on, kept: kept.data?.on };
+  const on = { feedback: feedback.data?.on, 'review-ask': reviewAsk.data?.on, arrivals: arrivals.data?.on, winback: winback.data?.on, parcel: parcel.data?.on, dues: dues.data?.on, referral: referral.data?.on, bags: bags.data?.on, kept: kept.data?.on, email: email.data?.on };
   const openKey = MESSAGES.some(m => m.key === params.get('msg')) ? params.get('msg') : null;
   const open = (key) => setParams(p => { const n = new URLSearchParams(p); if (key) n.set('msg', key); else n.delete('msg'); return n; });
   const current = MESSAGES.find(m => m.key === openKey);
-  const Body = { feedback: VisitAsk, 'review-ask': ReviewAsk, arrivals: Arrivals, winback: WinBack, parcel: Parcel, dues: Dues, referral: Referral, bags: Bags, kept: Kept }[openKey];
+  const Body = { feedback: VisitAsk, 'review-ask': ReviewAsk, arrivals: Arrivals, winback: WinBack, parcel: Parcel, dues: Dues, referral: Referral, bags: Bags, kept: Kept, email: EmailBackup }[openKey];
 
   if (feedback.isError) return <LoadFailed what="the automatic messages" error={feedback.error} onRetry={() => feedback.refetch()} />;
   return (

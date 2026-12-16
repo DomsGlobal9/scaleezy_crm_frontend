@@ -33,6 +33,7 @@ import WinbackOffer from '../components/WinbackOffer';
 import BoutiqueWork, { BoutiqueStrip } from '../components/BoutiqueWork';
 import CustomerAppointments, { AppointmentStrip } from '../components/CustomerAppointments';
 import { LevelCard, MoneyOwedCard, BringAFriendCard, SendPicksCard } from '../components/NextCards';
+import { SavedPiecesCard } from '../components/SavedPieces';
 import { useUsesServices } from '../hooks/useBoutique';
 import { useAuth } from '../context/AuthContext';
 import RecordHeader from '../components/common/RecordHeader';
@@ -193,6 +194,7 @@ export default function CustomerDetail() {
             <LevelCard customerId={customer.data.profile.id} />
             {hasInventory && <>
               <MoneyOwedCard customerId={customer.data.profile.id} />
+              <SavedPiecesCard customerId={customer.data.profile.id} />
               <SendPicksCard customerId={customer.data.profile.id} name={customer.data.profile.name} phone={customer.data.profile.phone} consent={customer.data.profile.consent} />
               <BringAFriendCard customerId={customer.data.profile.id} name={customer.data.profile.name} />
             </>}
@@ -216,13 +218,14 @@ export default function CustomerDetail() {
                   : tab === 'festivals' ? <FestivalsTab customerId={customer.data.profile.id} />
                   : tab === 'reviews' ? <ReviewsTab reviews={reviews} />
                   : tab === 'boutique' ? <><CustomerAppointments customerId={customer.data.profile.id} name={customer.data.profile.name} /><BoutiqueWork customerId={customer.data.profile.id} phone={customer.data.profile.phone} firstName={(customer.data.profile.name || '').trim().split(/\s+/)[0]} /></>
-                  : <><PastPurchases customerId={customer.data.profile.id} /><WhatTheyWear customerId={customer.data.profile.id} onFestivals={() => show('festivals')} /></>}
+                  : <><PastPurchases customerId={customer.data.profile.id} /><WhatTheyWear customerId={customer.data.profile.id} onFestivals={() => show('festivals')} saved={false} /></>}
               </div>
             </div>
             <FollowUpsAndNotes customerId={customer.data.profile.id} after={<>
                 <LevelCard customerId={customer.data.profile.id} />
               {hasInventory && <MoneyOwedCard customerId={customer.data.profile.id} />}
               <CustomerGroupsCard customerId={customer.data.profile.id} firstName={(customer.data.profile.name || '').trim().split(/\s+/)[0]} />
+              {hasInventory && <SavedPiecesCard customerId={customer.data.profile.id} />}
               {hasInventory && <SendPicksCard customerId={customer.data.profile.id} name={customer.data.profile.name} phone={customer.data.profile.phone} consent={customer.data.profile.consent} />}
               {hasInventory && <BringAFriendCard customerId={customer.data.profile.id} name={customer.data.profile.name} />}
             </>} />
@@ -281,6 +284,22 @@ function Reach({ icon: Icon, label, children }) {
   );
 }
 
+/**
+ * How CRM uses their email (15 Dec): a back-up for the main messages when WhatsApp can't reach them, stopped by them,
+ * or an address that came back. Nothing when the shop has no email back-up.
+ */
+const EMAIL_USE = {
+  main: { tone: 'ok', words: 'Main messages', why: 'Messages about their own orders go here when WhatsApp can\'t reach them.' },
+  stopped: { tone: 'quiet', words: 'Emails stopped', why: 'They pressed "Stop these emails".' },
+  bad: { tone: 'bad', words: 'Doesn\'t work', why: 'An email to this address came back. CRM won\'t use it until the address is changed.' }
+};
+function EmailUse({ use }) {
+  const u = use && EMAIL_USE[use.state];
+  if (!u) return null;
+  const since = use.since ? ` (${new Date(use.since).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})` : '';
+  return <span className={`cp-email-use ${u.tone}`} title={u.why + since} data-testid="email-use">{u.words}</span>;
+}
+
 /** A birthday or anniversary, with "Change" (or "Add") for whoever may change it. */
 function DateReach({ icon: Icon, label, value, onChange }) {
   if (!value && !onChange) return null;
@@ -335,7 +354,7 @@ function Header({ profile: p, numbers: n, back }) {
         </>} />
       <div className="cp-reach">
         <Reach icon={Phone} label="Phone">{p.phone ? formatPhone(p.phone) : null}</Reach>
-        <Reach icon={Mail} label="Email">{p.email}</Reach>
+        <Reach icon={Mail} label="Email">{p.email && <>{p.email}<EmailUse use={p.emailUse} /></>}</Reach>
         <Reach icon={MapPin} label="Address">{address ? `${address}${moreAddresses ? ` (+${moreAddresses} more)` : ''}` : null}</Reach>
         <DateReach icon={Cake} label="Birthday" value={dayOfYear(p.birthday)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />
         <DateReach icon={Heart} label="Anniversary" value={dayOfYear(p.anniversary)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />

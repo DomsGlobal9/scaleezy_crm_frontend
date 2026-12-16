@@ -131,3 +131,20 @@ button.cg-item:hover, button.cg-item:focus-visible { background: rgba(166, 217, 
 .cg-new { gap: 8px; }
 .cg-new .ms-input { flex: 1; min-width: 0; }
 .cg-note { color: var(--text-secondary); font-size: 12px; margin: 0; line-height: 1.5; }
+
+/* How CRM uses the email (15 Dec) */
+.cp-email-use { margin-left: 8px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--bg-hover); color: var(--text-secondary); }
+.cp-email-use.ok { background: rgba(166, 217, 43, .18); color: var(--accent-success, #4d7c0f); }
+.cp-email-use.bad { background: rgba(239, 68, 68, .14); color: var(--accent-danger, #b91c1c); }
+
+/* Saved pieces (15 Dec): hearts from a tag in the shop or online */
+.sp-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.sp-piece { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border-light); }
+.sp-piece:first-child { border-top: 0; }
+.sp-photo { width: 44px; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: var(--bg-input); display: grid; place-items: center; color: var(--text-muted); }
+.sp-photo img { width: 100%; height: 100%; object-fit: cover; }
+.sp-text { min-width: 0; display: grid; gap: 2px; }
+.sp-text b { font-size: 13px; overflow-wrap: anywhere; }
+.sp-text small { font-size: 12px; color: var(--text-muted); }
+.sp-stock { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: rgba(245, 158, 11, .14); color: var(--accent-warning); }
+.sp-stock.in { background: rgba(166, 217, 43, .18); color: var(--accent-success, #4d7c0f); }

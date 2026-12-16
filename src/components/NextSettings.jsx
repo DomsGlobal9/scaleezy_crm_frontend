@@ -5,7 +5,7 @@ import { Loader2, Star } from 'lucide-react';
 import Select from './common/Select';
 import LoadFailed from './LoadFailed';
 import { HowItWorks, HowSteps, Lede, filled } from './SettingsHelp';
-import { parcelSetting, duesSetting, referralSetting, bagSetting, keptSetting, useLevels, useSaveLevels, rupees } from '../hooks/useNext';
+import { parcelSetting, duesSetting, referralSetting, bagSetting, keptSetting, emailSetting, useLevels, useSaveLevels, rupees } from '../hooks/useNext';
 import { useUsesServices } from '../hooks/useBoutique';
 
 /**
@@ -145,6 +145,54 @@ export function Kept({ shop }) {
         ]} message={{ text: filled('Hello {name}, a reminder from {shop}: your order SO-1042 is kept for you. Please collect it by tomorrow, Tue 9 Dec.', shop) }} />
       </Switch>
       {error && <p className="pe-err" role="alert">{error}</p>}
+    </>
+  );
+}
+
+/**
+ * Email when WhatsApp can't reach them (approved 15 Dec, mockups/email.html): only the main messages, only to customers
+ * WhatsApp can't reach, never both ways. The list is this shop's own (no boutique lines for a retail shop, no parcels
+ * without Logistics). Needs the shop's own address for replies.
+ */
+export function EmailBackup() {
+  const s = emailSetting.use();
+  const save = emailSetting.useSave();
+  const [reply, setReply] = useState(null);
+  const [error, setError] = useState(null);
+  if (s.isError) return <LoadFailed what="this setting" error={s.error} onRetry={() => s.refetch()} />;
+  if (!s.data) return <div className="crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>;
+  const d = s.data;
+  const typed = reply ?? d.replyTo ?? '';
+  const put = async (body, said) => {
+    setError(null);
+    try { await save.mutateAsync(body); setReply(null); if (said) toast.success(said); }
+    catch (e) { setError(e?.message || 'Could not save.'); }
+  };
+  const flip = () => put({ on: !d.on, ...(reply !== null ? { replyTo: reply } : {}) }, !d.on ? 'Customers WhatsApp can\'t reach will get these by email.' : 'Nothing is sent by email any more.');
+  return (
+    <>
+      <Switch id="pe-email" title="Email when WhatsApp can't reach them" on={d.on} busy={save.isPending || !d.available} onFlip={flip} testid="email-switch">
+        <p className="sh-plain">When a customer has no WhatsApp number, or the WhatsApp didn't go, these go by email instead:</p>
+        <ul className="pe-email-list" data-testid="email-messages">{d.messages.map(m => <li key={m}>{m}</li>)}</ul>
+        <HowItWorks testid="how-email" rows={[
+          ['Who gets it', 'Customers with an email and no WhatsApp number, or whose WhatsApp didn\'t go. Never both ways.'],
+          ['What never goes by email', 'Offers, wishes, new arrivals, win-back, bag reminders, picks and rating asks. They stay WhatsApp only.'],
+          ['Who never does', 'Anyone who replied STOP on WhatsApp, pressed "Stop these emails", or whose email came back.'],
+          ['How it looks', `Sent as ${d.sentAs ?? 'your shop'}, from ScaleEzy's email address. Replies come to the address below.`]
+        ]} />
+      </Switch>
+      {!d.available && <p className="pe-note" data-testid="email-not-set-up">Email sending isn't set up on this server yet, so this can't be turned on.</p>}
+      <label className="pe-field">
+        <span>Replies go to</span>
+        <div className="pe-link-row">
+          <input className="ms-input" type="email" value={typed} onChange={(e) => setReply(e.target.value)} placeholder="yourshop@gmail.com" inputMode="email" autoComplete="email" aria-label="Replies go to" data-testid="email-reply" />
+          {reply !== null && reply !== (d.replyTo ?? '') && (
+            <button type="button" className="btn-primary ms-small" disabled={save.isPending} onClick={() => put({ on: d.on, replyTo: reply }, 'The reply address is saved.')} data-testid="email-reply-save">Save</button>
+          )}
+        </div>
+      </label>
+      {d.on && <p className="pe-hint" data-testid="email-week">This week: {d.week.sent} sent by email{d.week.bad ? ` · ${d.week.bad} address${d.week.bad === 1 ? '' : 'es'} didn't work` : ''}</p>}
+      {error && <p className="pe-err" role="alert" data-testid="email-error">{error}</p>}
     </>
   );
 }

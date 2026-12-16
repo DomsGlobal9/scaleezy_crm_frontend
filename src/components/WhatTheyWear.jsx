@@ -3,6 +3,7 @@ import { Loader2, Eye } from 'lucide-react';
 import { useCounterCard } from '../hooks/useCounter';
 import { formatRupees } from '../utils/money';
 import { since } from '../utils/dates';
+import { SavedOnCard } from './SavedPieces';
 
 /**
  * A customer's reading, as Inventory's counter card reads them (backend services/counter): their
@@ -31,7 +32,7 @@ function Line({ label, children, testid }) {
   return <div className="ct-line" data-testid={testid}><span className="ct-label">{label}</span><div className="ct-value">{children}</div></div>;
 }
 
-export default function WhatTheyWear({ customerId, onFestivals }) {
+export default function WhatTheyWear({ customerId, onFestivals, saved = true }) {
   const locationId = readStore();
   const card = useCounterCard(customerId, locationId);
   const [allPicks, setAllPicks] = useState(false);
@@ -78,6 +79,8 @@ export default function WhatTheyWear({ customerId, onFestivals }) {
           {fb.soon.about > 0 ? ` — about ${formatRupees(fb.soon.about)}${fb.soon.bought > 1 ? ' each time' : ''}` : ''}.
         </p>
       )}
+
+      {saved && <SavedOnCard customerId={customerId} />}
 
       {picks.length > 0 && (
         <div className="ct-block">

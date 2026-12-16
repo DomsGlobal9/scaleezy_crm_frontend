@@ -34,6 +34,8 @@ export function useUseCode(customerId) {
 }
 
 export const usePickChoices = (customerId, params, enabled) => useQuery({ queryKey: ['customer', customerId, 'picks', params], queryFn: async () => (await api.get(`/loyalty/customers/${customerId}/picks/choices`, { params })).data, enabled: !!customerId && enabled, retry: false });
+/** What they saved (hearts), in the shop or online: Inventory's, through CRM (15 Dec). Hidden until Inventory has it. */
+export const useSavedPieces = (customerId) => useQuery({ queryKey: ['customer', customerId, 'saved-pieces'], queryFn: async () => (await api.get(`/customers/${customerId}/saved-pieces`)).data, enabled: !!customerId, retry: false, staleTime: 60_000 });
 export const usePicksSent = (customerId) => useQuery({ queryKey: ['customer', customerId, 'picks-sent'], queryFn: async () => (await api.get(`/loyalty/customers/${customerId}/picks`)).data, enabled: !!customerId });
 export function useSendPicks(customerId) {
   const qc = useQueryClient();
@@ -53,6 +55,8 @@ export const referralSetting = setting('referral');
 /** Bag reminders and kept-order reminders (approved 7 Dec). */
 export const bagSetting = setting('bags');
 export const keptSetting = setting('kept');
+/** The email back-up for the main messages (approved 15 Dec). */
+export const emailSetting = setting('email');
 
 export const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 export const rupeesFromPaise = (p) => rupees((p ?? 0) / 100);
