@@ -141,7 +141,9 @@ function measure(phone) {
       for (const rr of range.getClientRects()) if (rr.width > 1) tops.add(Math.round(rr.top / 4));
     }
     if (tops.size > 1) add(el.getAttribute('role') === 'tab' ? 'R5' : 'R1', `"${label(el)}" wraps onto ${tops.size} lines`);
-    if (el.scrollWidth > el.clientWidth + 2) add('R1', `"${label(el)}" words cut off`);
+    // A count badge set over a button's corner on purpose (the bell's) is not words cut off (16 Dec).
+    const overhang = [...el.children].some(c => getComputedStyle(c).position === 'absolute');
+    if (el.scrollWidth > el.clientWidth + 2 && !overhang) add('R1', `"${label(el)}" words cut off`);
   }
   // R10: back button in line with the title; CAPITALS.
   const h1 = [...document.querySelectorAll('main h1, h1')].find(visible);

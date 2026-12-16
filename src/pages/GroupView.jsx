@@ -35,7 +35,7 @@ export default function GroupView() {
 
   return (
     <main className="crm-page gr-page">
-      <RecordHeader back={{ to: '/groups', label: 'Customer groups' }} title={<span className="crm-tag gr-title">{g.name}</span>} titleTestid="group-name"
+      <RecordHeader help="group" back={{ to: '/groups', label: 'Customer groups' }} title={<span className="crm-tag gr-title">{g.name}</span>} titleTestid="group-name"
         meta={['Customer group', `${g.members.length.toLocaleString('en-IN')} ${g.members.length === 1 ? 'customer' : 'customers'}`]} />
       {info && <RuleBadges group={info} />}
 

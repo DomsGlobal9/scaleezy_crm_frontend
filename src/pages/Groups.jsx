@@ -8,6 +8,7 @@ import { formatRupees } from '../utils/money';
 import { rowLink } from '../components/common/rowLink';
 import LoadFailed from '../components/LoadFailed';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Customer groups (plan §7, item 2): the shop's own groups -- VIP, Wholesale, Staff -- with who is in
  * each, the rules they carry (no offer messages, no wishes, join by spending), and the offers that
@@ -48,7 +49,7 @@ export default function Groups() {
     <main className="crm-page gr-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><Tags size={24} aria-hidden="true" /> Customer groups</h1>
+          <TitleWithHelp id="groups"><h1><Tags size={24} aria-hidden="true" /> Customer groups</h1></TitleWithHelp>
           <p>Your own groups of customers, like VIP or Wholesale. Offers can be just for a group; the till shows it.</p>
         </div>
       </div>

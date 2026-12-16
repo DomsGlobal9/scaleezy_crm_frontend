@@ -8,6 +8,7 @@ import { rowLink } from '../components/common/rowLink';
 import LoadFailed from '../components/LoadFailed';
 import { FeedbackActions, ReviewActions, Stars, reviewItem } from '../components/ReviewCards';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * One simple list (the owner, 5 Nov): reviews waiting for a reply and open private feedback, each
  * opening that customer's page. Without it an unhappy review is only seen if someone opens that
@@ -35,7 +36,7 @@ export default function Reviews() {
     <main className="crm-page rv-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><Star size={24} aria-hidden="true" /> Reviews</h1>
+          <TitleWithHelp id="reviews"><h1><Star size={24} aria-hidden="true" /> Reviews</h1></TitleWithHelp>
           <p>What is waiting: reviews from the online shop with no reply yet, and open private feedback.</p>
         </div>
       </div>

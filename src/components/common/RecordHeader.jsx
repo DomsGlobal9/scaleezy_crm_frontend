@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
+import PageHelp from './PageHelp';
 /**
  * The top of a page that shows one thing (a customer, a group, a saved list, a message) or a page reached from
  * another (the owner's rule 10, 9 Dec; the same layout as Inventory's product page):
@@ -15,12 +16,13 @@ import { ArrowLeft } from 'lucide-react';
  *   status:   a status pill, already drawn (it has its dot)
  *   meta:     quiet words after the status (falsy ones are left out)
  *   badges:   anything else on that line: warning pills, the consent pill, "How it works" (keep that last)
+ *   help:     the page's id in help/pages: its "How it works" goes last on the line
  *   sub:      the page's sentence under the line
  *   actions:  the buttons (one main one; the rest through MoreActions)
  */
-export default function RecordHeader({ back, lead, title, titleTestid, status, meta = [], badges, sub, actions, className = '', testid }) {
+export default function RecordHeader({ back, lead, title, titleTestid, status, meta = [], badges, help, sub, actions, className = '', testid }) {
   const words = meta.filter(Boolean);
-  const line = status || words.length > 0 || badges;
+  const line = status || words.length > 0 || badges || help;
   return (
     <header className={`rh ${className}`.trim()} data-testid={testid}>
       <div className="rh-main">
@@ -34,6 +36,7 @@ export default function RecordHeader({ back, lead, title, titleTestid, status, m
             {status}
             {words.map((w, i) => <span key={i} className="rh-meta">{w}</span>)}
             {badges}
+            {help && <PageHelp id={help} />}
           </div>
         )}
         {sub && <div className="rh-sub">{sub}</div>}

@@ -23,6 +23,7 @@ import PriceBands from '../components/PriceBands';
 import TeamAccess from '../components/TeamAccess';
 import { HowSteps } from '../components/SettingsHelp';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Settings (the owner's, 12 Nov redesign): how CRM works for this shop, one section at a time.
  *
@@ -198,11 +199,7 @@ function ShopSection({ st }) {
     <div className="st-panel">
       <section className="crm-card">
         <Head icon={Store} title="Shop and door QR" sub="What customers see of your shop: the logo in the middle of the door QR, and a standee for each store." />
-        <HowSteps testid="shop-steps" steps={[
-          ['Your logo and WhatsApp', 'Both are kept in Inventory, so every ScaleEzy module shows the same.'],
-          ['Print a standee for each store', 'Each store gets its own QR code to put by the door.'],
-          ['Customers scan it as they walk in', 'They appear on Shop floor under "In the shop now" in seconds, with their sizes and picks.']
-        ]} />
+        <HowSteps testid="shop-steps" help="shop-steps" />
         <div className="st-shop">
           <div className={`st-logo${first?.logo ? '' : ' none'}`} data-testid="st-logo">
             {first?.logo ? <img src={first.logo} alt={`${first.shop} logo`} /> : <span aria-hidden="true">{initialOf(first?.shop)}</span>}
@@ -330,11 +327,7 @@ function Owner({ section, go }) {
     body = (
       <section className="crm-card pe-settings st-card" data-testid="shop-settings">
         <Head icon={current.icon} title={current.label} sub="Where your staff change a customer: here in CRM, or in Inventory." />
-        <HowSteps testid="changes-steps" steps={[
-          ['Off: Inventory looks after them', 'Staff change the offers answer, birthdays and deletes in Inventory, as today.'],
-          ['On: they are changed here', 'Staff change them on the customer\'s page in CRM.'],
-          ['Inventory shows them read only', 'With a link to CRM, so nobody changes them in two places.']
-        ]} />
+        <HowSteps testid="changes-steps" help="changes-steps" />
         {st.moved.isLoading ? <div className="crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>
           : st.moved.isError ? <LoadFailed what="the shop settings" error={st.moved.error} onRetry={() => st.moved.refetch()} />
             : (
@@ -363,11 +356,7 @@ function Owner({ section, go }) {
     body = (
       <section className="crm-card st-card">
         <Head icon={CalendarHeart} title="Festivals" sub="The festivals your shop sells for, with this year's dates." />
-        <HowSteps testid="festivals-steps" steps={[
-          ['Tick your festivals', 'The ones your shop sells for, like Diwali or Sankranti.'],
-          ['CRM notes who buys for them', 'A bill in the weeks before a ticked festival counts as buying for it, on the customer\'s page.'],
-          ['Nothing is sent', 'Festivals never send a message on their own. You decide what to do with them.']
-        ]} />
+        <HowSteps testid="festivals-steps" help="festivals-steps" />
         <p>Tick the festivals that matter to your shop. A bill in the weeks up to a ticked festival counts as buying for it, on each customer's page. Dates that move with the moon come built in; you can correct one if your almanac differs. Festivals never send a message on their own.</p>
         <Link className="btn-primary st-btn" to="/festivals" data-testid="st-festivals">Open festivals <ChevronRight size={14} aria-hidden="true" /></Link>
       </section>
@@ -384,7 +373,7 @@ function Owner({ section, go }) {
     <main className="crm-page st-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1>Settings</h1>
+          <TitleWithHelp id="settings"><h1>Settings</h1></TitleWithHelp>
           <p>How CRM works for {st.shop ?? 'your shop'}. Only you, the owner, see this.</p>
         </div>
       </div>

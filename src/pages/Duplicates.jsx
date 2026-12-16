@@ -41,7 +41,7 @@ export default function Duplicates() {
 
   return (
     <main className="crm-page">
-      <RecordHeader back={{ to: '/customers', label: 'All customers' }} title="Check duplicates" sub={<p>CRM found records that may be one person. Nothing is merged until you say so.</p>} />
+      <RecordHeader help="duplicates" back={{ to: '/customers', label: 'All customers' }} title="Check duplicates" sub={<p>CRM found records that may be one person. Nothing is merged until you say so.</p>} />
       <div className="cp-chips dp-tabs" role="tablist" aria-label="Show">
           {[['open', 'To review'], ['merged', 'Merged'], ['dismissed', 'Kept apart']].map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className={`cp-chip${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>

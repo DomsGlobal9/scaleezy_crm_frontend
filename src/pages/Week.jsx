@@ -7,6 +7,7 @@ import { usePermission } from '../hooks/usePermission';
 import { formatRupees } from '../utils/money';
 import LoadFailed from '../components/LoadFailed';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * This week, for the owner and admins (the owner approved the mockup, 28 Oct): what the team's
  * follow-ups brought back, in sentences, with each person credited by name. Monday to Sunday in the
@@ -44,7 +45,7 @@ export default function Week() {
     <main className="crm-page wk-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1>{which === 'this' ? 'This week' : 'Last week'}</h1>
+          <TitleWithHelp id="week"><h1>{which === 'this' ? 'This week' : 'Last week'}</h1></TitleWithHelp>
           <p>{d ? `${dayWords(d.week.start)} to ${dayWords(d.week.end)}${d.shopName ? ` · ${d.shopName}` : ''}` : 'How the team did, and who came back.'}</p>
         </div>
         <div className="cp-chips" role="tablist" aria-label="Which week">

@@ -38,7 +38,7 @@ export default function SegmentView() {
 
   return (
     <main className="crm-page sg-page">
-      <RecordHeader back={{ to: '/segments', label: 'Saved lists' }} title={d.segment.name} titleTestid="segment-name" meta={['Saved list']}
+      <RecordHeader help="list" back={{ to: '/segments', label: 'Saved lists' }} title={d.segment.name} titleTestid="segment-name" meta={['Saved list']}
         sub={<p className="sg-sentence big">{sentence(d.segment.rules)}</p>}
         actions={mayManage && (
           <div className="crm-row sg-actions">

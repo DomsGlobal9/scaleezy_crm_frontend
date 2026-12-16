@@ -60,7 +60,7 @@ export default function MessageDetail() {
   return (
     <main className="crm-page ms-page">
       <section className="crm-card ms-detail" data-testid="message-detail">
-        <RecordHeader back={{ to: d.kind === 'manual' ? '/campaigns' : '/campaigns?tab=automatic', label: 'All campaigns' }} title={d.name}
+        <RecordHeader help="campaign" back={{ to: d.kind === 'manual' ? '/campaigns' : '/campaigns?tab=automatic', label: 'All campaigns' }} title={d.name}
           status={<StatusPill status={d.status} />} meta={[kind, d.startedAt ? `Started ${formatDay(d.startedAt)}${d.createdBy ? ` by ${d.createdBy}` : ''}` : `Draft${d.createdBy ? ` by ${d.createdBy}` : ''}`, d.audienceText]} />
 
         {mayAct && d.kind === 'manual' && (

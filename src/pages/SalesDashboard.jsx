@@ -14,6 +14,7 @@ import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
 import SalesCues from '../components/SalesCues';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /** One empty list for every render, so effects that watch the list run only when it really changes. */
 const NONE = [];
 
@@ -65,7 +66,7 @@ export default function SalesDashboard() {
     <main className="crm-page sd-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><LayoutDashboard size={24} aria-hidden="true" /> Shop floor</h1>
+          <TitleWithHelp id="sales"><h1><LayoutDashboard size={24} aria-hidden="true" /> Shop floor</h1></TitleWithHelp>
           <p>{hello}{first ? `, ${first}` : ''}. The customer in front of you first.</p>
         </div>
         {storeList.length > 0 && (

@@ -43,7 +43,7 @@ export default function DoorQr() {
     <main className="crm-page dq-page">
       <div className="dq-grid">
         <div className="dq-chrome">
-          <RecordHeader back={{ to: back.to, label: back.label }} title="Door QR" className="dq-rh" />
+          <RecordHeader help="doorqr" back={{ to: back.to, label: back.label }} title="Door QR" className="dq-rh" />
           <p className="crm-muted">
             {!locationId ? 'Choose your store on Shop floor first: each store has its own door QR.'
               : unknownStore ? 'This store is not one of yours, so there is no QR to print here. Open Door QR from the store you are in.'

@@ -1,0 +1,323 @@
+/**
+ * "How it works" for every page, in English (the owner approved mockups/how-it-works.html, 16 Dec 2026). The other
+ * languages (hi, te, ta, kn) have the same keys in the same order; index.js falls back to English for anything missing.
+ *
+ *   title  the panel's heading       lede  one line: what the page is for
+ *   steps  three [bold, rest] pairs    good  things good to know: a string, or { only: 'boutique' | 'logistics', text }
+ *   who    a key of WHO below
+ *
+ * Page names stay as the menu shows them ("To do today"), in every language, so staff can find them.
+ */
+export const UI = {
+  button: 'How it works',
+  good: 'Good to know',
+  who: 'Who can use it',
+  close: 'Close',
+  language: 'Language'
+};
+
+export const WHO = {
+  all: 'Everyone who sees customers.',
+  owner: 'The owner and admins.',
+  onlyOwner: 'Only the owner.',
+  sales: 'Sales staff and the owner.',
+  messages: 'People allowed to send campaigns.',
+  seeAllChangeOwner: 'Everyone who sees customers; the owner and admins make changes.',
+  tryAllSaveOwner: 'Anyone who sees customers can try; the owner and admins save.'
+};
+
+export const PAGES = {
+  sales: {
+    title: 'How Shop floor works',
+    lede: 'Your own screen: the customer in front of you comes first.',
+    steps: [
+      ["See who's in the shop", 'People who scanned the door QR, and visits you started here.'],
+      ['Know them before hello', 'What they bought before, what they like, and any note from the team.'],
+      ['Look after them', 'One tap starts serving them. Below: who to talk to today, and your week.']
+    ],
+    good: [
+      'Someone who left: close the card with "Not here" or "Left the shop". You have 10 seconds to undo.',
+      "You see your own visits; the owner sees everyone's."
+    ],
+    who: 'sales'
+  },
+  visit: {
+    title: 'How serving a customer works',
+    lede: 'One customer, from hello to what they picked.',
+    steps: [
+      ['Ask what they want', 'Note the occasion, colours and budget.'],
+      ['Show them', '"Show them" fills the screen with the pieces in stock here, and nothing else. They pick on the phone.'],
+      ['Note how it went', 'Mark what they tried and liked, then Finish.']
+    ],
+    good: [
+      'Find a piece by its photo or the number on its price tag.',
+      'A bill at the counter ends the visit by itself.'
+    ],
+    who: 'sales'
+  },
+  today: {
+    title: 'How To do today works',
+    lede: 'Who to talk to today, why, and what to say.',
+    steps: [
+      ['See who to talk to', 'One list in order: promises first (late ones on top), then people who asked to be told about something, then regulars not seen lately.'],
+      ['Reach them', 'WhatsApp opens a short message in their language on this phone. Change it if you like, then send. Or Call.'],
+      ['Mark it', "Done when it's handled. Later moves it to another day."]
+    ],
+    good: [
+      'Nothing is sent until you press send on your phone.',
+      "Birthday and anniversary wishes go by themselves when they're on in Campaigns, so they aren't on this list.",
+      'A customer who buys within 14 days of a Done counts for you on This week.'
+    ],
+    who: 'all'
+  },
+  week: {
+    title: 'How This week works',
+    lede: "What the team's follow-ups brought back.",
+    steps: [
+      ['Who came back', 'Customers who bought within 14 days of a follow-up someone marked Done.'],
+      ['Credit by name', "Each person's results, in sentences."],
+      ['This week or last', "Monday to Sunday, in your shop's own days."]
+    ],
+    good: ['Walk-ins come from the counter in Inventory, by themselves.'],
+    who: 'owner'
+  },
+  appointments: {
+    title: 'How Appointments works',
+    lede: "The boutique's diary.",
+    steps: [
+      ['See the day', 'Today in time order on a phone; the week, a column a day, on a laptop.'],
+      ['Book or move', 'Book opens one short form; Move uses the same form.'],
+      ['Mark "Came in"', 'One tap when they arrive. Past ones nobody marked are listed to tidy up.']
+    ],
+    good: [
+      'The Boutique app books into this same diary.',
+      'One WhatsApp reminder goes the evening before (6 to 9 pm). The owner switches it on or off on this page.'
+    ],
+    who: 'all'
+  },
+  leads: {
+    title: 'How Leads works',
+    lede: "Everyone who showed interest and hasn't bought yet.",
+    steps: [
+      ['They land here', "WhatsApp messages, and shop visits or door scans that ended without a bill, come by themselves. Add Instagram, calls or a friend's referral by hand."],
+      ['Pick a view', 'Waiting for a reply, follow up today, mine, not taken, or hot.'],
+      ['Move it on', 'Reply and set the next follow-up. When it ends: Became a customer, or Not now.']
+    ],
+    good: [
+      'A reply goes from the shop\'s WhatsApp number and stays on their record.',
+      { only: 'boutique', text: 'Enquiries from the Boutique app land here too.' }
+    ],
+    who: 'all'
+  },
+  due: {
+    title: 'How Due and ready works',
+    lede: "The boutique's work, across every customer.",
+    steps: [
+      ['Start with overdue', 'The counts at the top are also the filters.'],
+      ['Ready to collect', "Longest waiting first. The customer is told it's ready."],
+      ['Open the work', 'Tap a line for the customer and the work.']
+    ],
+    good: [
+      'The Boutique app keeps the work; CRM shows it.',
+      { only: 'logistics', text: 'Parcels on their way have their own count.' }
+    ],
+    who: 'all'
+  },
+  counter: {
+    title: 'How At the door works',
+    lede: 'Who is in the store now.',
+    steps: [
+      ['Who scanned in', 'Everyone who scanned the door QR in the last two hours.'],
+      ['Who is looking after them', 'Taken at the counter in Inventory; it shows here by itself.'],
+      ['Open their story', 'Tap a known customer, or type a number.']
+    ],
+    good: ['This page only shows. Taking a customer happens at the counter.'],
+    who: 'all'
+  },
+  doorqr: {
+    title: 'How the door QR works',
+    lede: "The standee for this store's door.",
+    steps: [
+      ['Print it', "Print this store's standee."],
+      ['Stand it at the door', 'Customers scan it and WhatsApp opens with "I\'m at the shop".'],
+      ['They show up', 'They appear At the door and on Shop floor at once.']
+    ],
+    good: ["Each store has its own QR. Don't swap them between stores."],
+    who: 'owner'
+  },
+  customers: {
+    title: 'How All customers works',
+    lede: 'Everyone your shop knows, from every module, as one person each.',
+    steps: [
+      ['Find anyone', 'Search by name, phone (written any way), customer code or email.'],
+      ['Narrow it down', 'Filter by spend, last visit or group, and sort the list.'],
+      ['Open a customer', "Their page has what they bought, what they like, and what's next."]
+    ],
+    good: [
+      'A filter you use often can be saved as a Saved list.',
+      'A person added in Inventory or at the till shows here by themselves.',
+      { only: 'boutique', text: 'So does a person added in the Boutique app.' }
+    ],
+    who: 'all'
+  },
+  customer: {
+    title: 'How a customer page works',
+    lede: 'One customer: open it before you talk to them.',
+    steps: [
+      ['Who they are', "Name, phone, what they've spent, last visit, and what they agreed to receive."],
+      ['What they like', 'What they wear, their festivals and everything that happened, in tabs. Pieces they saved show beside them.'],
+      ["What's next", 'Follow-ups and notes, beside the tabs (their own tab on a phone).']
+    ],
+    good: [
+      'Changes made in Inventory show here by themselves.',
+      { only: 'boutique', text: "The Boutique app's work for them shows here too." }
+    ],
+    who: 'all'
+  },
+  duplicates: {
+    title: 'How Duplicates works',
+    lede: 'People who may be one person.',
+    steps: [
+      ['Compare', 'Side by side: what matches is quiet, what differs is marked.'],
+      ['Decide', 'The same person: keep one and merge. Or: two different people.'],
+      ['Undo if needed', 'Any merge can be undone from the Merged tab.']
+    ],
+    good: ['Merging never loses a bill or a note: everything moves to the one you keep.'],
+    who: 'owner'
+  },
+  reviews: {
+    title: 'How Reviews works',
+    lede: 'What needs a reply.',
+    steps: [
+      ["See what's waiting", 'Reviews waiting for a reply, and private feedback still open.'],
+      ['Open the customer', 'See their visit and what they bought.'],
+      ['Reply or close it', 'Reply, or mark it handled.']
+    ],
+    good: ['Low ratings also wait on Rated 1 or 2, for a call.'],
+    who: 'all'
+  },
+  ratedlow: {
+    title: 'How Rated 1 or 2 works',
+    lede: 'Customers to call and put things right.',
+    steps: [
+      ['Who is here', 'Customers whose latest rating was 1 or 2. Nobody adds or removes people.'],
+      ['Call them', 'Listen and put it right.'],
+      ['It updates itself', 'A better rating takes them off the list.']
+    ],
+    good: ['This is for calls, never a list to send messages to.'],
+    who: 'all'
+  },
+  festivals: {
+    title: 'How Festivals works',
+    lede: 'Which festivals count, and their dates.',
+    steps: [
+      ['Choose the festivals', 'The ones your customers buy for.'],
+      ['Check the dates', 'Dasara, Diwali, Ugadi and Ramzan move with the moon. Their dates are built in, and the owner can correct one.'],
+      ['See it on customers', 'A customer\'s page says "buys for Diwali".']
+    ],
+    good: ['This is knowledge for staff, never a list to call or message.'],
+    who: 'seeAllChangeOwner'
+  },
+  groups: {
+    title: 'How Customer groups works',
+    lede: 'VIP, Wholesale, Staff and your own groups.',
+    steps: [
+      ['Make a group', 'Add people by hand, or let them join by what they spend.'],
+      ['Set its rules', 'For example: no offer messages, or no wishes.'],
+      ['Offers just for them', "Inventory's till uses the group for prices and offers."]
+    ],
+    good: ["Groups are made here. Inventory shows them but can't change them."],
+    who: 'all'
+  },
+  group: {
+    title: 'How a group works',
+    lede: "One group: who is in it, and its rules.",
+    steps: [
+      ['Who is in it', 'Add people or take them out.'],
+      ['Its rules', 'Change what this group gets.'],
+      ['Rename, merge or delete', 'Rename it, merge it into another group, or delete it.']
+    ],
+    good: ['If an offer still needs this group, the reason shows where you made the change.'],
+    who: 'all'
+  },
+  lists: {
+    title: 'How Saved lists works',
+    lede: 'Customers grouped by what they do.',
+    steps: [
+      ['Start from a question', 'For example: "spent over ₹20,000 and not back in 60 days".'],
+      ['See who is in it now', "How many, what they've spent, and how many WhatsApp could reach."],
+      ['Use it', 'Open it, or send a campaign to it.']
+    ],
+    good: ['A list updates itself as customers change.'],
+    who: 'tryAllSaveOwner'
+  },
+  list: {
+    title: 'How a saved list works',
+    lede: 'One saved list and the people in it today.',
+    steps: [
+      ['What it is', 'Its rules, as one sentence.'],
+      ['Who is in it now', "Today's people, with what they spent."],
+      ['Change or remove it', 'Owner and admins only.']
+    ],
+    good: ["Removing a list never touches anyone's record."],
+    who: 'all'
+  },
+  listedit: {
+    title: 'How making a saved list works',
+    lede: 'Rules that read as one sentence.',
+    steps: [
+      ['Add rules', 'They read down the page as one sentence.'],
+      ['See who meets them', 'The answer updates a moment after you stop typing.'],
+      ['Save it', 'Owner and admins can save; anyone can try.']
+    ],
+    good: ['Trying rules out changes nothing until you save.'],
+    who: 'tryAllSaveOwner'
+  },
+  campaigns: {
+    title: 'How Campaigns works',
+    lede: "WhatsApp from your shop's own number.",
+    steps: [
+      ['Check the three facts', 'WhatsApp linked, how many agreed to offers, and how many go a day.'],
+      ['Your campaigns', "Drafts, ones going out, and sent, each with how it went."],
+      ['Automatic messages', 'Birthday and anniversary wishes, in their own tab.']
+    ],
+    good: [
+      'Offers go only to customers who agreed, at most 2 a week each.',
+      'Messages go slowly on purpose, so WhatsApp never blocks your number.'
+    ],
+    who: 'messages'
+  },
+  campaignedit: {
+    title: 'How writing a campaign works',
+    lede: 'Who gets it, and what it says.',
+    steps: [
+      ['Who gets it', 'A saved list, a customer group, or everyone who agreed.'],
+      ['What it says', 'Words, a picture and a link, with what the customer sees beside it.'],
+      ['Save a draft', 'The box says how many will get it, and why the rest are left out.']
+    ],
+    good: ['Nothing is sent from here. You start it from its own page, after a test.'],
+    who: 'messages'
+  },
+  campaign: {
+    title: 'How a campaign works',
+    lede: 'One campaign, from test to what it brought.',
+    steps: [
+      ['Test, then start', 'Send yourself a test first.'],
+      ['Watch it go', "Who got it, and why some didn't. Pause or stop any time."],
+      ['See what it brought', 'Who came in and bought afterwards.']
+    ],
+    good: ['A stopped campaign sends nothing more; what was sent stays counted.'],
+    who: 'messages'
+  },
+  settings: {
+    title: 'How Settings works',
+    lede: 'How CRM works for your shop.',
+    steps: [
+      ['Set up the essentials', "Logo, WhatsApp linked, price ranges, your team. The ring shows what's left."],
+      ['Choose your messages', 'Each automatic message is a choice: on or off, never a chore.'],
+      ['One section at a time', 'Each section explains itself where you change it.']
+    ],
+    good: ["Only the owner sees Settings; the team doesn't."],
+    who: 'onlyOwner'
+  }
+};

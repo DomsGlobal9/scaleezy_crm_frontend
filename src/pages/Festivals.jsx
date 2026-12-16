@@ -33,7 +33,7 @@ export default function Festivals() {
 
   return (
     <main className="crm-page fs-page">
-      <RecordHeader back={{ to: fromSettings ? '/settings?section=festivals' : '/customers', label: fromSettings ? 'Settings' : 'All customers', testid: 'fs-back' }}
+      <RecordHeader help="festivals" back={{ to: fromSettings ? '/settings?section=festivals' : '/customers', label: fromSettings ? 'Settings' : 'All customers', testid: 'fs-back' }}
         title="The shop's festivals" sub={<p>
             A bill in the {list.data?.windowDays ?? 21} days up to a ticked festival counts as buying for it, on each customer's page.
             {mayManage ? ' Dates that move with the moon come built in; correct one if your almanac differs.' : ''}

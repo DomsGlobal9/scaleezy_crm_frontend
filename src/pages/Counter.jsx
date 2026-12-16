@@ -9,6 +9,7 @@ import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
 import { STORE_KEY, readStore } from '../components/WhatTheyWear';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /** One empty list for every render, so effects that watch the list run only when it really changes. */
 const NONE = [];
 
@@ -62,7 +63,7 @@ export default function Counter() {
     <main className="crm-page ct-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><DoorOpen size={24} aria-hidden="true" /> At the door</h1>
+          <TitleWithHelp id="counter"><h1><DoorOpen size={24} aria-hidden="true" /> At the door</h1></TitleWithHelp>
           <p>Who walked in through the door QR, and who is looking after them. Take a customer on the Shop floor.</p>
         </div>
         {storeList.length > 0 && (

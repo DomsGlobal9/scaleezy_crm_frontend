@@ -33,12 +33,8 @@ export default function PriceBands({ explain = false }) {
       <h2>Price ranges</h2>
       {explain && (
         <>
-          <Lede>The price bands your shop thinks in, so a customer's budget reads in your own words.</Lede>
-          <HowSteps testid="prices-steps" steps={[
-            ['Set where your ranges change', 'For example ₹3,000, ₹8,000 and ₹20,000.'],
-            ['CRM sorts every customer', 'By what they usually spend on one piece.'],
-            ['Staff filter by budget', 'In All customers and Saved lists, with "Budget for one piece".']
-          ]} />
+          <Lede help="prices" />
+          <HowSteps testid="prices-steps" help="prices-steps" />
         </>
       )}
       <p className="pe-hint">For "Budget for one piece" in the customer filters. Set the prices where your ranges change.</p>

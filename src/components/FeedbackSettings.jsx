@@ -59,7 +59,7 @@ export default function FeedbackSettings({ shop }) {
   return (
     <div className="pe-auto" data-testid="automatic-messages">
       <h2>Automatic messages</h2>
-      <Lede>WhatsApp messages CRM sends by itself from your shop's number, at the right moment. Each stays off until you turn it on, and anyone who replies STOP gets nothing more.</Lede>
+      <Lede help="auto" />
       <ul className="sh-list">
         {MESSAGES.map(m => {
           const Icon = m.icon;
@@ -107,13 +107,7 @@ function VisitAsk({ shop }) {
         <div>
           <h3 id="pe-feedback">Ask how the visit was</h3>
           <p className="sh-plain">The day after a bill, CRM asks the customer how their visit was.</p>
-          <HowItWorks testid="how-feedback" rows={[
-            ['When', 'A day after a till bill.'],
-            ['Who gets it', 'Customers who agreed to offers, once a visit. It does not count towards their weekly offers.'],
-            ['What happens next', '4 or 5 stars: they are asked to tell others on Google, with your review link. 1 to 3 stars: it also becomes a follow-up for you in To do today.'],
-            ['Good to know', "Everyone can leave a Google review: asking only happy customers is against Google's rules."],
-            ['You decide', 'Your Google review link, below. It is needed to turn this on.']
-          ]} message={{ text: filled('Hi {name}, thank you for shopping at {shop} yesterday. How was your visit? Tap to tell us, it takes a second: {link}', shop), foot: 'Reply STOP to stop these messages.' }} />
+          <HowItWorks testid="how-feedback" help="feedback" message={{ text: filled('Hi {name}, thank you for shopping at {shop} yesterday. How was your visit? Tap to tell us, it takes a second: {link}', shop), foot: 'Reply STOP to stop these messages.' }} />
         </div>
         <button type="button" role="switch" aria-checked={d.on} aria-labelledby="pe-feedback" className={`pe-toggle${d.on ? ' on' : ''}`} disabled={save.isPending}
           onClick={() => send({ on: !d.on, ...(url !== null ? { reviewUrl: url } : {}) }, !d.on ? 'Customers are asked how the visit was, from tomorrow morning.' : 'Customers are no longer asked how the visit was.')} data-testid="feedback-switch" />
@@ -151,12 +145,7 @@ function ReviewAsk({ shop }) {
         <div>
           <h3 id="pe-review-ask">Ask online customers to rate what they bought</h3>
           <p className="sh-plain">After an online order arrives, one message asks the customer to rate what they bought.</p>
-          <HowItWorks testid="how-review-ask" rows={[
-            ['When', 'The morning after an online order has all arrived.'],
-            ['Who gets it', 'The customer who ordered, once per order. Not if they have already rated everything.'],
-            ['What happens next', 'The link opens their order, where each item has "Rate this item". Ratings show in Reviews.'],
-            ['From when', 'Orders that arrive after you turn it on.']
-          ]} message={{ text: filled('Hi {name}, your order SO-1042 from {shop} has arrived. We hope you love it! Tap to rate what you bought, it takes a minute: {link}', shop), foot: 'Reply STOP to stop these messages.' }} />
+          <HowItWorks testid="how-review-ask" help="review-ask" message={{ text: filled('Hi {name}, your order SO-1042 from {shop} has arrived. We hope you love it! Tap to rate what you bought, it takes a minute: {link}', shop), foot: 'Reply STOP to stop these messages.' }} />
         </div>
         <button type="button" role="switch" aria-checked={on} aria-labelledby="pe-review-ask" className={`pe-toggle${on ? ' on' : ''}`} disabled={save.isPending} onClick={flip} data-testid="review-ask-switch" />
       </div>
@@ -183,12 +172,7 @@ function Arrivals({ shop }) {
         <div>
           <h3 id="pe-arrivals">New in their size and colour</h3>
           <p className="sh-plain">When new pieces arrive, the customers who would want them hear about it first, with a photo.</p>
-          <HowItWorks testid="how-arrivals" rows={[
-            ['When', 'New stock comes into your shop.'],
-            ['Who gets it', 'First those who hearted that piece in the online shop, then those who wear that size and colour. Only customers who agreed to offers.'],
-            ['How often', 'One a week at most for each customer, with the photo.'],
-            ['Who never does', 'Anyone who replied STOP, and anyone who already got this week\'s offers.']
-          ]} message={{ text: filled('{name}, a new Kanchi silk saree just came in, in green, your colour, and in your size. See it and try it on before you visit: {link}', shop), foot: 'Reply STOP to stop offers.' }} />
+          <HowItWorks testid="how-arrivals" help="arrivals" message={{ text: filled('{name}, a new Kanchi silk saree just came in, in green, your colour, and in your size. See it and try it on before you visit: {link}', shop), foot: 'Reply STOP to stop offers.' }} />
         </div>
         <button type="button" role="switch" aria-checked={on} aria-labelledby="pe-arrivals" className={`pe-toggle${on ? ' on' : ''}`} disabled={save.isPending} onClick={flip} data-testid="arrivals-switch" />
       </div>
@@ -217,14 +201,7 @@ function WinBack() {
         <div>
           <h3 id="pe-winback">Win back regulars</h3>
           <p className="sh-plain">A good customer who stopped coming gets one offer to come back.</p>
-          <HowItWorks testid="how-winback" rows={[
-            ['When', `A customer with ${d.bills} or more bills has not been in for ${d.days} days.`],
-            ['Good to know', 'Once each, until they come back. Only bills with a real date count.'],
-            ['Who gets it', 'Only customers who agreed to offers.'],
-            ['Who never does', 'Anyone who replied STOP, and anyone who already had this week\'s offers.'],
-            ['Your staff see', 'The offer and its code on the customer\'s page. They mark it given with the bill.'],
-            ['You decide', 'The offer, and how long the code works, below.']
-          ]} />
+          <HowItWorks testid="how-winback" help="winback" vars={{ bills: d.bills, days: d.days }} />
         </div>
         <button type="button" role="switch" aria-checked={d.on} aria-labelledby="pe-winback" className={`pe-toggle${d.on ? ' on' : ''}`} disabled={save.isPending}
           onClick={() => send({ on: !d.on }, !d.on ? 'From tomorrow morning, regulars not seen lately get your offer.' : 'Regulars are no longer sent the offer.')} data-testid="winback-switch" />

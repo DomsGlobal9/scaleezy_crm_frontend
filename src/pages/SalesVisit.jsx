@@ -57,7 +57,7 @@ export default function SalesVisit() {
   return (
     <main className="crm-page sv-page">
       <div className="crm-card sv-who">
-        <RecordHeader back={{ to: '/sales', label: 'Shop floor' }} title={who} className="sv-rh" meta={[<>with {v.staffName ?? 'you'}{v.storeName ? ` · ${v.storeName}` : ''}</>]}
+        <RecordHeader help="visit" back={{ to: '/sales', label: 'Shop floor' }} title={who} className="sv-rh" meta={[<>with {v.staffName ?? 'you'}{v.storeName ? ` · ${v.storeName}` : ''}</>]}
           actions={v.customer && <Link className="btn-secondary" to={`/customers/${v.customer.id}`}>Full story</Link>} />
         <SalesCues cues={v.cues} max={5} />
       </div>

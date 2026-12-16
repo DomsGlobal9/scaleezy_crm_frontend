@@ -339,7 +339,7 @@ function Header({ profile: p, numbers: n, back }) {
 
   return (
     <section className="crm-card cp-head" data-testid="profile">
-      <RecordHeader className="cp-rh" back={back}
+      <RecordHeader help="customer" className="cp-rh" back={back}
         lead={<span className="cp-av" aria-hidden="true">{initials(p.name)}</span>}
         title={<>{p.name}{p.tags.map(t => <span key={t} className="crm-tag">{t}</span>)}</>}
         meta={[p.code, p.companyName, p.customerType === 'WALK_IN' ? 'Walk-in' : null, p.fromRecords ? 'from earlier records' : `customer since ${monthYear(p.createdAt)}`]}

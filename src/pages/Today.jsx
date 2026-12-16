@@ -11,6 +11,7 @@ import { LANGUAGES, messageFor, whatsappLink } from '../utils/messages';
 import LoadFailed from '../components/LoadFailed';
 import { WinbackToday } from '../components/WinbackOffer';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Today: who to talk to, why, and what to say -- one ranked list (the owner approved the mockup,
  * 28 Oct). Promises first (late ones first), then people who asked to be told about something, then
@@ -49,7 +50,7 @@ export default function Today() {
     <main className="crm-page tk-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1>To do today</h1>
+          <TitleWithHelp id="today"><h1>To do today</h1></TitleWithHelp>
           <p data-testid="today-line">{heading ? `${heading} · ` : ''}{d ? (left ? <><strong>{left} {left === 1 ? 'person' : 'people'} to talk to.</strong> Start at the top.</> : 'Nobody left to talk to today.') : 'Who to talk to, why, and what to say.'}</p>
         </div>
         <div className="cp-chips" role="tablist" aria-label="Whose list">

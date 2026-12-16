@@ -7,6 +7,7 @@ import { sentence, STARTERS } from '../utils/segmentWords';
 import { rowLink } from '../components/common/rowLink';
 import LoadFailed from '../components/LoadFailed';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Segments (plan §6, screen 4): groups of customers by what they do. Each reads as a sentence and
  * shows, as of now, how many people are in it, what they have spent, and how many a WhatsApp could
@@ -35,7 +36,7 @@ export default function Segments() {
     <main className="crm-page sg-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><ListFilter size={24} aria-hidden="true" /> Saved lists</h1>
+          <TitleWithHelp id="lists"><h1><ListFilter size={24} aria-hidden="true" /> Saved lists</h1></TitleWithHelp>
           <p>Groups of customers by what they do: who to call, who to wish, who to message.</p>
         </div>
         <Link to="/segments/new" className="btn-primary sg-new"><Plus size={16} /> {mayManage ? 'New list' : 'Try a list'}</Link>

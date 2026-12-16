@@ -103,7 +103,7 @@ export default function SegmentEditor() {
 
   return (
     <main className="crm-page sg-page">
-      <RecordHeader back={{ to: editing ? `/segments/${id}` : '/segments', label: editing ? 'the list' : 'Saved lists' }} title={editing ? 'Change list' : 'New list'}
+      <RecordHeader help="listedit" back={{ to: editing ? `/segments/${id}` : '/segments', label: editing ? 'the list' : 'Saved lists' }} title={editing ? 'Change list' : 'New list'}
         sub={<p>{mayManage ? 'Choose who belongs in it. The count beside it is who meets it right now.' : 'Try out who meets these rules. Saving a list is for the owner or an admin.'}</p>} />
 
       <div className="sg-build">

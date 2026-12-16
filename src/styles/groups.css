@@ -15,6 +15,8 @@
 .gr-rules { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .gr-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border-light); color: var(--text-secondary); }
 .gr-title { font-size: clamp(18px, 2.4vw, 24px) !important; padding: 6px 16px !important; }
+/* A long group name (one unbroken word) wraps instead of running off a phone (found 16 Dec). */
+.gr-title { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 
 .gr-split { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); align-items: start; }
 .gr-members { display: grid; gap: 12px; }

@@ -63,13 +63,7 @@ export function Parcel({ shop }) {
           </label>
         ))}
       </fieldset>
-      <HowItWorks testid="how-parcel" rows={[
-        ['When', 'The moment the courier\'s update reaches Inventory, between 10 am and 8 pm. An update at night waits for the morning, and is left out if a later step has already happened (no "out for delivery" after "delivered").'],
-        ['Who gets it', 'The customer who ordered. It is about their own order, so it goes even if they did not agree to offers, and it never counts as an offer.'],
-        ['Who never does', 'Anyone who replied STOP.'],
-        ['Never sent', 'Packed, booked, a problem the courier is fixing, a new delivery time being arranged: you see these on the order; the customer is not messaged.'],
-        ['From when', 'Steps that happen after you turn a step on.']
-      ]} message={{ text: filled('Hello {name}, your order SO-1042 from {shop} is out for delivery today. Track it: delhivery.com/t/4419…', shop), foot: 'Missed: "…the courier could not deliver your order SO-1042 today. Pick another time here: … or reply to this message and we will help."' }} />
+      <HowItWorks testid="how-parcel" help="parcel" message={{ text: filled('Hello {name}, your order SO-1042 from {shop} is out for delivery today. Track it: delhivery.com/t/4419…', shop), foot: 'Missed: "…the courier could not deliver your order SO-1042 today. Pick another time here: … or reply to this message and we will help."' }} />
       {error && <p className="pe-err" role="alert">{error}</p>}
     </>
   );
@@ -93,15 +87,7 @@ export function Bags({ shop }) {
     <>
       <Switch id="pe-bags" title="Bag reminders" on={d.on} busy={save.isPending} onFlip={() => put({ on: !d.on }, !d.on ? 'Shoppers who asked will get a reminder about their bag.' : 'Bag reminders are off.')} testid="bags-switch">
         <p className="sh-plain">A shopper who left pieces in their online bag gets one reminder, if they asked for it.</p>
-        <HowItWorks testid="how-bags" rows={[
-          ['When', `${hours(d.afterHours)}, if they have not ordered, between 10 am and 8 pm.`],
-          ['Who gets it', 'Only shoppers who signed in with their WhatsApp code and ticked "Message me on WhatsApp about my bag". That tick is its own yes, for bag reminders only. It is not a yes to offers.'],
-          ['Who never does', 'Anyone who replied STOP, anyone who already ordered, a bag whose pieces are all sold out, or a shop that has stopped taking orders. Never more than the shop\'s weekly limit.'],
-          ['How often', d.againDays ? `Once per bag. If they change the bag later, at most one more, ${d.againDays} days after the first.` : 'Once per bag.'],
-          ['Checked again', 'Just before sending, CRM reads the bag fresh from Inventory: today\'s prices, what is still in stock, whether they ordered meanwhile.'],
-          ['A new shopper', 'Someone who has never bought becomes a customer here when they tick the box, so the reminder and a later order are on one page.'],
-          ['Your staff see', '"Bag reminder on WhatsApp · 2 pieces" on the customer\'s page, and "Ordered after the bag reminder" when they buy.']
-        ]} message={{ text: filled('Hi {name}, you left 2 pieces in your bag at {shop}: Kanchipuram silk saree, maroon, and 1 more. Both are still in stock. Your bag: …', shop), foot: 'With a photo of the first piece. If only one is left of a piece, it says "Only 1 left of the maroon."' }} />
+        <HowItWorks testid="how-bags" help="bags" vars={{ hours: d.afterHours, hoursS: d.afterHours === 1 ? '' : 's', againDays: d.againDays }} flags={{ again: !!d.againDays }} message={{ text: filled('Hi {name}, you left 2 pieces in your bag at {shop}: Kanchipuram silk saree, maroon, and 1 more. Both are still in stock. Your bag: …', shop), foot: 'With a photo of the first piece. If only one is left of a piece, it says "Only 1 left of the maroon."' }} />
       </Switch>
       <div className="nx-sched">
         <label className="pe-field"><span>Send it</span>
@@ -137,12 +123,7 @@ export function Kept({ shop }) {
     <>
       <Switch id="pe-kept" title="Kept order reminders" on={s.data.on} busy={save.isPending} onFlip={flip} testid="kept-switch">
         <p className="sh-plain">The day before a kept order should be collected, the customer gets a reminder.</p>
-        <HowItWorks testid="how-kept" rows={[
-          ['When', 'The day before the collect-by day you set at the till, between 10 am and 8 pm.'],
-          ['Who gets it', 'The customer the order is kept for. It is about their own order, so it goes even if they did not agree to offers, and it never counts as an offer.'],
-          ['Who never does', 'Anyone who replied STOP, and anyone who already collected it. An order with no collect-by day gets no reminder.'],
-          ['Checked again', 'Just before sending: collected meanwhile, or the day moved, and it is not sent.']
-        ]} message={{ text: filled('Hello {name}, a reminder from {shop}: your order SO-1042 is kept for you. Please collect it by tomorrow, Tue 9 Dec.', shop) }} />
+        <HowItWorks testid="how-kept" help="kept" message={{ text: filled('Hello {name}, a reminder from {shop}: your order SO-1042 is kept for you. Please collect it by tomorrow, Tue 9 Dec.', shop) }} />
       </Switch>
       {error && <p className="pe-err" role="alert">{error}</p>}
     </>
@@ -174,12 +155,7 @@ export function EmailBackup() {
       <Switch id="pe-email" title="Email when WhatsApp can't reach them" on={d.on} busy={save.isPending || !d.available} onFlip={flip} testid="email-switch">
         <p className="sh-plain">When a customer has no WhatsApp number, or the WhatsApp didn't go, these go by email instead:</p>
         <ul className="pe-email-list" data-testid="email-messages">{d.messages.map(m => <li key={m}>{m}</li>)}</ul>
-        <HowItWorks testid="how-email" rows={[
-          ['Who gets it', 'Customers with an email and no WhatsApp number, or whose WhatsApp didn\'t go. Never both ways.'],
-          ['What never goes by email', 'Offers, wishes, new arrivals, win-back, bag reminders, picks and rating asks. They stay WhatsApp only.'],
-          ['Who never does', 'Anyone who replied STOP on WhatsApp, pressed "Stop these emails", or whose email came back.'],
-          ['How it looks', `Sent as ${d.sentAs ?? 'your shop'}, from ScaleEzy's email address. Replies come to the address below.`]
-        ]} />
+        <HowItWorks testid="how-email" help="email" vars={{ sentAs: d.sentAs ?? 'your shop' }} />
       </Switch>
       {!d.available && <p className="pe-note" data-testid="email-not-set-up">Email sending isn't set up on this server yet, so this can't be turned on.</p>}
       <label className="pe-field">
@@ -214,13 +190,7 @@ export function Dues({ shop }) {
     <>
       <Switch id="pe-dues" title="Money owed reminders" on={d.on} busy={save.isPending} onFlip={() => put({ on: !d.on }, !d.on ? 'Gentle reminders of money owed are on.' : 'Reminders of money owed are off.')} testid="dues-switch">
         <p className="sh-plain">A customer who still owes money gets a gentle reminder, with a link to pay when there is one.</p>
-        <HowItWorks testid="how-dues" rows={[
-          ['When', 'On the schedule below, counted from the bill.'],
-          ['Who gets it', 'Customers with kept orders or "pay later" bills that are not fully paid.'],
-          ['Who never does', 'Anyone who replied STOP. Never more than the schedule.'],
-          ['Paying', 'Bills bought online get a pay link from your own Razorpay. Till bills are paid at the counter.'],
-          ['Your staff', 'Can also press "Remind now" on a customer\'s page.']
-        ]} message={{ text: filled('Hello {name}, a gentle reminder from {shop}: ₹2,400 is still due. Pay online here: {link} Or pay at the shop when you next come in. Thank you!', shop), foot: 'Reply STOP to stop these messages.' }} />
+        <HowItWorks testid="how-dues" help="dues" message={{ text: filled('Hello {name}, a gentle reminder from {shop}: ₹2,400 is still due. Pay online here: {link} Or pay at the shop when you next come in. Thank you!', shop), foot: 'Reply STOP to stop these messages.' }} />
       </Switch>
       <div className="nx-sched">
         <label className="pe-field"><span>First reminder</span>
@@ -266,12 +236,7 @@ export function Referral() {
     <>
       <Switch id="pe-referral" title="Bring a friend" on={s.data.on} busy={save.isPending} onFlip={() => put({ on: !s.data.on }, !s.data.on ? 'Bring a friend is on.' : 'Bring a friend is off.')} testid="referral-switch">
         <p className="sh-plain">Customers bring friends with a code, and both get points when the friend buys.</p>
-        <HowItWorks testid="how-referral" rows={[
-          ['How', 'Each customer has a short code, like ANJALI-7K2, on their page. They share it with a friend.'],
-          ['When', `A new customer says whose code brought them (at the counter, or on their page), and their first bill${boutique ? ' or boutique order' : ''} comes in.`],
-          ['What they get', 'Both get the points you set below, in Inventory\'s points.'],
-          ['Rules', 'One friend counts once. Nobody can bring themselves, or someone on their own number.']
-        ]} />
+        <HowItWorks testid="how-referral" help="referral" flags={{ boutique }} />
       </Switch>
       <label className="pe-field nx-points"><span>Points each</span>
         <div className="pe-link-row">
@@ -309,12 +274,8 @@ export function LevelsSettings() {
   return (
     <div className="nx-levels" data-testid="levels-settings">
       <h2><Star size={18} aria-hidden="true" /> Customer levels</h2>
-      <Lede>Reward customers who spend more: a level like Silver or Gold gives them more points on every bill.</Lede>
-      <HowSteps testid="levels-steps" steps={[
-        ['Make a group with a spending rule', 'In Customer groups, for example "spent ₹25,000 in a year".'],
-        ['Customers join by themselves', `Their bills in the shop and online${boutique ? ', and boutique work,' : ''} count. They leave if they stop spending.`],
-        ['They earn more points', 'At the till and online. Staff see the level and its perk on their page.']
-      ]} />
+      <Lede help="levels" />
+      <HowSteps testid="levels-steps" help="levels-steps" flags={{ boutique }} />
       <p className="pe-hint">A level is one of your groups with a spending rule ("spent ₹25,000 in a year"). Customers in it earn its points at the till and online, never less than your usual {q.data.normalPointsPer100 ?? 1} per ₹100, and see its perk on their page.{q.data.loyaltyOn === false ? ' Points are off in Inventory, so levels earn nothing until you switch points on there.' : ''}</p>
       {rows.length === 0 ? <p className="sh-none" data-testid="levels-none"><b>You have no levels yet.</b> None of your groups has a spending rule. Give a group one (Customer groups, Rules) and it can be a level. <Link to="/groups">Open Customer groups</Link></p> : (
         <ul className="nx-lv-list">

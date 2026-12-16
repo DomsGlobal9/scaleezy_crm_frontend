@@ -10,6 +10,7 @@ import { useNow } from '../hooks/useLatest';
 import BookSheet from '../components/BookSheet';
 import LoadFailed from '../components/LoadFailed';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Appointments (the mockup approved 20 Nov), for a boutique on CRM: today in time order on a phone, the week a column a
  * day on a laptop, a person's own diary, and those over that nobody marked. "Came in" in one tap; Move opens the same
@@ -102,7 +103,7 @@ export default function Appointments() {
     <main className="crm-page ap-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><CalendarDays size={24} aria-hidden="true" /> Appointments</h1>
+          <TitleWithHelp id="appointments"><h1><CalendarDays size={24} aria-hidden="true" /> Appointments</h1></TitleWithHelp>
           <p>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}.{boutique ? " Boutique's bookings are here too." : ' Bridal visits, big purchases and deliveries.'}</p>
         </div>
         <button type="button" className="btn-primary ap-book" onClick={() => setSheet({})} data-testid="appt-book"><Plus size={16} /> Book an appointment</button>

@@ -12,6 +12,7 @@ import { usePermission } from '../hooks/usePermission';
 import LoadFailed from '../components/LoadFailed';
 import CustomerList from '../components/CustomerList';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Customers: everyone the shop knows, across every channel, with what they spent and when they were
  * last here. Search by name, phone (written any way), code or email. The first CRM screen.
@@ -101,7 +102,7 @@ export default function Customers() {
     <main className="crm-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><Users size={26} /> All customers</h1>
+          <TitleWithHelp id="customers"><h1><Users size={26} /> All customers</h1></TitleWithHelp>
           <p>Everyone who has bought from you, from the till, the online shop and Shopify, in one list.</p>
         </div>
         <div className="cu-head-end">

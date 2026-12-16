@@ -106,7 +106,7 @@ export default function MessageEditor() {
   const grps = groups.data ?? [];
   return (
     <main className="crm-page ms-page">
-      <RecordHeader back={{ to: id ? `/campaigns/${id}` : '/campaigns', label: id ? 'the campaign' : 'All campaigns' }} title={id ? 'Change the draft' : 'New campaign'}
+      <RecordHeader help="campaignedit" back={{ to: id ? `/campaigns/${id}` : '/campaigns', label: id ? 'the campaign' : 'All campaigns' }} title={id ? 'Change the draft' : 'New campaign'}
         sub={<p>Only customers who agreed to offers get it. STOP ends them all.</p>} actions={<button type="button" className="btn-secondary ms-small" onClick={() => setTemplates(true)} data-testid="start-from-template"><LayoutTemplate size={14} /> Start from a template</button>} />
       <div className="ms-edit">
         <form className="crm-card ms-form" onSubmit={submit} data-testid="message-editor">

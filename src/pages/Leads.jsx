@@ -11,6 +11,7 @@ import Select from '../components/common/Select';
 import LeadPanel from '../components/LeadPanel';
 import LoadFailed from '../components/LoadFailed';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Leads (the inbox mockup approved 25 Nov): one place for everyone who showed interest and has not bought, wherever
  * they came from: WhatsApp messages, Shop floor visits and door check-ins that ended without a bill (all by
@@ -199,7 +200,7 @@ export default function Leads() {
       {!(open && !wide) && (
         <div className="crm-head">
           <div style={{ minWidth: 0 }}>
-            <h1><Inbox size={24} aria-hidden="true" /> Leads</h1>
+            <TitleWithHelp id="leads"><h1><Inbox size={24} aria-hidden="true" /> Leads</h1></TitleWithHelp>
             <p>Everyone who showed interest and has not bought yet, wherever they came from.</p>
           </div>
           {!none && can('crm:customer:create') && <button type="button" className="btn-primary ap-book" onClick={() => setAdding(true)} data-testid="lead-add"><Plus size={16} /> Add a lead</button>}

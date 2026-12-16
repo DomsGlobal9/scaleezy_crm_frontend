@@ -6,6 +6,7 @@ import { formatDay } from '../utils/dates';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import LoadFailed from '../components/LoadFailed';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /** One empty list for every render, so effects that watch the list run only when it really changes. */
 const NONE = [];
 
@@ -50,7 +51,7 @@ export default function DueAndReady() {
     <main className="crm-page dr-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><Scissors size={24} aria-hidden="true" /> Due and ready</h1>
+          <TitleWithHelp id="due"><h1><Scissors size={24} aria-hidden="true" /> Due and ready</h1></TitleWithHelp>
           <p>{today}. Overdue first; ready to collect, longest waiting first.</p>
         </div>
       </div>

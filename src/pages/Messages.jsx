@@ -9,6 +9,7 @@ import { formatDay } from '../utils/dates';
 import LoadFailed from '../components/LoadFailed';
 import { rowLink } from '../components/common/rowLink';
 
+import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Messages (Phase 3, the mockup approved 29 Oct): WhatsApp from the shop's own number. The three facts
  * that decide whether a message reaches anybody, then the shop's own messages and the automatic ones
@@ -202,7 +203,7 @@ export default function Messages() {
     <main className="crm-page ms-page">
       <div className="crm-head">
         <div style={{ minWidth: 0 }}>
-          <h1><Megaphone size={24} aria-hidden="true" /> Campaigns</h1>
+          <TitleWithHelp id="campaigns"><h1><Megaphone size={24} aria-hidden="true" /> Campaigns</h1></TitleWithHelp>
           <p>Send an offer or news to your customers on WhatsApp, from your shop's own number.</p>
         </div>
         {can('crm:messages:send') && <Link to="/campaigns/new" className="btn-primary ms-new"><Plus size={16} /> New campaign</Link>}
