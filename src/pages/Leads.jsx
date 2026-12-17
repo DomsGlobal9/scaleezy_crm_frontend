@@ -99,6 +99,8 @@ export default function Leads() {
   const boutique = !!services.data?.using;
   const { can } = usePermission();
   const wide = useMediaQuery('(min-width: 1024px)');
+  // A phone, held either way (the same test as sheets.css): the views are one picker, not a row that scrolls aside.
+  const phone = useMediaQuery('(max-width: 640px), (max-height: 500px)');
   const [params, setParams] = useSearchParams();
   // An old link (?show=visits, from a customer's page) still opens the visits.
   const rawView = params.get('show') === 'visits' ? 'visits' : params.get('view') ?? '';
@@ -135,6 +137,15 @@ export default function Leads() {
 
   const bar = (
     <div className="ld-bar">
+      {phone ? (
+        <div className="ld-views-pick">
+          <Select value={view} onChange={(e) => set({ view: e.target.value, show: '', lead: '' })} aria-label="Show">
+            {VIEWS.filter(v => !v.boutique || boutique).map(v => (
+              <option key={v.key || 'all'} value={v.key}>{v.label}{v.key && views[v.key] > 0 ? ` (${views[v.key]})` : ''}</option>
+            ))}
+          </Select>
+        </div>
+      ) : (
       <div className="ld-tabs" role="group" aria-label="Show">
         {VIEWS.filter(v => !v.boutique || boutique).map(v => (
           <button key={v.key || 'all'} type="button" aria-pressed={view === v.key} className={`ld-tab${view === v.key ? ' on' : ''}${v.key === 'waiting' && views.waiting ? ' warn' : ''}`} onClick={() => set({ view: v.key, show: '', lead: '' })} data-testid={`lead-view-${v.key || 'all'}`}>
@@ -142,6 +153,7 @@ export default function Leads() {
           </button>
         ))}
       </div>
+      )}
       <div className="ld-filters">
         <label className="ld-search"><Search size={15} aria-hidden="true" /><input className="input-field" type="search" value={typed} onChange={e => setTyped(e.target.value)} placeholder="Name, number or what they asked" aria-label="Search leads" data-testid="lead-search" /></label>
         {!view && (

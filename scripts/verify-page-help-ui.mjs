@@ -43,6 +43,8 @@ const tokenFor = (who) => execFileSync('npm', ['run', '--silent', 'login:test', 
 const sql = (q) => execFileSync('docker', ['exec', 'inventory-local-db', 'psql', '-U', 'postgres', '-d', 'inventory', '-tAc', q], { encoding: 'utf8' }).trim();
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 const settle = (page) => page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
+// A language's words load the first time it is chosen: wait for the panel's title to change, up to 5 s.
+const titleBecomes = (page, want) => page.waitForFunction((w) => document.querySelector('[data-testid=page-help-panel]')?.getAttribute('aria-label') === w, want, { timeout: 5000 }).catch(() => {});
 let TOKEN = '';
 const api = async (method, p, body) => {
   const r = await fetch(`${API}${p}`, { method, headers: { Cookie: `token=${TOKEN}`, Origin: APP, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -143,6 +145,7 @@ async function main() {
     await page.goto(`${APP}/today`); await settle(page);
     await page.getByTestId('page-help').click();
     await page.getByTestId('page-help-lang-hi').click();
+    await titleBecomes(page, langs.hi.PAGES.today.title);
     const hiTitle = await page.getByTestId('page-help-panel').getAttribute('aria-label');
     const hiBody = await page.getByTestId('page-help-panel').innerText();
     check('3a हिन्दी: the help in Hindi', hiTitle === langs.hi.PAGES.today.title && hiBody.includes(langs.hi.PAGES.today.steps[0][0]), hiTitle);
@@ -151,12 +154,15 @@ async function main() {
     await page.keyboard.press('Escape');
     await page.goto(`${APP}/customers`); await settle(page);
     await page.getByTestId('page-help').click();
+    await titleBecomes(page, langs.hi.PAGES.customers.title);
     check('3c remembered on the next page, after a reload', (await page.getByTestId('page-help-panel').getAttribute('aria-label')) === langs.hi.PAGES.customers.title);
     for (const l of ['te', 'ta', 'kn']) {
       await page.getByTestId(`page-help-lang-${l}`).click();
+      await titleBecomes(page, langs[l].PAGES.customers.title);
       check(`3d ${l}: shown in that language`, (await page.getByTestId('page-help-panel').getAttribute('aria-label')) === langs[l].PAGES.customers.title);
     }
     await page.getByTestId('page-help-lang-en').click();
+    await titleBecomes(page, langs.en.PAGES.customers.title);
     check('3e back to English', (await page.getByTestId('page-help-panel').getAttribute('aria-label')) === langs.en.PAGES.customers.title);
     await page.keyboard.press('Escape');
     await page.goto(`${APP}/today`); await settle(page);

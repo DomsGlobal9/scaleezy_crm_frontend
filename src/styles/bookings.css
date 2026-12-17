@@ -222,3 +222,5 @@ button.ca-row:focus-visible { outline: 2px solid var(--accent-primary); outline-
 }
 
 .lp-evt svg { flex: none; margin-top: 2px; }
+/* Leads on a phone: the views are one picker (the owner's rule 2, 9 Dec: no rows that scroll aside). */
+.ld-views-pick { padding: 10px 10px 0; }

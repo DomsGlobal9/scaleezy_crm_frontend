@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Loader2, Phone, ShoppingBag, StickyNote, Store, MessageCircle, CalendarDays, UserRound, Flame } from 'lucide-react';
+import { ArrowLeft, Loader2, Phone, PhoneCall, ShoppingBag, StickyNote, Store, MessageCircle, CalendarDays, UserRound, Flame, XCircle } from 'lucide-react';
 import {
   useLead, useReplyLead, useChangeLead, useTakeLead, useLogCall, useReadLead, useLeadTeam,
   sourceWords, sourceLong, LOST_REASONS, CALL_OUTCOMES, clock, dayName, dayKey, ago
@@ -9,6 +9,7 @@ import {
 import { usePermission } from '../hooks/usePermission';
 import { useAuth } from '../context/AuthContext';
 import Select from './common/Select';
+import MoreActions from './common/MoreActions';
 import { PicksSheet } from './NextCards';
 import BookSheet from './BookSheet';
 import { useSendKey } from '../hooks/useLatest';
@@ -166,13 +167,16 @@ export default function LeadPanel({ id, boutique, onBack }) {
                   <button type="button" className="btn-primary" disabled={!text.trim() || reply.isPending} onClick={send} data-testid="lead-send">{reply.isPending ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={15} />} Send</button>
                 </div>
               )}
+              {/* One main action, the rest behind "More" on a phone (the owner's rule 3, 9 Dec); a computer shows them all. */}
               <div className="lp-acts">
                 {l.customer?.phone && <a className="btn-secondary bw-btn" href={`tel:${l.customer.phone}`} onClick={() => setBox('call')}><Phone size={15} /> Call</a>}
-                <button type="button" className="btn-secondary bw-btn" onClick={() => setBox(box === 'call' ? null : 'call')} data-testid="lead-log-call">Log a call</button>
-                {l.customer?.phone && <button type="button" className="btn-secondary bw-btn" onClick={() => setPicks(true)} data-testid="lead-picks"><ShoppingBag size={15} /> Send pieces</button>}
-                {boutique && <button type="button" className="btn-secondary bw-btn" onClick={() => setBooking(true)} data-testid="lead-book"><CalendarDays size={15} /> Book</button>}
-                <button type="button" className="btn-secondary bw-btn" onClick={() => setBox(box === 'note' ? null : 'note')} data-testid="lead-note"><StickyNote size={15} /> Note</button>
-                <button type="button" className="btn-secondary" onClick={() => setBox(box === 'lost' ? null : 'lost')} data-testid="lead-notnow">Not now</button>
+                <MoreActions title={l.customer?.name || 'This lead'} buttonClass="btn-secondary bw-btn" items={[
+                  { key: 'log', label: 'Log a call', icon: PhoneCall, onClick: () => setBox(box === 'call' ? null : 'call'), testid: 'lead-log-call' },
+                  l.customer?.phone && { key: 'picks', label: 'Send pieces', icon: ShoppingBag, onClick: () => setPicks(true), testid: 'lead-picks' },
+                  boutique && { key: 'book', label: 'Book', icon: CalendarDays, onClick: () => setBooking(true), testid: 'lead-book' },
+                  { key: 'note', label: 'Note', icon: StickyNote, onClick: () => setBox(box === 'note' ? null : 'note'), testid: 'lead-note' },
+                  { key: 'notnow', label: 'Not now', icon: XCircle, onClick: () => setBox(box === 'lost' ? null : 'lost'), testid: 'lead-notnow' }
+                ]} />
               </div>
               {box === 'call' && <CallBox lead={l} onDone={() => setBox(null)} />}
               {box === 'note' && (
@@ -195,7 +199,7 @@ export default function LeadPanel({ id, boutique, onBack }) {
           <h3>Follow up</h3>
           {l.followUpDue && <p className="lp-due">Due today</p>}
           <input type="date" className="input-field" value={follow.day} min={dayKey(new Date())} onChange={e => setFollow(f => ({ ...f, day: e.target.value }))} aria-label="Follow up on" disabled={!mayWork || done} data-testid="follow-day" />
-          <input className="input-field" value={follow.note} maxLength={300} onChange={e => setFollow(f => ({ ...f, note: e.target.value }))} placeholder="Why: ask if she liked the second piece" aria-label="Why follow up" disabled={!mayWork || done} />
+          <input className="input-field" value={follow.note} maxLength={300} onChange={e => setFollow(f => ({ ...f, note: e.target.value }))} placeholder="Why: ask if they liked the second piece" aria-label="Why follow up" disabled={!mayWork || done} />
           {mayWork && !done && <button type="button" className="btn-secondary lp-save" disabled={change.isPending} onClick={() => act({ nextFollowUpAt: follow.day || null, followUpNote: follow.note.trim() || null }, follow.day ? `Follow up on ${dayName(`${follow.day}T12:00`)}.` : 'No follow-up day.')} data-testid="follow-save">Save follow-up</button>}
 
           <h3>What they want</h3>

@@ -12,8 +12,10 @@ import CrmLogo from '../components/CrmLogo';
  * in again with the one chosen.
  *
  * The page is kept basic (the owner, 28 Oct): the Scaleezy CRM logo and the form, centred, on a
- * laptop and a phone alike. There is no self-service reset, as in Inventory: the shop owner sets
- * passwords in Team members.
+ * laptop and a phone alike. Made calmer on 17 Dec (the owner chose option "Quiet" of
+ * mockups/sign-in-redesign.html): the form sits on one card, with a thin lime thread under the logo.
+ * There is no self-service reset, as in Inventory: the shop owner sets passwords in Team members,
+ * so a wrong password says so and points there.
  */
 export default function SignIn() {
   const { refresh } = useAuth();
@@ -36,7 +38,9 @@ export default function SignIn() {
       setPassword('');
       await refresh();
     } catch (e) {
-      setError(e?.message || 'Signing in is not possible just now. Please try again in a moment.');
+      const said = e?.message || 'Signing in is not possible just now. Please try again in a moment.';
+      // A wrong email or password: say what to do next, since there is no reset by email.
+      setError(e?.statusCode === 401 ? `${said} Check them, or ask your shop owner to set a new password.` : said);
     } finally {
       setBusy(false);
     }
@@ -51,8 +55,9 @@ export default function SignIn() {
   return (
     <div className="sn-page">
       <main className="sn-side">
-        <div className="sn-form-wrap">
-          <CrmLogo height={44} className="sn-logo" />
+        <div className="sn-form-wrap" data-testid="signin-card">
+          <CrmLogo height={40} className="sn-logo" />
+          <span className="sn-thread" aria-hidden="true" />
           {shops ? (
             <div className="sn-form">
               <h1>Which shop?</h1>

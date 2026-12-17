@@ -1,11 +1,13 @@
 /*
  * Sign in, kept basic (the owner, 28 Oct): the logo and the form, centred, the same on a laptop and
- * a phone, following the theme.
+ * a phone, following the theme. 17 Dec, option "Quiet" (mockups/sign-in-redesign.html): on one card,
+ * with a thin lime thread under the logo.
  */
 .sn-page { min-height: 100vh; min-height: 100dvh; display: grid; background: var(--bg-primary); }
 .sn-side { display: grid; place-items: center; padding: 40px 20px; }
-.sn-form-wrap { width: 100%; max-width: 380px; }
-.sn-logo { display: flex; justify-content: center; margin: 0 auto 32px; }
+.sn-form-wrap { width: 100%; max-width: 420px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 20px; padding: 32px 30px 26px; }
+.sn-logo { display: flex; justify-content: center; margin: 0 auto 18px; }
+.sn-thread { display: block; width: 120px; height: 4px; margin: 0 auto 24px; border-radius: 4px; background: linear-gradient(90deg, transparent, var(--brand), transparent); opacity: .8; }
 
 .sn-form { display: grid; gap: 8px; }
 .sn-form h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; text-align: center; }
@@ -27,7 +29,11 @@
 .sn-forgot summary { cursor: pointer; text-align: center; list-style: none; font-weight: 500; }
 .sn-forgot summary::-webkit-details-marker { display: none; }
 .sn-forgot p { margin: 8px 0 0; text-align: center; }
-.sn-one { margin: 26px 0 0; padding-top: 16px; border-top: 1px solid var(--border-light); text-align: center; font-size: 12.5px; color: var(--text-muted); }
+.sn-one { margin: 22px 0 0; display: flex; align-items: center; gap: 10px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+.sn-one::before, .sn-one::after { content: ''; flex: 1; height: 1px; background: var(--border-light); }
+/* A phone: the card keeps a little air at the sides; a very narrow one loses the card's frame, not the form. */
+@media (max-width: 480px) { .sn-side { padding: 24px 14px; } .sn-form-wrap { padding: 26px 20px 22px; } }
+@media (max-width: 340px) { .sn-form-wrap { border: 0; background: transparent; padding: 8px 4px; } }
 
 /* Which shop? */
 .sn-shops { display: grid; gap: 8px; }
@@ -38,3 +44,5 @@
 .si-shop-name, .si-shop-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .si-shop-name small { font-size: 11px; color: var(--text-secondary); font-weight: 400; }
 .sn-back { margin-top: 10px; }
+/* A mistake reads as one soft box under the fields (S3, 17 Dec). */
+.sn-form .si-error { padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent-danger) 12%, transparent); line-height: 1.45; }

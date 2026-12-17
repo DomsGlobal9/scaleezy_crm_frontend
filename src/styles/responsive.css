@@ -15,7 +15,8 @@
   /* Narrow ones get width too: a birthday's "Add", Settings' arrows, icon buttons. */
   .pe-chg, .st-open, .crm-iconbtn { min-width: 40px; justify-content: center; }
   .btn-primary, .btn-secondary, .tk-btn, .cp-btn { min-height: 40px; }
-  button:not([class*="btn"]):not(.cp-chip):not(.ms-tab):not([role="tab"]):not([role="radio"]) { display: inline-flex; align-items: center; }
+  button:not([class*="btn"]):not(.cp-chip):not(.ms-tab):not([role="tab"]):not([role="radio"]):not(.ld-row) { display: inline-flex; align-items: center; }
+  /* A lead row is a button holding three lines (name and time, where from, what they asked): it stays stacked (17 Dec). */
 }
 
 /* The customer's visits: one row you swipe, newest at the right (Visits.jsx scrolls to it), never two broken rows
