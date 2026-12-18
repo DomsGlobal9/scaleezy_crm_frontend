@@ -110,7 +110,7 @@ const TABS = [
   { key: 'festivals', label: 'Festivals', short: 'Festivals' },
   { key: 'timeline', label: 'Timeline', short: 'Timeline' },
   { key: 'reviews', label: 'Reviews and feedback', short: 'Reviews' },
-  { key: 'work', label: 'Follow-ups & groups', short: 'Follow-ups', phoneOnly: true }
+  { key: 'work', label: 'Follow-ups and more', short: 'More', phoneOnly: true }
 ];
 
 export default function CustomerDetail() {
@@ -192,16 +192,10 @@ export default function CustomerDetail() {
           {boutique && <AppointmentStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
           {boutique && <BoutiqueStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
           <WinbackOffer customerId={id} />
-          {/* A phone or tablet: the side column is a tab, so the level, money owed, picks and bring a friend show here. */}
-          <div className="nx-phone">
-            <LevelCard customerId={customer.data.profile.id} />
-            {hasInventory && <>
-              <MoneyOwedCard customerId={customer.data.profile.id} />
-              <SavedPiecesCard customerId={customer.data.profile.id} />
-              <SendPicksCard customerId={customer.data.profile.id} name={customer.data.profile.name} phone={customer.data.profile.phone} consent={customer.data.profile.consent} />
-              <BringAFriendCard customerId={customer.data.profile.id} name={customer.data.profile.name} />
-            </>}
-          </div>
+          {/* A phone or tablet: only what matters before saying hello sits above the tabs (the owner's flows, 18 Dec:
+              at most two cards): money they owe. Their level, saved pieces, picks and bring a friend are in the
+              "Follow-ups and more" tab, with their follow-ups, notes and groups. */}
+          {hasInventory && <div className="nx-phone"><MoneyOwedCard customerId={customer.data.profile.id} /></div>}
           {reviews.data?.unhappy && <Unhappy unhappy={reviews.data.unhappy} profile={customer.data.profile} onFollowUp={askFollowUp} />}
           <section className={`cp-body${tab === 'work' ? ' on-work' : ''}`}>
             <div className="crm-card cp-main">

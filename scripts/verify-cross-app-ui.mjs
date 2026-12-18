@@ -263,7 +263,7 @@ async function main() {
     await phoneCtx.addCookies([{ name: 'token', value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
     const ph = await phoneCtx.newPage();
     await ph.goto(`${CRM}/customers/from/inventory/${B}`);
-    await ph.getByRole('tab', { name: 'Follow-ups & groups' }).click();
+    await ph.getByRole('tab', { name: 'Follow-ups and more' }).click();
     await ph.getByTestId('groups-card').waitFor({ timeout: 30000 });
     check('phone, CRM customer page with the Groups card: nothing scrolls sideways', await noOverflow(ph));
     await ph.screenshot({ path: path.join(shots, 'xapp-phone-groups.png') });

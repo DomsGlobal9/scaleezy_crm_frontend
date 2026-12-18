@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Inbox, Loader2, Plus, Search, X } from 'lucide-react';
+import { Inbox, Loader2, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useShopServices } from '../hooks/useBoutique';
 import { useLeadInbox, useAddLead, SOURCES, ADD_SOURCES, sourceWords, ago, clock, dayName } from '../hooks/useBookings';
 import { usePermission } from '../hooks/usePermission';
@@ -114,6 +114,7 @@ export default function Leads() {
 
   const leads = useLeadInbox({ show: view ? 'all' : stage, ...(view ? { view } : {}), ...(source ? { source } : {}), ...(q ? { q } : {}) });
   const [adding, setAdding] = useState(false);
+  const [filtering, setFiltering] = useState(false);
 
   const set = (next) => {
     const merged = { view, show: stage === 'open' ? '' : stage, source, q, lead: open ?? '', ...next };
@@ -156,14 +157,21 @@ export default function Leads() {
       )}
       <div className="ld-filters">
         <label className="ld-search"><Search size={15} aria-hidden="true" /><input className="input-field" type="search" value={typed} onChange={e => setTyped(e.target.value)} placeholder="Name, number or what they asked" aria-label="Search leads" data-testid="lead-search" /></label>
-        {!view && (
+        {/* On a phone the stage and where they came from are one "Filter" button opening a sheet (the owner's rule 2 and
+            the flows of 18 Dec: never a row of chips that scrolls aside, never two pickers that contradict each other). */}
+        {phone && (
+          <button type="button" className={`btn-secondary ld-filter-btn${(stage !== 'open' && !view) || source ? ' on' : ''}`} onClick={() => setFiltering(true)} data-testid="lead-filter-open">
+            <SlidersHorizontal size={15} aria-hidden="true" /> Filter{((stage !== 'open' && !view) ? 1 : 0) + (source ? 1 : 0) > 0 ? ` · ${((stage !== 'open' && !view) ? 1 : 0) + (source ? 1 : 0)}` : ''}
+          </button>
+        )}
+        {!phone && !view && (
           <div className="ld-stage">
             <Select value={stage} onChange={(e) => set({ show: e.target.value === 'open' ? '' : e.target.value, lead: '' })} aria-label="Stage">
               {STAGES.filter(s => !s.boutique || boutique).map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
             </Select>
           </div>
         )}
-        {(Object.keys(sources).length > 0 || source) && (
+        {!phone && (Object.keys(sources).length > 0 || source) && (
           <div className="bk-chips ld-sources" role="group" aria-label="Where they came from">
             <button type="button" className={`bk-chip${!source ? ' on' : ''}`} aria-pressed={!source} onClick={() => set({ source: '', lead: '' })} data-testid="lead-source-all">Every source</button>
             {SOURCES.filter(s => sources[s.key] || source === s.key).map(s => (
@@ -177,9 +185,47 @@ export default function Leads() {
     </div>
   );
 
+  const sheet = filtering && createPortal(
+    <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setFiltering(false); }} onKeyDown={(e) => { if (e.key === 'Escape') setFiltering(false); }}>
+      <div className="cr-dialog ld-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="ld-f-title" data-testid="lead-filter-sheet">
+        <header className="cr-head">
+          <div style={{ minWidth: 0 }}><h2 id="ld-f-title">Filter leads</h2></div>
+          <button type="button" className="crm-iconbtn" onClick={() => setFiltering(false)} aria-label="Close" autoFocus><X size={18} /></button>
+        </header>
+        {!view && (
+          <fieldset className="ld-f-group"><legend>Stage</legend>
+            <div className="ld-f-tiles">
+              {STAGES.filter(s => !s.boutique || boutique).map(s => (
+                <button key={s.key} type="button" aria-pressed={stage === s.key} className={`ld-f-tile${stage === s.key ? ' on' : ''}`} onClick={() => set({ show: s.key === 'open' ? '' : s.key, lead: '' })}>{s.label}</button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {(Object.keys(sources).length > 0 || source) && (
+          <fieldset className="ld-f-group"><legend>Where they came from</legend>
+            <div className="ld-f-tiles">
+              <button type="button" aria-pressed={!source} className={`ld-f-tile${!source ? ' on' : ''}`} onClick={() => set({ source: '', lead: '' })}>Every source</button>
+              {SOURCES.filter(s => sources[s.key] || source === s.key).map(s => (
+                <button key={s.key} type="button" aria-pressed={source === s.key} className={`ld-f-tile${source === s.key ? ' on' : ''}`} onClick={() => set({ source: s.key, lead: '' })} data-testid={`lead-source-${s.key}`}>
+                  <span className={`ld-dot s-${s.key}`} aria-hidden="true" />{s.label}{sources[s.key] > 0 ? ` · ${sources[s.key]}` : ''}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <div className="ld-f-foot">
+          <button type="button" className="btn-secondary" onClick={() => set({ show: '', source: '', lead: '' })}>Clear</button>
+          <button type="button" className="btn-primary" onClick={() => setFiltering(false)} data-testid="lead-filter-done">Show {items.length} {items.length === 1 ? 'lead' : 'leads'}</button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+
   const nothing = (
     <div className="crm-empty ld-pad" data-testid="lead-empty"><Inbox size={22} aria-hidden="true" />
       <h3>{q ? `Nobody matches “${q}”` : empty}</h3>
+      {!q && !filtered && <p>Leads arrive from WhatsApp messages, Shop floor visits and the door QR. Someone who asked another way: Add lead.</p>}
       {filtered && <button type="button" className="pe-chg" onClick={() => { setTyped(''); setQ(''); set({ view: '', show: '', source: '', q: '', lead: '' }); }}>Show all open leads</button>}
     </div>
   );
@@ -222,7 +268,7 @@ export default function Leads() {
         : open && !wide ? <div className="crm-card ld-phone-open"><LeadPanel key={open} id={open} boutique={boutique} onBack={() => set({ lead: '' })} /></div>
           : (
             <div className={`crm-card ld-inbox${wide && !body ? ' split' : ''}`}>
-              {bar}
+              {bar}{sheet}
               {body ?? (wide ? (
                 <div className="ld-split">
                   <section className="ld-list-pane" aria-label="Leads">{rows}</section>

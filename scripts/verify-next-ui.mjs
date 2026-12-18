@@ -124,7 +124,8 @@ async function main() {
     console.log('\n5. Every width');
     for (const [label, width, height] of [['small phone', 360, 760], ['phone', 390, 844], ['tablet', 768, 1024], ['laptop', 1280, 900]]) {
       ({ ctx, page } = await signedIn(browser, { width, height }));
-      await page.goto(`${APP}/customers/${regular}`); await settle(page);
+      // Phone and tablet: level, picks and the rest are in the "Follow-ups and more" tab (18 Dec).
+      await page.goto(`${APP}/customers/${regular}${width <= 860 ? '?tab=work' : ''}`); await settle(page);
       await vis(page, 'level-card').waitFor({ timeout: 10000 }).catch(() => {});
       const a = await fits(page);
       const cardsOk = await page.evaluate(() => [...document.querySelectorAll('.nx-card')].every(c => c.getBoundingClientRect().right <= window.innerWidth + 1));

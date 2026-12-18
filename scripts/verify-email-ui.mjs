@@ -124,7 +124,8 @@ async function main() {
     console.log('\n5. A phone');
     const c5 = await signedIn(browser, { width: 390, height: 844 });
     await c5.page.route('**/customers/*/saved-pieces', r => r.fulfill({ json: SAVED('v-gold') }));
-    await c5.page.goto(`${APP}/customers/${cust}`); await settle(c5.page);
+    // On a phone saved pieces are in the "Follow-ups and more" tab (18 Dec: at most two cards above the tabs).
+    await c5.page.goto(`${APP}/customers/${cust}?tab=work`); await settle(c5.page);
     check('5a the customer page fits, saved pieces showing', await fits(c5.page) && await c5.page.getByTestId('saved-pieces-card').locator('visible=true').first().isVisible());
     await c5.page.getByTestId('saved-pieces-card').locator('visible=true').first().screenshot({ path: path.join(shots, 'saved-pieces-phone.png') });
     await c5.page.goto(`${APP}/settings?section=automatic&msg=email`); await settle(c5.page);

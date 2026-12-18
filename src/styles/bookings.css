@@ -224,3 +224,15 @@ button.ca-row:focus-visible { outline: 2px solid var(--accent-primary); outline-
 .lp-evt svg { flex: none; margin-top: 2px; }
 /* Leads on a phone: the views are one picker (the owner's rule 2, 9 Dec: no rows that scroll aside). */
 .ld-views-pick { padding: 10px 10px 0; }
+
+/* Leads on a phone (18 Dec): one Filter button and its sheet of big tiles (the owner's rule 2). */
+.ld-filter-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.ld-filter-btn.on { border-color: var(--brand-solid); color: var(--brand-ink); }
+.ld-filter-sheet { display: grid; gap: 14px; }
+.ld-f-group { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ld-f-group legend { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+.ld-f-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ld-f-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ld-f-tile { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; }
+.ld-f-tile.on { border-color: var(--brand-solid); background: color-mix(in srgb, var(--brand-solid) 14%, var(--bg-input)); }
+.ld-f-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; position: sticky; bottom: 0; }

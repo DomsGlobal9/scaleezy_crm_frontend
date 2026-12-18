@@ -165,7 +165,7 @@ async function main() {
     const phone = await as(browser, 'owner', { width: 390, height: 844 });
     await phone.page.goto(`${APP}/customers/${cid}`);
     await phone.page.getByTestId('groups-card').waitFor({ state: 'attached', timeout: 30000 });
-    await phone.page.getByRole('tab', { name: 'Follow-ups & groups' }).click();
+    await phone.page.getByRole('tab', { name: 'Follow-ups and more' }).click();
     const pc = phone.page.getByTestId('groups-card');
     await pc.waitFor({ timeout: 30000 });
     await pc.getByTestId('group-add').click();

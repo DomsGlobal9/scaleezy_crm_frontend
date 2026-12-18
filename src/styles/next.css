@@ -47,12 +47,13 @@
 .nx-lv-fields { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px; }
 @media (max-width: 520px) { .nx-lv-fields { grid-template-columns: 1fr; } }
 
-/* Laptop: these cards sit in the side column. Phone and tablet (the side column is a tab there): under the header. */
+/* Laptop: these cards sit in the side column. Phone and tablet (the side column is the "Follow-ups and more" tab):
+   money owed alone sits under the header (18 Dec: at most two cards above the tabs); the rest stay in that tab. */
 .nx-phone { display: none; }
 @media (max-width: 860px) {
   .nx-phone { display: grid; gap: 10px; margin: 12px 0; }
   .nx-phone:empty { display: none; }
-  .cp-rail .nx-card { display: none; }
+  .cp-rail .nx-owed { display: none; }
 }
 
 .nx-warn { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; border: 1px solid color-mix(in srgb, var(--accent-warning) 50%, transparent); background: color-mix(in srgb, var(--accent-warning) 9%, transparent); }
