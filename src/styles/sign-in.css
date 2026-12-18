@@ -7,7 +7,18 @@
 .sn-side { display: grid; place-items: center; padding: 40px 20px; }
 .sn-form-wrap { width: 100%; max-width: 420px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 20px; padding: 32px 30px 26px; }
 .sn-logo { display: flex; justify-content: center; margin: 0 auto 18px; }
-.sn-thread { display: block; width: 120px; height: 4px; margin: 0 auto 24px; border-radius: 4px; background: linear-gradient(90deg, transparent, var(--brand), transparent); opacity: .8; }
+.sn-visits { position: relative; display: block; width: 150px; height: 14px; margin: 0 auto 22px; }
+.sn-visits::before { content: ''; position: absolute; left: 4px; right: 4px; top: 6px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 45%, var(--border-light)); transform-origin: left; animation: sn-line .9s cubic-bezier(.65, 0, .35, 1) .15s both; }
+.sn-visits i { position: absolute; top: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: color-mix(in srgb, var(--brand) 55%, var(--text-secondary)); animation: sn-dot .35s cubic-bezier(.34, 1.56, .64, 1) both; }
+.sn-visits i:nth-child(1) { left: 4px; animation-delay: .35s; }
+.sn-visits i:nth-child(2) { left: 34%; animation-delay: .6s; }
+.sn-visits i:nth-child(3) { left: 63%; animation-delay: .85s; }
+/* The last visit: today, the regular is back. */
+.sn-visits i:nth-child(4) { left: calc(100% - 4px); width: 10px; height: 10px; top: 2px; margin-left: -5px; background: var(--brand); animation: sn-dot .4s cubic-bezier(.34, 1.56, .64, 1) 1.15s both, sn-back 1s ease-out 1.5s 1 both; }
+@keyframes sn-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sn-dot { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes sn-back { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: reduce) { .sn-visits::before, .sn-visits i { animation: none !important; } }
 
 .sn-form { display: grid; gap: 8px; }
 .sn-form h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; text-align: center; }

@@ -57,7 +57,9 @@ export default function SignIn() {
       <main className="sn-side">
         <div className="sn-form-wrap" data-testid="signin-card">
           <CrmLogo height={40} className="sn-logo" />
-          <span className="sn-thread" aria-hidden="true" />
+          {/* A customer's visits line, as on their page (18 Dec, the owner: "animate one thing related to CRM"):
+              it draws once, three visits appear, the last one lights up: a regular coming back. */}
+          <span className="sn-visits" aria-hidden="true" data-testid="signin-visits"><i /><i /><i /><i /></span>
           {shops ? (
             <div className="sn-form">
               <h1>Which shop?</h1>
