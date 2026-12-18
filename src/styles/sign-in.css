@@ -5,53 +5,90 @@
  */
 .sn-page { min-height: 100vh; min-height: 100dvh; display: grid; background: var(--bg-primary); }
 
-/* The side panel (18 Dec), like Inventory's sign-in: clean and light, soft lime glows in the corners, To do today's
-   cards drawn on white, one sentence (the owner: "too contrast, see Inventory's, clean"). Dark theme: the same, calm.
-   From a tablet up; a phone shows the form alone. */
+/* The side panel (18 Dec), like Inventory's and the POS's sign-in: clean and light with soft lime glows, the logo in
+   its corner, and a small To do today worked through like a real morning (components/SignInStory.jsx). The owner:
+   "professional", "logo to the corner", no middle line, no dot animations. Dark theme: the same, calm. From a tablet
+   up; a phone shows the form alone, with the logo on the card. */
 .sn-panel { display: none; }
-@media (min-width: 900px) and (min-height: 560px) {
-  .sn-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (min-width: 900px) and (min-height: 600px) {
+  .sn-page { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
   .sn-panel {
-    display: flex; flex-direction: column; justify-content: center; gap: 40px; padding: 48px clamp(28px, 5vw, 72px);
-    --p-bg: #f6f8f5; --p-card: #ffffff; --p-line: #e3e9e4; --p-text: #15201a; --p-muted: #5b6a61;
-    --p-amber: #b26a00; --p-lime: #3f7d12; --p-blue: #2563a8; --p-call: #3f7d12; --p-bubble: #d9fdd3; --p-bubble-text: #111b21;
-    background:
-      radial-gradient(42% 38% at 0% 0%, rgba(166, 217, 43, .22), transparent 70%),
-      radial-gradient(40% 36% at 100% 100%, rgba(166, 217, 43, .16), transparent 70%),
-      var(--p-bg);
-    color: var(--p-text); overflow: hidden; border-right: 1px solid var(--p-line);
+    --p-bg: #f6f8f5; --p-card: #ffffff; --p-line: #e3e9e4; --p-text: #15201a; --p-muted: #5b6a61; --p-soft: #f1f5f0;
+    --p-amber: #b26a00; --p-lime: #3f7d12; --p-blue: #2563a8; --p-wa: #1fa855; --p-out: #d9fdd3; --p-in: #ffffff; --p-ink: #111b21;
+    position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 24px; padding: 32px clamp(32px, 4.5vw, 64px) 40px;
+    background: radial-gradient(42% 38% at 0% 0%, rgba(166, 217, 43, .20), transparent 70%), radial-gradient(40% 36% at 100% 100%, rgba(166, 217, 43, .14), transparent 70%), var(--p-bg);
+    color: var(--p-text); overflow: hidden;
   }
+  /* The logo is in the panel's corner, so the card does not repeat it. */
+  .sn-form-wrap .sn-logo { display: none; }
 }
-.sn-cards { display: grid; gap: 12px; width: min(380px, 100%); margin: 0 auto; }
-.sn-card {
-  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; padding: 12px 14px; border-radius: 14px;
-  background: var(--p-card); border: 1px solid var(--p-line); box-shadow: 0 10px 28px rgba(22, 48, 26, .08);
+.sn-panel-logo { justify-self: start; }
+.sn-demo { align-self: center; justify-self: center; width: min(460px, 100%); display: grid; gap: 14px; }
+
+/* The window: To do today, its progress, three rows. */
+.sn-win { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 18px; box-shadow: 0 24px 60px rgba(22, 48, 26, .10); overflow: hidden; }
+.sn-win-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--p-line); }
+.sn-win-head > span:first-child { display: grid; }
+.sn-win-head b { font-size: 15px; }
+.sn-win-head small { font-size: 12px; color: var(--p-muted); }
+.sn-prog { display: grid; gap: 5px; justify-items: end; font-size: 12px; font-weight: 600; color: var(--p-muted); }
+.sn-prog i { width: 110px; height: 6px; border-radius: 6px; background: var(--p-soft); overflow: hidden; }
+.sn-prog em { display: block; height: 100%; border-radius: 6px; background: #A6D92B; transition: width .6s cubic-bezier(.16, 1, .3, 1); }
+.sn-rows { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; }
+.sn-row { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; transition: background .35s ease, opacity .35s ease; }
+.sn-row.on { background: var(--p-soft); }
+.sn-row.on::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: #A6D92B; }
+.sn-row.done:not(.on) { opacity: .55; }
+.sn-num { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--p-line); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--p-muted); transition: background .35s ease, color .35s ease, border-color .35s ease; }
+.sn-row.done .sn-num { background: #A6D92B; border-color: #A6D92B; color: #142008; }
+.sn-row-text { display: grid; min-width: 0; }
+.sn-row-text b { font-size: 14px; }
+.sn-row-text > span { font-size: 12.5px; color: var(--p-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-tone { font-size: 11px; font-weight: 700; } .sn-tone.amber { color: var(--p-amber); } .sn-tone.lime { color: var(--p-lime); } .sn-tone.blue { color: var(--p-blue); }
+.sn-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; border-radius: 8px; padding: 5px 9px; white-space: nowrap; transition: all .35s ease; }
+.sn-chip.whatsapp { background: var(--p-wa); color: #fff; }
+.sn-chip.call { color: var(--p-lime); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-lime) 55%, transparent); }
+.sn-row.done .sn-chip { background: transparent; color: var(--p-lime); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-lime) 45%, transparent); }
+
+/* The phone side: the conversation with the row's customer. */
+.sn-phone { width: min(360px, 92%); justify-self: end; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 16px; box-shadow: 0 18px 44px rgba(22, 48, 26, .10); padding: 10px 12px 12px; display: grid; gap: 8px; min-height: 132px; align-content: start; animation: sn-up .45s cubic-bezier(.16, 1, .3, 1) both; }
+.sn-chat-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--p-line); }
+.sn-chat-head > span:last-child { display: grid; }
+.sn-chat-head b { font-size: 13.5px; }
+.sn-chat-head small { font-size: 11.5px; color: var(--p-muted); }
+.sn-avatar { width: 30px; height: 30px; border-radius: 50%; background: #164B1E; color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.sn-msgs { display: grid; gap: 6px; }
+.sn-msg { max-width: 88%; font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 12px; color: var(--p-ink); animation: sn-up .35s cubic-bezier(.16, 1, .3, 1) both; }
+.sn-msg.out { justify-self: end; background: var(--p-out); border-bottom-right-radius: 4px; }
+.sn-msg.in { justify-self: start; background: var(--p-in); border: 1px solid var(--p-line); border-bottom-left-radius: 4px; }
+.sn-caret { display: inline-block; width: 2px; height: 13px; margin-left: 1px; vertical-align: -2px; background: currentColor; animation: sn-blink 1s steps(1) infinite; }
+.sn-ticks { display: inline-flex; margin-left: 6px; vertical-align: -2px; color: #8696a0; }
+.sn-ticks svg + svg { margin-left: -7px; }
+.sn-ticks.read { color: #34b7f1; }
+.sn-call { justify-self: center; margin-top: 10px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--p-wa); color: #fff; }
+.sn-call.live { animation: sn-live 1.4s ease-out infinite; }
+.sn-allday { grid-template-columns: auto 1fr; align-items: center; align-content: center; gap: 12px; }
+.sn-allday b { display: block; font-size: 14px; }
+.sn-allday small { font-size: 12px; color: var(--p-muted); }
+.sn-all-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #A6D92B; color: #142008; }
+.sn-panel-foot { display: grid; gap: 6px; max-width: 460px; }
+.sn-say { margin: 0; font-size: clamp(20px, 1.9vw, 26px); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.sn-say-sub { margin: 0; color: var(--p-muted); font-size: 14px; line-height: 1.5; }
+@keyframes sn-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sn-blink { 50% { opacity: 0; } }
+@keyframes sn-live { from { box-shadow: 0 0 0 0 rgba(31, 168, 85, .45); } to { box-shadow: 0 0 0 16px rgba(31, 168, 85, 0); } }
+@media (prefers-reduced-motion: reduce) { .sn-phone, .sn-msg, .sn-caret, .sn-call.live { animation: none !important; } .sn-prog em, .sn-row, .sn-num, .sn-chip { transition: none; } }
+
+/* The panel in the dark theme: calm, a faint green glow. */
+:root[data-theme='dark'] .sn-panel {
+  --p-bg: #0c110e; --p-card: #141a16; --p-line: #232c26; --p-text: #eef3ef; --p-muted: #93a39a; --p-soft: #1a221d;
+  --p-amber: #f0b44c; --p-lime: #A6D92B; --p-blue: #7cc3ff; --p-out: #1f3b2b; --p-in: #1a221d; --p-ink: #e9edef;
 }
-.sn-card:nth-child(2) { margin-left: 22px; } .sn-card:nth-child(3) { margin-left: 8px; }
-.sn-n { grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--p-line); display: grid; place-items: center; font-size: 11px; color: var(--p-muted); }
-.sn-why { font-size: 11.5px; font-weight: 700; } .sn-why.amber { color: var(--p-amber); } .sn-why.lime { color: var(--p-lime); } .sn-why.blue { color: var(--p-blue); }
-.sn-who { grid-column: 2; font-size: 13.5px; color: var(--p-text); }
-.sn-act { grid-row: span 2; font-size: 11.5px; font-weight: 700; border-radius: 8px; padding: 5px 9px; background: #25D366; color: #06210f; }
-.sn-act.call { background: transparent; color: var(--p-call); border: 1px solid color-mix(in srgb, var(--p-call) 55%, transparent); }
-.sn-chat { justify-self: end; position: relative; min-height: 52px; display: grid; justify-items: end; }
-.sn-bubble { grid-area: 1 / 1; max-width: 250px; padding: 8px 11px; border-radius: 12px 12px 3px 12px; background: var(--p-bubble); color: var(--p-bubble-text); box-shadow: 0 6px 18px rgba(22, 48, 26, .08); font-size: 12.5px; line-height: 1.4; }
-.sn-say { margin: 0 auto; width: min(380px, 100%); font-size: clamp(20px, 2vw, 26px); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+:root[data-theme='dark'] .sn-win, :root[data-theme='dark'] .sn-phone { box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+
 .sn-side { display: grid; place-items: center; padding: 40px 20px; }
 .sn-form-wrap { width: 100%; max-width: 420px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 20px; padding: 32px 30px 26px; }
 .sn-logo { display: flex; justify-content: center; margin: 0 auto 18px; }
-.sn-visits { position: relative; display: block; width: 150px; height: 14px; margin: 0 auto 22px; }
-.sn-visits::before { content: ''; position: absolute; left: 4px; right: 4px; top: 6px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 45%, var(--border-light)); transform-origin: left; animation: sn-line .9s cubic-bezier(.65, 0, .35, 1) .15s both; }
-.sn-visits i { position: absolute; top: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: color-mix(in srgb, var(--brand) 55%, var(--text-secondary)); animation: sn-dot .35s cubic-bezier(.34, 1.56, .64, 1) both; }
-.sn-visits i:nth-child(1) { left: 4px; animation-delay: .35s; }
-.sn-visits i:nth-child(2) { left: 34%; animation-delay: .6s; }
-.sn-visits i:nth-child(3) { left: 63%; animation-delay: .85s; }
-/* The last visit: today, the regular is back. */
-.sn-visits i:nth-child(4) { left: calc(100% - 4px); width: 10px; height: 10px; top: 2px; margin-left: -5px; background: var(--brand); animation: sn-dot .4s cubic-bezier(.34, 1.56, .64, 1) 1.15s both, sn-back 1s ease-out 1.5s 1 both; }
-@keyframes sn-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes sn-dot { from { transform: scale(0); } to { transform: scale(1); } }
-@keyframes sn-back { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
-@media (prefers-reduced-motion: reduce) { .sn-visits::before, .sn-visits i { animation: none !important; } }
-
 .sn-form { display: grid; gap: 8px; }
 .sn-form h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; text-align: center; }
 .sn-sub { margin: 4px 0 18px; color: var(--text-secondary); font-size: 14.5px; line-height: 1.5; text-align: center; }
@@ -89,49 +126,3 @@
 .sn-back { margin-top: 10px; }
 /* A mistake reads as one soft box under the fields (S3, 17 Dec). */
 .sn-form .si-error { padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent-danger) 12%, transparent); line-height: 1.45; }
-
-/* The panel's story (18 Dec), once on opening, about 4 seconds, then still. */
-.sn-act { position: relative; display: inline-grid; }
-.sn-act-a, .sn-act-b { grid-area: 1 / 1; text-align: center; }
-.sn-act-b { opacity: 0; }
-.sn-typing { grid-area: 1 / 1; align-self: start; display: inline-flex; gap: 4px; padding: 10px 12px; border-radius: 12px 12px 3px 12px; background: var(--p-bubble); opacity: 0; }
-.sn-typing i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--p-bubble-text) 45%, transparent); }
-@media (min-width: 900px) and (min-height: 560px) {
-  .sn-card { animation: sn-in .7s cubic-bezier(.16, 1, .3, 1) both; }
-  .sn-card:nth-child(1) { animation-delay: .2s; } .sn-card:nth-child(2) { animation-delay: .45s; } .sn-card:nth-child(3) { animation-delay: .7s; }
-  .sn-say { animation: sn-fade .8s ease 1s both; }
-  /* Someone taps WhatsApp on the piece back in stock. */
-  .sn-tap { animation: sn-press .35s ease 1.6s both; }
-  .sn-tap::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(37, 211, 102, .6); animation: sn-ripple .8s ease-out 1.65s both; }
-  /* The customer types, then answers. */
-  .sn-typing { animation: sn-typing 1.3s ease 2.1s both; }
-  .sn-typing i { animation: sn-dots .9s ease-in-out 2.1s 2; }
-  .sn-typing i:nth-child(2) { animation-delay: 2.25s; } .sn-typing i:nth-child(3) { animation-delay: 2.4s; }
-  .sn-bubble { animation: sn-in .6s cubic-bezier(.16, 1, .3, 1) 3.3s both; }
-  /* Done: the card says so. */
-  .sn-told .sn-act { animation: sn-done .5s ease 3.9s both; }
-  .sn-told .sn-act-a { animation: sn-out .3s ease 3.9s both; }
-  .sn-told .sn-act-b { animation: sn-fade .3s ease 4s both; }
-}
-@keyframes sn-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes sn-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sn-out { to { opacity: 0; } }
-@keyframes sn-press { 50% { transform: scale(.9); } }
-@keyframes sn-ripple { from { box-shadow: 0 0 0 0 rgba(37, 211, 102, .6); } to { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); } }
-@keyframes sn-typing { 0% { opacity: 0; transform: translateY(8px); } 15%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@keyframes sn-dots { 0%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
-@keyframes sn-done { to { background: transparent; color: var(--p-call); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-call) 55%, transparent); } }
-/* Less motion: the finished picture at once (reply shown, card done, no typing dots). */
-@media (prefers-reduced-motion: reduce) {
-  .sn-card, .sn-say, .sn-bubble, .sn-tap, .sn-tap::after, .sn-typing, .sn-typing i, .sn-told .sn-act, .sn-told .sn-act-a, .sn-told .sn-act-b { animation: none !important; }
-  .sn-typing { display: none; }
-  .sn-told .sn-act-a { opacity: 0; } .sn-told .sn-act-b { opacity: 1; }
-  .sn-told .sn-act { background: transparent; color: var(--p-call); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-call) 55%, transparent); }
-}
-
-/* The panel in the dark theme: calm, a faint green glow, the cards as the app's own. */
-:root[data-theme='dark'] .sn-panel {
-  --p-bg: #0c110e; --p-card: #141a16; --p-line: #232c26; --p-text: #eef3ef; --p-muted: #93a39a;
-  --p-amber: #f0b44c; --p-lime: #A6D92B; --p-blue: #7cc3ff; --p-call: #A6D92B; --p-bubble: #1f3b2b; --p-bubble-text: #e9edef;
-}
-:root[data-theme='dark'] .sn-card { box-shadow: 0 10px 28px rgba(0, 0, 0, .3); }
