@@ -54,6 +54,17 @@ export default function SignIn() {
 
   return (
     <div className="sn-page">
+      {/* The side panel, like Inventory's and the POS's sign-in (18 Dec): what CRM does, drawn as To do today's cards.
+          A drawing, never real customers; still (the one animation is the visits line on the card). Not on phones. */}
+      <aside className="sn-panel" data-testid="signin-panel">
+        <div className="sn-cards" aria-hidden="true">
+          <div className="sn-card"><span className="sn-n">1</span><span className="sn-why amber">You promised · due today</span><span className="sn-act">WhatsApp</span><span className="sn-who">Meena: call when the alteration is ready</span></div>
+          <div className="sn-card"><span className="sn-n">2</span><span className="sn-why lime">Back in stock · saved 12 days ago</span><span className="sn-act">WhatsApp</span><span className="sn-who">Lakshmi: Kanchi silk saree · maroon</span></div>
+          <div className="sn-card"><span className="sn-n">3</span><span className="sn-why blue">Not seen in 75 days</span><span className="sn-act call">Call</span><span className="sn-who">Gayathri used to come every month</span></div>
+          <div className="sn-bubble">Yes please, keep the maroon one for me! I'll come on Saturday.</div>
+        </div>
+        <p className="sn-say">Who to talk to today, why, and what to say.</p>
+      </aside>
       <main className="sn-side">
         <div className="sn-form-wrap" data-testid="signin-card">
           <CrmLogo height={40} className="sn-logo" />

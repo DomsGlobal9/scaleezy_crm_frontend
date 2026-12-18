@@ -4,6 +4,30 @@
  * with a thin lime thread under the logo.
  */
 .sn-page { min-height: 100vh; min-height: 100dvh; display: grid; background: var(--bg-primary); }
+
+/* The side panel (18 Dec), like Inventory's and the POS's: deep green in both themes, To do today's cards drawn, one
+   sentence. From a tablet up; a phone shows the form alone. */
+.sn-panel { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .sn-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sn-panel {
+    display: flex; flex-direction: column; justify-content: center; gap: 40px; padding: 48px clamp(28px, 5vw, 72px);
+    background: radial-gradient(120% 90% at 20% 10%, #1f6a2a, #123f18 55%, #0d2d11); color: #f2f7f3; overflow: hidden;
+  }
+}
+.sn-cards { display: grid; gap: 12px; width: min(380px, 100%); margin: 0 auto; }
+.sn-card {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; padding: 12px 14px; border-radius: 14px;
+  background: rgba(10, 20, 12, .72); border: 1px solid rgba(166, 217, 43, .18); box-shadow: 0 12px 34px rgba(0, 0, 0, .25);
+}
+.sn-card:nth-child(2) { margin-left: 22px; } .sn-card:nth-child(3) { margin-left: 8px; }
+.sn-n { grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .2); display: grid; place-items: center; font-size: 11px; color: #c9d4cd; }
+.sn-why { font-size: 11.5px; font-weight: 700; } .sn-why.amber { color: #f0b44c; } .sn-why.lime { color: #A6D92B; } .sn-why.blue { color: #7cc3ff; }
+.sn-who { grid-column: 2; font-size: 13.5px; color: #eef3ef; }
+.sn-act { grid-row: span 2; font-size: 11.5px; font-weight: 700; border-radius: 8px; padding: 5px 9px; background: #25D366; color: #06210f; }
+.sn-act.call { background: transparent; color: #A6D92B; border: 1px solid rgba(166, 217, 43, .5); }
+.sn-bubble { justify-self: end; max-width: 250px; padding: 8px 11px; border-radius: 12px 12px 3px 12px; background: #005c4b; color: #e9edef; font-size: 12.5px; line-height: 1.4; }
+.sn-say { margin: 0 auto; width: min(380px, 100%); font-size: clamp(20px, 2vw, 26px); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
 .sn-side { display: grid; place-items: center; padding: 40px 20px; }
 .sn-form-wrap { width: 100%; max-width: 420px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 20px; padding: 32px 30px 26px; }
 .sn-logo { display: flex; justify-content: center; margin: 0 auto 18px; }
