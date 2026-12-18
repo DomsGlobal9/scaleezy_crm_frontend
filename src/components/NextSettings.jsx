@@ -24,7 +24,7 @@ function Switch({ id, title, on, busy, onFlip, children, testid }) {
 const STEP_WORDS = {
   SHIPPED: { b: 'On its way', span: 'When the courier picks it up.', em: 'once' },
   OUT_FOR_DELIVERY: { b: 'Out for delivery', span: 'The morning it is out with the delivery person.', em: 'once' },
-  MISSED: { b: 'Missed delivery', span: 'The courier came and could not deliver. The link lets them pick another time.', em: 'at most once a day' },
+  MISSED: { b: 'Missed delivery', span: 'The courier came and could not deliver, and will try again. The link shows their order; they reply if they will be away.', em: 'at most once a day' },
   RETURNING: { b: 'Going back to the shop', span: 'After failed tries, the parcel is returning. They can reply to sort it out.', em: 'once' },
   DELIVERED: { b: 'Delivered', span: 'When it arrives.', em: 'once' }
 };
@@ -63,7 +63,7 @@ export function Parcel({ shop }) {
           </label>
         ))}
       </fieldset>
-      <HowItWorks testid="how-parcel" help="parcel" message={{ text: filled('Hello {name}, your order SO-1042 from {shop} is out for delivery today. Track it: delhivery.com/t/4419…', shop), foot: 'Missed: "…the courier could not deliver your order SO-1042 today. Pick another time here: … or reply to this message and we will help."' }} />
+      <HowItWorks testid="how-parcel" help="parcel" message={{ text: filled('Hello {name}, your order SO-1042 from {shop} is out for delivery today. Track it: shop.scaleezy.com/t/4419…', shop), foot: 'Missed: "…the courier could not deliver your order SO-1042 today and will try again. See your order here: (link). If you will be away, reply to this message."' }} />
       {error && <p className="pe-err" role="alert">{error}</p>}
     </>
   );
