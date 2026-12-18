@@ -88,3 +88,30 @@
 @media (prefers-reduced-motion: reduce) {
   .crm-sidebar, .crm-sidebar.open { transition: none; }
 }
+
+/* The menu under four headings (the owner's F1, 18 Dec). */
+.crm-nav-group { display: flex; flex-direction: column; gap: 2px; }
+.crm-nav-group + .crm-nav-group { margin-top: 10px; }
+.crm-nav-head { padding: 6px 28px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--text-muted, var(--text-secondary)); }
+
+/* Sign out says so in words (18 Dec: it was an icon alone). */
+.crm-signout { display: inline-flex; align-items: center; gap: 8px; width: 100%; justify-content: center; min-height: 40px; border: 1px solid var(--border-light); border-radius: 10px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.crm-signout:hover { color: var(--text-primary); border-color: var(--border-focus); }
+
+/* The phone's bottom bar (F5): Today, Shop floor, Customers, More. Below every sheet and popup; pages keep room for it. */
+.crm-tabbar { display: none; }
+@media (max-width: 640px) {
+  .crm-tabbar {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    background: var(--bg-card); border-top: 1px solid var(--border-light); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .crm-tabbar-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; padding: 6px 2px;
+    border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 11.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .crm-tabbar-item.on { color: var(--brand-ink); }
+  .crm-tabbar-icon { position: relative; display: inline-flex; }
+  .crm-tabbar-badge { position: absolute; top: -6px; right: -12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent-warning); color: #2a1d05; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; }
+  .crm-main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+@media print { .crm-tabbar { display: none !important; } }

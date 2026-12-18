@@ -198,7 +198,7 @@ export default function Leads() {
         {boutique && <li><span className="ld-dot s-website" aria-hidden="true" />The website enquiry form and the Boutique app</li>}
         <li><span className="ld-dot s-instagram" aria-hidden="true" />Someone who asked on Instagram, a call or at the counter: add them yourself</li>
       </ul>
-      {can('crm:customer:create') && <button type="button" className="btn-primary" onClick={() => setAdding(true)} data-testid="lead-add"><Plus size={16} /> Add a lead</button>}
+      {can('crm:customer:create') && <button type="button" className="btn-primary" onClick={() => setAdding(true)} data-testid="lead-add"><Plus size={16} /> Add lead</button>}
     </div>
   );
 
@@ -215,7 +215,7 @@ export default function Leads() {
             <TitleWithHelp id="leads"><h1><Inbox size={24} aria-hidden="true" /> Leads</h1></TitleWithHelp>
             <p>Everyone who showed interest and has not bought yet, wherever they came from.</p>
           </div>
-          {!none && can('crm:customer:create') && <button type="button" className="btn-primary ap-book" onClick={() => setAdding(true)} data-testid="lead-add"><Plus size={16} /> Add a lead</button>}
+          {!none && can('crm:customer:create') && <button type="button" className="btn-primary ap-book" onClick={() => setAdding(true)} data-testid="lead-add"><Plus size={16} /> Add lead</button>}
         </div>
       )}
       {none ? welcome

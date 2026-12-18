@@ -95,7 +95,7 @@ async function main() {
     // Repeat customers (the owner, 12 Nov): once, 2 to 4 times, 5 or more; a tap opens that filter.
     const rep = page.getByTestId('overview-repeat');
     const repText = await rep.innerText();
-    check('Repeat customers: once, 2 to 4 times, 5 or more, and how many bought again', ['Repeat customers', 'Once', '2 to 4 times', '5 times or more'].every(w => repText.includes(w)) && /\d+% bought more than once \([\d,]+ of [\d,]+\)/.test(repText), repText);
+    check('Repeat customers: once, 2 to 4 times, 5 or more, and how many bought again', ['Repeat customers', 'Once', '2 to 4 times', '5 times or more'].every(w => repText.includes(w)) && /\d+% bought more than once \([\d,]+ of [\d,]+ with bills\)/.test(repText), repText);
     await rep.screenshot({ path: path.join(shots, 'overview-repeat.png') });
     const want = Number((await page.getByTestId('overview-2-4').locator('b').innerText()).replace(/,/g, ''));
     // The filtered answer itself, not the list still on screen from before the tap.

@@ -113,3 +113,6 @@ body.sv-her-open { overflow: hidden; }
 .sd-head-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .sd-qr-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; }
 @media (max-width: 560px) { .sd-head-tools { width: 100%; justify-content: stretch; } .sd-head-tools .ct-store { flex: 1 1 auto; min-width: 0; } }
+
+/* "Follow up?" before Finish (18 Dec). */
+.sv-follow { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin: 6px 0 4px; font-weight: 600; font-size: 14px; }

@@ -3,7 +3,7 @@
  * Tamil, Kannada -- Inventory's Help languages). Staff change anything before sending; nothing is
  * sent from here: WhatsApp opens on their phone with the words in it.
  *
- * {name} their first name, {shop} the shop's name, {item} what they asked about.
+ * {name} their first name, {shop} the shop's name, {item} the piece ("maroon Kanchi silk saree").
  * A native speaker should read these before a shop uses them (written 28 Oct 2026).
  */
 export const LANGUAGES = [
@@ -20,13 +20,31 @@ const T = {
     ta: 'வணக்கம் {name}, {shop}-லிருந்து. சொன்னபடி உங்களைத் தொடர்பு கொள்கிறோம் — பேச வசதியான நேரத்தைச் சொல்லுங்கள், அல்லது கடைக்கு வாருங்கள்.',
     kn: 'ನಮಸ್ಕಾರ {name} ಅವರೇ, {shop} ಇಂದ. ಮಾತು ಕೊಟ್ಟಂತೆ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಿದ್ದೇವೆ — ಮಾತನಾಡಲು ಅನುಕೂಲವಾದ ಸಮಯ ತಿಳಿಸಿ, ಅಥವಾ ಅಂಗಡಿಗೆ ಬನ್ನಿ.'
   },
-  stock: {
-    en: 'Hello {name}, this is {shop}. The {item} you asked about is here. Shall we keep it aside for you?',
-    hi: 'नमस्ते {name} जी, {shop} से। आपने जो {item} पूछा था, वह आ गया है। क्या आपके लिए अलग रख दें?',
-    te: 'నమస్తే {name} గారు, {shop} నుండి. మీరు అడిగిన {item} వచ్చింది. మీ కోసం పక్కన పెట్టమంటారా?',
-    ta: 'வணக்கம் {name}, {shop}-லிருந்து. நீங்கள் கேட்ட {item} வந்துவிட்டது. உங்களுக்காக எடுத்து வைக்கவா?',
-    kn: 'ನಮಸ್ಕಾರ {name} ಅವರೇ, {shop} ಇಂದ. ನೀವು ಕೇಳಿದ {item} ಬಂದಿದೆ. ನಿಮಗಾಗಿ ತೆಗೆದಿಡಲೇ?'
+  // A lead to follow up (18 Dec: every follow-up on To do today).
+  lead: {
+    en: 'Hello {name}, this is {shop}. Getting back to you about what you asked us. When is a good time to talk, or would you like to drop in?',
+    hi: 'नमस्ते {name} जी, {shop} से। आपने जो पूछा था, उसके बारे में आपसे फिर बात करना चाहते हैं। बात करने का अच्छा समय कब है, या आप दुकान आना चाहेंगे?',
+    te: 'నమస్తే {name} గారు, {shop} నుండి. మీరు అడిగిన దాని గురించి మళ్ళీ మాట్లాడాలనుకుంటున్నాం. మాట్లాడటానికి ఎప్పుడు వీలవుతుంది, లేదా షాప్‌కి రావాలనుకుంటున్నారా?',
+    ta: 'வணக்கம் {name}, {shop}-லிருந்து. நீங்கள் கேட்டதைப் பற்றி மீண்டும் பேச விரும்புகிறோம். பேச எப்போது வசதி, அல்லது கடைக்கு வர விரும்புகிறீர்களா?',
+    kn: 'ನಮಸ್ಕಾರ {name} ಅವರೇ, {shop} ಇಂದ. ನೀವು ಕೇಳಿದ್ದರ ಬಗ್ಗೆ ಮತ್ತೆ ಮಾತನಾಡಲು ಬಯಸುತ್ತೇವೆ. ಮಾತನಾಡಲು ಯಾವಾಗ ಅನುಕೂಲ, ಅಥವಾ ಅಂಗಡಿಗೆ ಬರುತ್ತೀರಾ?'
   },
+  // Back in stock (18 Dec): they asked to be told about it.
+  stock: {
+    en: 'Hello {name}, this is {shop}. The {item} you asked about is back in stock. Shall we keep it aside for you?',
+    hi: 'नमस्ते {name} जी, {shop} से। आपने जो {item} पूछा था, वह फिर से स्टॉक में आ गया है। क्या आपके लिए अलग रख दें?',
+    te: 'నమస్తే {name} గారు, {shop} నుండి. మీరు అడిగిన {item} మళ్ళీ స్టాక్‌లోకి వచ్చింది. మీ కోసం పక్కన పెట్టమంటారా?',
+    ta: 'வணக்கம் {name}, {shop}-லிருந்து. நீங்கள் கேட்ட {item} மீண்டும் ஸ்டாக்கில் வந்துவிட்டது. உங்களுக்காக எடுத்து வைக்கவா?',
+    kn: 'ನಮಸ್ಕಾರ {name} ಅವರೇ, {shop} ಇಂದ. ನೀವು ಕೇಳಿದ {item} ಮತ್ತೆ ಸ್ಟಾಕ್‌ಗೆ ಬಂದಿದೆ. ನಿಮಗಾಗಿ ತೆಗೆದಿಡಲೇ?'
+  },
+  // Back in stock: they saved it (a heart, in the shop or online).
+  stockSaved: {
+    en: 'Hello {name}, this is {shop}. The {item} you saved is back in stock. Shall we keep it aside for you?',
+    hi: 'नमस्ते {name} जी, {shop} से। आपने जो {item} सेव किया था, वह फिर से स्टॉक में आ गया है। क्या आपके लिए अलग रख दें?',
+    te: 'నమస్తే {name} గారు, {shop} నుండి. మీరు సేవ్ చేసుకున్న {item} మళ్ళీ స్టాక్‌లోకి వచ్చింది. మీ కోసం పక్కన పెట్టమంటారా?',
+    ta: 'வணக்கம் {name}, {shop}-லிருந்து. நீங்கள் சேமித்து வைத்த {item} மீண்டும் ஸ்டாக்கில் வந்துவிட்டது. உங்களுக்காக எடுத்து வைக்கவா?',
+    kn: 'ನಮಸ್ಕಾರ {name} ಅವರೇ, {shop} ಇಂದ. ನೀವು ಉಳಿಸಿಕೊಂಡಿದ್ದ {item} ಮತ್ತೆ ಸ್ಟಾಕ್‌ಗೆ ಬಂದಿದೆ. ನಿಮಗಾಗಿ ತೆಗೆದಿಡಲೇ?'
+  },
+
   notseen: {
     en: 'Hello {name}, it has been a while! This is {shop}. New festive stock is in. Do drop in when you can.',
     hi: 'नमस्ते {name} जी, बहुत दिन हो गए! {shop} में नया त्योहारी स्टॉक आया है — समय मिले तो ज़रूर आइए।',
@@ -37,13 +55,16 @@ const T = {
 };
 
 /** The message for one row of Today, in one language. */
+/** A piece in words: "maroon Kanchi silk saree" (its colour first, as people say it). */
+export const pieceWords = (f) => [f.colour ? f.colour.toLowerCase() : null, f.title].filter(Boolean).join(' ');
+
 export function messageFor(item, language, shopName) {
-  const key = item.kind;
+  const key = item.kind === 'stock' && item.facts.how && item.facts.how !== 'asked' ? 'stockSaved' : item.kind;
   const lang = T[key]?.[language] ? language : 'en';
   return (T[key]?.[lang] ?? T.promise[lang])
     .replaceAll('{name}', item.customer.firstName)
     .replaceAll('{shop}', shopName || OUR_SHOP[lang])
-    .replaceAll('{item}', item.facts.item ?? '');
+    .replaceAll('{item}', item.facts.item ?? (item.facts.title ? pieceWords(item.facts) : ''));
 }
 
 /** wa.me wants the number as digits with the country code, no plus. */

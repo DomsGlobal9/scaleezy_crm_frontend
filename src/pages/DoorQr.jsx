@@ -27,7 +27,7 @@ export default function DoorQr() {
   const [params] = useSearchParams();
   const locationId = params.get('locationId') || '';
   const from = params.get('from');
-  const back = from === 'counter' ? { to: '/counter', label: 'At the door' } : from === 'settings' ? { to: '/settings?section=shop', label: 'Settings' } : { to: '/sales', label: 'Shop floor' };
+  const back =  from === 'settings' ? { to: '/settings?section=shop', label: 'Settings' } : { to: '/sales', label: 'Shop floor' };
   const stores = useStores();
   const store = (stores.data ?? []).find(s => s.id === locationId) ?? null;
   const unknownStore = !!locationId && stores.isSuccess && !store;
@@ -65,8 +65,8 @@ export default function DoorQr() {
           {q.isLoading && <div className="crm-card crm-row crm-muted"><Loader2 size={16} className="animate-spin" /> Making the QR…</div>}
           {q.isError && <div className="crm-card"><LoadFailed what="the door QR" error={q.error} onRetry={() => q.refetch()} /></div>}
           {d && !d.link && (
-            <div className="crm-card" role="alert" data-testid="dq-fix">
-              <p style={{ marginTop: 0 }}>{d.reason}</p>
+            <div className="crm-card dq-fix" role="alert" data-testid="dq-fix">
+              <p>{d.reason}</p>
               <a className="btn-primary" href={`${INVENTORY_URL}/settings?section=${d.fix === 'GENERAL' ? 'GENERAL' : 'WHATSAPP'}`} target="_blank" rel="noreferrer">
                 {d.fix === 'GENERAL' ? 'Open shop details in Inventory' : 'Open WhatsApp settings in Inventory'} <ExternalLink size={12} aria-hidden="true" />
               </a>

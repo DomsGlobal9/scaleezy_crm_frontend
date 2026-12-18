@@ -15,7 +15,7 @@ import RecordHeader from '../components/common/RecordHeader';
  */
 const longDay = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export default function Festivals() {
+export default function Festivals({ embedded = false }) {
   const { can } = usePermission();
   const list = useFestivals();
   const [fromSettings] = useState(() => /^\/settings/.test(cameFrom('/festivals') ?? ''));
@@ -31,6 +31,18 @@ export default function Festivals() {
     );
   }
 
+  const body = list.isLoading ? (
+    <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading the festivals…</div>
+  ) : list.isError ? (
+    <div className="crm-card"><LoadFailed what="the festivals" error={list.error} onRetry={() => list.refetch()} /></div>
+  ) : (
+    <ul className="crm-card fs-list" data-testid="festival-list">
+      {list.data.festivals.map(f => <FestivalRow key={f.key} f={f} mayManage={mayManage} />)}
+    </ul>
+  );
+  // Inside Settings (the owner's flows, 18 Dec): the list itself, no page of its own to go to and come back from.
+  if (embedded) return <div className="fs-page fs-embedded">{body}</div>;
+
   return (
     <main className="crm-page fs-page">
       <RecordHeader help="festivals" back={{ to: fromSettings ? '/settings?section=festivals' : '/customers', label: fromSettings ? 'Settings' : 'All customers', testid: 'fs-back' }}
@@ -39,15 +51,7 @@ export default function Festivals() {
             {mayManage ? ' Dates that move with the moon come built in; correct one if your almanac differs.' : ''}
           </p>} />
 
-      {list.isLoading ? (
-        <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading the festivals…</div>
-      ) : list.isError ? (
-        <div className="crm-card"><LoadFailed what="the festivals" error={list.error} onRetry={() => list.refetch()} /></div>
-      ) : (
-        <ul className="crm-card fs-list">
-          {list.data.festivals.map(f => <FestivalRow key={f.key} f={f} mayManage={mayManage} />)}
-        </ul>
-      )}
+      {body}
     </main>
   );
 }

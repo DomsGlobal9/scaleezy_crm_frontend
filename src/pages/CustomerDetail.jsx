@@ -28,6 +28,7 @@ import { useOneStatus } from '../hooks/useMessages';
 import { useCustomerReviews } from '../hooks/useReviews';
 import PastPurchases, { PastOnTimeline, usePast } from '../components/PastPurchases';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import Select from '../components/common/Select';
 import { FeedbackCard, ReviewCard } from '../components/ReviewCards';
 import WinbackOffer from '../components/WinbackOffer';
 import BoutiqueWork, { BoutiqueStrip } from '../components/BoutiqueWork';
@@ -81,6 +82,8 @@ function dayOfYear(mmdd) {
   return `${Number(m[2])} ${MONTHS[Number(m[1]) - 1]}`;
 }
 
+/** A bill kept with its date only comes as midnight UTC: no "5:30 am" for it (18 Dec). */
+const dateOnly = (iso) => /T00:00:00(\.000)?Z$/.test(String(iso));
 const timeOf = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
 const dayKey = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
 function dayHeading(iso) {
@@ -103,7 +106,7 @@ function amountText(e) {
 
 // `short` is the label on a phone, where every tab sits on one row (the owner's rule 5, 9 Dec).
 const TABS = [
-  { key: 'wear', label: 'What they wear', short: 'Style' },
+  { key: 'wear', label: 'What they wear', short: 'Wear' },
   { key: 'festivals', label: 'Festivals', short: 'Festivals' },
   { key: 'timeline', label: 'Timeline', short: 'Timeline' },
   { key: 'reviews', label: 'Reviews and feedback', short: 'Reviews' },
@@ -436,6 +439,7 @@ function FestivalsTab({ customerId }) {
 
 function Timeline({ id }) {
   const [kind, setKind] = useState('all');
+  const phone = useMediaQuery('(max-width: 640px), (max-height: 500px)');
   const timeline = useTimeline(id, kind);
   const events = useMemo(() => (timeline.data?.pages ?? []).flatMap(p => p.events), [timeline.data]);
   // Past purchases are bills: they show under Everything and Bills, kept apart because they have no date.
@@ -456,14 +460,23 @@ function Timeline({ id }) {
   return (
     <section className="cp-timeline" data-testid="timeline">
       <div className="cp-tl-head">
-        <div className="cp-chips" role="group" aria-label="Show">
-          {FILTERS.map(f => (
-            <button key={f.key} type="button" aria-pressed={kind === f.key}
-              className={`cp-chip${kind === f.key ? ' on' : ''}`} onClick={() => setKind(f.key)}>
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {/* On a phone one "Show" choice, never a row that scrolls aside (the owner's rule 2); on a computer the chips wrap. */}
+        {phone ? (
+          <label className="cp-tl-show"><span>Show</span>
+            <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Show" data-testid="timeline-show">
+              {FILTERS.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
+            </Select>
+          </label>
+        ) : (
+          <div className="cp-chips cp-chips-wrap" role="group" aria-label="Show">
+            {FILTERS.map(f => (
+              <button key={f.key} type="button" aria-pressed={kind === f.key}
+                className={`cp-chip${kind === f.key ? ' on' : ''}`} onClick={() => setKind(f.key)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {timeline.isLoading ? (
@@ -512,7 +525,7 @@ function Event({ event: e }) {
       <div className="cp-ev-end">
         {amount && <div className={`cp-amt${e.flag === 'cancelled' ? ' struck' : ''}`}>{amount}</div>}
         {/* A note carries a day, not a moment, so it has no time of its own. */}
-        {!e.dayOnly && <div className="cp-when">{timeOf(e.at)}</div>}
+        {!e.dayOnly && !dateOnly(e.at) && <div className="cp-when">{timeOf(e.at)}</div>}
       </div>
     </div>
   );

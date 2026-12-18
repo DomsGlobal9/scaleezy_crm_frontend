@@ -37,6 +37,7 @@ export default function Week() {
         <ShieldOff size={28} style={{ color: 'var(--accent-warning)' }} />
         <h2>This is for the owner and admins</h2>
         <p>How the team did this week is for whoever manages the shop.</p>
+        <Link to="/today" className="btn-secondary">Open To do today</Link>
       </div></div>
     );
   }
@@ -124,7 +125,7 @@ export default function Week() {
               <section className="crm-card wk-mini" data-testid="reviews">
                 <h3>Reviews</h3>
                 <p>{d.reviews.count > 0 ? `${d.reviews.average.toLocaleString('en-IN')} out of 5 from ${plural(d.reviews.count, 'review', 'reviews')}. ${d.reviews.newThisWeek} new ${which === 'this' ? 'this week' : 'last week'}. ` : ''}
-                  {`${d.reviews.needsReply} ${d.reviews.needsReply === 1 ? 'needs' : 'need'} a reply, ${d.reviews.feedbackOpen} private feedback ${d.reviews.feedbackOpen === 1 ? 'is' : 'are'} open.`}</p>
+                  {`${d.reviews.needsReply} ${d.reviews.needsReply === 1 ? 'needs' : 'need'} a reply, ${d.reviews.feedbackOpen} private feedback ${d.reviews.feedbackOpen === 1 ? 'note is' : 'notes are'} open.`}</p>
                 <Link to="/reviews">Open Reviews <ArrowRight size={13} /></Link>
               </section>
             )}
@@ -169,6 +170,6 @@ function howWords(c) {
   const by = c.byName || 'Someone';
   if (c.how === 'served') return `${by} served them in the shop`;
   if (c.how === 'promise') return `${by} kept a promise${c.what ? `: “${c.what}”` : ''}`;
-  if (c.what === 'stock') return `${by} told them what they asked about${HOW[c.how] ? ` ${HOW[c.how]}` : ''}`;
+  if (c.what === 'stock') return `${by} told them a piece they wanted is back${HOW[c.how] ? ` ${HOW[c.how]}` : ''}`;
   return `${by} got in touch${HOW[c.how] ? ` ${HOW[c.how]}` : ''}`;
 }

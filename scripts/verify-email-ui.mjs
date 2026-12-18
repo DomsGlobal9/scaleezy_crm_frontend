@@ -106,7 +106,7 @@ async function main() {
     check('3b the card: three pieces, newest first', /Saved pieces\s*3/.test(text) && text.indexOf('Kanchi') < text.indexOf('Mysore'), text);
     check('3c where and what: in the shop, tried on, asked to be told, online', /In the shop · .*tried on 2 times/.test(text) && /asked to be told/.test(text) && /Online ·/.test(text), text);
     check('3d in stock and sold out', /In stock/.test(text) && /Sold out/.test(text));
-    check('3e nothing is sent about them, it says', /Nothing is sent to the customer about them/.test(text));
+    check('3e nothing is sent by itself, it says (a piece back shows on To do today)', /Nothing is sent by itself/.test(text) && /shows on To do today/.test(text));
     await card.screenshot({ path: path.join(shots, 'saved-pieces-card.png') });
 
     console.log('\n4. Send picks: saved ones ticked first');

@@ -88,7 +88,7 @@ export default function SegmentEditor() {
         <p>{existing.error?.statusCode === 404 ? 'This list is not there any more: it may have been deleted.' : 'This list could not be loaded.'}</p>
         <div className="pe-btns">
           {existing.error?.statusCode !== 404 && <button type="button" className="btn-secondary" onClick={() => existing.refetch()}>Try again</button>}
-          <Link to="/segments" className="btn-secondary">Saved lists</Link>
+          <Link to="/lists?kind=auto" className="btn-secondary">Lists</Link>
         </div>
       </div></main>
     );
@@ -103,7 +103,7 @@ export default function SegmentEditor() {
 
   return (
     <main className="crm-page sg-page">
-      <RecordHeader help="listedit" back={{ to: editing ? `/segments/${id}` : '/segments', label: editing ? 'the list' : 'Saved lists' }} title={editing ? 'Change list' : 'New list'}
+      <RecordHeader help="listedit" back={{ to: editing ? `/segments/${id}` : '/lists?kind=auto', label: editing ? 'the list' : 'Lists' }} title={editing ? 'Change list' : 'New list'}
         sub={<p>{mayManage ? 'Choose who belongs in it. The count beside it is who meets it right now.' : 'Try out who meets these rules. Saving a list is for the owner or an admin.'}</p>} />
 
       <div className="sg-build">

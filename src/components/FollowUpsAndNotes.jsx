@@ -36,6 +36,27 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
   useEffect(() => { if (askedAt) setAdding(true); }, [askedAt]);
   const [writing, setWriting] = useState(false);
   const open = followUps.data?.open ?? [];
+  // Nothing either way: one short card with both buttons, not two cards saying "nothing" (18 Dec: the owner found the
+  // customer page's side column ran far below the page, "like an A4 sheet").
+  const quiet = !!followUps.data && !!notes.data && open.length === 0 && !adding && !writing
+    && (followUps.data.recentlyDone ?? []).length === 0 && notes.data.length === 0;
+  if (quiet) {
+    return (
+      <aside className="cp-rail" data-testid="work-card">
+        <section className="crm-card wk-card wk-quiet" aria-labelledby="fu-h" data-testid="notes">
+          <div className="wk-head"><h2 id="fu-h">Follow-ups and notes</h2></div>
+          <p className="crm-muted wk-none">None yet.</p>
+          {canWrite && (
+            <div className="wk-quiet-acts">
+              <button type="button" className="btn-secondary cp-btn" onClick={() => setAdding(true)} aria-label="New follow-up"><Plus size={14} aria-hidden="true" /> Add follow-up</button>
+              <button type="button" className="btn-secondary cp-btn" onClick={() => setWriting(true)} aria-label="New note"><Plus size={14} aria-hidden="true" /> Write a note</button>
+            </div>
+          )}
+        </section>
+        {after}
+      </aside>
+    );
+  }
 
   return (
     <aside className="cp-rail" data-testid="work-card">

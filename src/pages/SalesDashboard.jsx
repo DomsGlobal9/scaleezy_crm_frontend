@@ -9,7 +9,7 @@ import { useAddCustomer, useCloseVisit, useFindCustomer, useNotHere, useNotHereU
 import { readStore, STORE_KEY } from '../components/WhatTheyWear';
 import { formatPhone } from '../utils/phone';
 import { formatRupees } from '../utils/money';
-import { minutesAgo } from './Counter';
+import { minutesAgo } from '../utils/dates';
 import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
 import SalesCues from '../components/SalesCues';
@@ -134,7 +134,7 @@ export default function SalesDashboard() {
 
       {d && d.toTalk.length > 0 && (
         <section aria-labelledby="sd-talk-h">
-          <div className="td-sec-head"><h2 id="sd-talk-h"><ListChecks size={17} aria-hidden="true" /> To talk to today</h2><Link to="/today" className="si-link">See all {d.stats.toTalk}</Link></div>
+          <div className="td-sec-head"><h2 id="sd-talk-h"><ListChecks size={17} aria-hidden="true" /> To do today</h2><Link to="/today" className="si-link">See all {d.stats.toTalk}</Link></div>
           <ul className="crm-card sd-talk">
             {d.toTalk.map(t => (
               <li key={t.key}><Link to={`/customers/${t.customerId}`}><strong>{t.name}</strong></Link> <span className="crm-muted">· {TALK_WHY[t.kind] ?? 'to talk to'}</span></li>

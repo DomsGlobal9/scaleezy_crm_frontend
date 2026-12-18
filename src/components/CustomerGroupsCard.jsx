@@ -131,7 +131,7 @@ export default function CustomerGroupsCard({ customerId, firstName }) {
               </div>
             )}
             {said && <p className="pe-err" role="alert" data-testid="groups-said">{said}</p>}
-            <p className="cg-note">A change reaches the till within moments.{groups.some(g => g.auto) && ' "auto" means the spending rule added them; taken out by hand, it never adds them back.'}</p>
+            {groups.some(g => g.auto) && <p className="cg-note">"auto" means the spending rule added them; taken out by hand, it never adds them back.</p>}
           </>
         )}
     </section>

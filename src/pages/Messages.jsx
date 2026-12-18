@@ -7,6 +7,7 @@ import { useMessages, useMessagesOverview, useSaveWishes, useWishes, useCopyMess
 import { formatRupees } from '../utils/money';
 import { formatDay } from '../utils/dates';
 import LoadFailed from '../components/LoadFailed';
+import FeedbackSettings from '../components/FeedbackSettings';
 import { rowLink } from '../components/common/rowLink';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
@@ -115,7 +116,7 @@ function List({ tab, navigate }) {
             <div style={{ minWidth: 0 }}>
               <Link to={`/campaigns/${m.id}`} className="ms-name" onClick={(e) => e.stopPropagation()}>{m.name}</Link>
               <div className="ms-meta">
-                {[m.audienceText, m.numbers?.total ? `${m.numbers.total.toLocaleString('en-IN')} ${m.numbers.total === 1 ? 'person' : 'people'}` : null,
+                {[m.audienceText, m.numbers?.total && !/\d+ (person|people)/.test(m.audienceText ?? '') ? `${m.numbers.total.toLocaleString('en-IN')} ${m.numbers.total === 1 ? 'person' : 'people'}` : null,
                   m.startedAt ? `started ${formatDay(m.startedAt)}${m.createdBy ? ` by ${m.createdBy}` : ''}` : 'not started'].filter(Boolean).join(' · ')}
               </div>
             </div>
@@ -181,7 +182,7 @@ function Wishes({ mayChange }) {
 }
 
 export default function Messages() {
-  const { can } = usePermission();
+  const { can, isOwner } = usePermission();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'automatic' ? 'automatic' : 'shop';
@@ -218,7 +219,10 @@ export default function Messages() {
             onClick={() => setParams(key === 'shop' ? {} : { tab: key }, { replace: true })}>{label}</button>
         ))}
       </div>
+      {/* Every automatic message in one place (the owner's F4, 18 Dec): the wishes, then the rest with their switches
+          and the weekly limit. Switching them is the owner's; Settings sends you here. */}
       {tab === 'automatic' && <Wishes mayChange={can('crm:messages:send')} />}
+      {tab === 'automatic' && isOwner && <section className="crm-card st-card ms-auto-all"><FeedbackSettings shop={o?.shopName ?? null} /></section>}
       <List tab={tab} navigate={navigate} />
     </main>
   );

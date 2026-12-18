@@ -82,7 +82,11 @@ async function main() {
     const n = await page.evaluate(async () => (await (await fetch('http://localhost:4008/api/v1/notifications', { credentials: 'include' })).json()).data);
     // The laptop's bar (the phone bar's copy is in the page too, hidden).
     const bell = page.locator('.crm-topbar').getByTestId('bell');
-    await page.waitForFunction((want) => (document.querySelector('.crm-topbar [data-testid="bell"] .tb-dot')?.textContent ?? '') === String(want), n.total > 99 ? '99+' : n.total, { timeout: 20000 });
+    // The bell also counts new leads and reviews waiting, as the menu's badges do (18 Dec).
+    const leadsNew = (await page.evaluate(async () => (await (await fetch('http://localhost:4008/api/v1/leads?show=new', { credentials: 'include' })).json()).data))?.counts?.new ?? 0;
+    const rs = await page.evaluate(async () => (await (await fetch('http://localhost:4008/api/v1/reviews/stats', { credentials: 'include' })).json()).data);
+    const want = n.total + leadsNew + (rs?.needsReply ?? 0) + (rs?.feedbackOpen ?? 0);
+    await page.waitForFunction((w) => (document.querySelector('.crm-topbar [data-testid="bell"] .tb-dot')?.textContent ?? '') === String(w), want > 99 ? '99+' : want, { timeout: 20000 });
     check('the bell shows how many things need this person', n.total >= 2 && n.followUps.count >= 1 && n.waiting.count >= 1, n);
     await bell.click();
     const panel = page.locator('.crm-topbar').getByTestId('bell-panel');

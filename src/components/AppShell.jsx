@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CalendarCheck2, TrendingUp, DoorOpen, Users, Tags, ListFilter, Megaphone, Moon, Sun, LogOut, Menu, X, Search, Star, Scissors, CalendarDays, Inbox, Settings as SettingsIcon } from 'lucide-react';
+import { LayoutDashboard, CalendarCheck2, TrendingUp, Users, ListFilter, Megaphone, Moon, Sun, LogOut, Menu, X, Search, Star, Scissors, CalendarDays, Inbox, MoreHorizontal, Settings as SettingsIcon } from 'lucide-react';
 import CustomerSearch from './CustomerSearch';
 import NotificationsBell from './NotificationsBell';
 import { useAuth } from '../context/AuthContext';
@@ -76,22 +76,28 @@ export default function AppShell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const places = seesCustomers ? [
-    ...(can('crm:sales') ? [{ to: '/sales', label: 'Shop floor', icon: LayoutDashboard }] : []),
-    { to: '/today', label: 'To do today', icon: CalendarCheck2, count: dueCount, countLabel: `${dueCount} due` },
-    ...(can('crm:team:view') ? [{ to: '/week', label: 'This week', icon: TrendingUp }] : []),
-    // Leads in every shop (a retail shop's store visits are booked inside them, 25 Nov); appointments and stitching
-    // due are a boutique's only: one diary with the Boutique app, never a second copy.
-    ...(boutique ? [{ to: '/appointments', label: 'Appointments', icon: CalendarDays, count: todayCount, countLabel: `${todayCount} today` }] : []),
-    { to: '/leads', label: 'Leads', icon: Inbox, count: newLeads, countLabel: `${newLeads} new` },
-    ...(boutique ? [{ to: '/due', label: 'Due and ready', icon: Scissors, count: lateCount, countLabel: `${lateCount} overdue` }] : []),
-    { to: '/counter', label: 'At the door', icon: DoorOpen },
-    { to: '/customers', label: 'All customers', icon: Users },
-    { to: '/reviews', label: 'Reviews', icon: Star, count: waiting, countLabel: `${waiting} waiting` },
-    { to: '/groups', label: 'Customer groups', icon: Tags },
-    { to: '/segments', label: 'Saved lists', icon: ListFilter },
-    ...(can('crm:messages:view') ? [{ to: '/campaigns', label: 'Campaigns', icon: Megaphone }] : []),
-  ] : [];
+  // The menu under four headings (the owner's F1, 18 Dec; mockups/clearer-flows.html): what you do today, your
+  // customers, what the shop sends, and the owner's own. At the door joined Shop floor (F2); Customer groups and Saved
+  // lists became Lists (F3). Leads in every shop; appointments and stitching due are a boutique's only.
+  const today = { to: '/today', label: 'To do today', icon: CalendarCheck2, count: dueCount, countLabel: `${dueCount} due` };
+  const floor = can('crm:sales') ? { to: '/sales', label: 'Shop floor', icon: LayoutDashboard } : null;
+  const groups = seesCustomers ? [
+    { name: 'Work', items: [today, floor,
+      { to: '/leads', label: 'Leads', icon: Inbox, count: newLeads, countLabel: `${newLeads} new` },
+      boutique && { to: '/appointments', label: 'Appointments', icon: CalendarDays, count: todayCount, countLabel: `${todayCount} today` },
+      boutique && { to: '/due', label: 'Due and ready', icon: Scissors, count: lateCount, countLabel: `${lateCount} overdue` }] },
+    { name: 'Customers', items: [
+      { to: '/customers', label: 'All customers', icon: Users },
+      { to: '/lists', label: 'Lists', icon: ListFilter },
+      { to: '/reviews', label: 'Reviews', icon: Star, count: waiting, countLabel: `${waiting} waiting` }] },
+    { name: 'Messages', items: [can('crm:messages:view') && { to: '/campaigns', label: 'Campaigns', icon: Megaphone }] },
+    { name: 'Owner', items: [can('crm:team:view') && { to: '/week', label: 'This week', icon: TrendingUp },
+      isOwner && { to: '/settings', label: 'Settings', icon: SettingsIcon, testid: 'nav-settings' }] }
+  ].map(g => ({ ...g, items: g.items.filter(Boolean) })).filter(g => g.items.length > 0) : [];
+  // Where this person starts (F6): sales staff on Shop floor, everyone else on To do today.
+  const home = homeOf(isOwner, can);
+  // The phone's bottom bar (F5): the three places used most, and More for the rest of the menu.
+  const tabs = seesCustomers ? [today, floor ?? { to: '/leads', label: 'Leads', icon: Inbox, count: newLeads, countLabel: `${newLeads} new` }, { to: '/customers', label: 'Customers', icon: Users }] : [];
 
   const initials = (user?.name || user?.email || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const themeButton = (
@@ -116,7 +122,7 @@ export default function AppShell() {
             <button ref={menuButton} type="button" className="crm-iconbtn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="crm-sidebar">
               <Menu size={20} />
             </button>
-            <Link className="crm-brand" to="/today" aria-label="Scaleezy CRM, go to Today">
+            <Link className="crm-brand" to={home} aria-label={`Scaleezy CRM, go to ${home === '/sales' ? 'Shop floor' : 'Today'}`}>
               <CrmLogo height={22} />
             </Link>
             {seesCustomers ? (
@@ -132,7 +138,7 @@ export default function AppShell() {
 
       <aside id="crm-sidebar" className={`crm-sidebar${open ? ' open' : ''}`} aria-label="CRM">
         <div className="crm-sidebar-brand">
-          <Link className="crm-brand" to="/today" aria-label="Scaleezy CRM, go to Today">
+          <Link className="crm-brand" to={home} aria-label={`Scaleezy CRM, go to ${home === '/sales' ? 'Shop floor' : 'Today'}`}>
             <CrmLogo height={30} />
           </Link>
           <button type="button" className="crm-iconbtn crm-sidebar-close" onClick={() => setOpen(false)} aria-label="Close menu">
@@ -141,26 +147,22 @@ export default function AppShell() {
         </div>
 
         <nav className="crm-nav" aria-label="CRM places">
-          {places.map((p, i) => {
-            const Icon = p.icon;
-            return (
-              <NavLink key={p.to} ref={i === 0 ? firstLink : undefined} to={p.to} className={({ isActive }) => `crm-tab${isActive ? ' on' : ''}`}>
-                <Icon size={19} aria-hidden="true" />
-                <span className="crm-tab-label">{p.label}</span>
-                {p.count > 0 && <span className={`crm-badge${p.quiet ? ' quiet' : ''}`} aria-label={p.countLabel}>{p.count > 99 ? '99+' : p.count}</span>}
-              </NavLink>
-            );
-          })}
-          {/* Settings, the owner's (12 Nov): in the menu, no longer only behind their name. */}
-          {isOwner && (
-            <>
-              <div className="crm-nav-sep" role="separator" />
-              <NavLink to="/settings" className={({ isActive }) => `crm-tab${isActive ? ' on' : ''}`} data-testid="nav-settings">
-                <SettingsIcon size={19} aria-hidden="true" />
-                <span className="crm-tab-label">Settings</span>
-              </NavLink>
-            </>
-          )}
+          {groups.map((g, gi) => (
+            <div key={g.name} className="crm-nav-group">
+              {/* A heading to the eye only: as a label it would be read as "Messages" for every box called "Message". */}
+              <div className="crm-nav-head" aria-hidden="true">{g.name}</div>
+              {g.items.map((p, i) => {
+                const Icon = p.icon;
+                return (
+                  <NavLink key={p.to} ref={gi === 0 && i === 0 ? firstLink : undefined} to={p.to} className={({ isActive }) => `crm-tab${isActive ? ' on' : ''}`} data-testid={p.testid}>
+                    <Icon size={19} aria-hidden="true" />
+                    <span className="crm-tab-label">{p.label}</span>
+                    {p.count > 0 && <span className={`crm-badge${p.quiet ? ' quiet' : ''}`} aria-label={p.countLabel}>{p.count > 99 ? '99+' : p.count}</span>}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="crm-sidebar-foot">
@@ -183,8 +185,8 @@ export default function AppShell() {
             </div>
           )}
           <div className="crm-me-actions">
-            <button type="button" className="crm-iconbtn crm-signout" onClick={signOut} aria-label="Sign out" title="Sign out">
-              <LogOut size={18} />
+            <button type="button" className="crm-signout" onClick={signOut} title="Sign out">
+              <LogOut size={17} aria-hidden="true" /> Sign out
             </button>
           </div>
         </div>
@@ -199,6 +201,28 @@ export default function AppShell() {
         </header>
         <Outlet />
       </div>
+
+      {tabs.length > 0 && (
+        <nav className="crm-tabbar" aria-label="Main places" data-testid="tabbar">
+          {tabs.map(p => {
+            const Icon = p.icon;
+            return (
+              <NavLink key={p.to} to={p.to} className={({ isActive }) => `crm-tabbar-item${isActive ? ' on' : ''}`}>
+                <span className="crm-tabbar-icon"><Icon size={20} aria-hidden="true" />{p.count > 0 && <span className="crm-tabbar-badge" aria-label={p.countLabel}>{p.count > 99 ? '99+' : p.count}</span>}</span>
+                <span>{p.label === 'To do today' ? 'Today' : p.label}</span>
+              </NavLink>
+            );
+          })}
+          <button type="button" className="crm-tabbar-item" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="crm-sidebar" data-testid="tabbar-more">
+            <span className="crm-tabbar-icon"><MoreHorizontal size={20} aria-hidden="true" /></span><span>More</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
+}
+
+/** Where a person starts (the owner's F6, 18 Dec): sales staff on Shop floor, the owner and everyone else on To do today. */
+export function homeOf(isOwner, can) {
+  return !isOwner && can('crm:sales') ? '/sales' : '/today';
 }

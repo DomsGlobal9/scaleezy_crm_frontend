@@ -27,7 +27,7 @@ export default function RatedLow() {
   }
   return (
     <main className="crm-page gr-page">
-      <RecordHeader help="ratedlow" back={{ to: '/groups', label: 'Customer groups' }} title="Rated 1 or 2" titleTestid="rated-low-title" meta={['Ready-made group']}
+      <RecordHeader help="ratedlow" back={{ to: '/lists?kind=hand', label: 'Lists' }} title="Rated 1 or 2" titleTestid="rated-low-title" meta={['Ready-made group']}
         sub={<p>Their latest review or visit rating was 1 or 2 out of 5. Ready-made: nobody adds or removes people. Call them and put it right.</p>} />
       {low.isLoading ? (
         <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>

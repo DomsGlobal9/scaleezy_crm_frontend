@@ -15,8 +15,18 @@
   /* Narrow ones get width too: a birthday's "Add", Settings' arrows, icon buttons. */
   .pe-chg, .st-open, .crm-iconbtn { min-width: 40px; justify-content: center; }
   .btn-primary, .btn-secondary, .tk-btn, .cp-btn { min-height: 40px; }
-  button:not([class*="btn"]):not(.cp-chip):not(.ms-tab):not([role="tab"]):not([role="radio"]):not(.ld-row) { display: inline-flex; align-items: center; }
-  /* A lead row is a button holding three lines (name and time, where from, what they asked): it stays stacked (17 Dec). */
+  button:not([class*="btn"]):not(.cp-chip):not(.ms-tab):not([role="tab"]):not([role="radio"]):not(.ld-row):not(.nx-piece):not(.st-choice):not(.sh-choice) { display: inline-flex; align-items: center; }
+  /* A lead row is a button holding three lines (name and time, where from, what they asked): it stays stacked (17 Dec).
+     So is a piece in Send picks: its photo above its name and price (18 Dec; beside them, the names were cut to "C.."). */
+}
+
+/* Phones (the owner's rule 13, 9 Dec: "the 44 px phone rule"): everything a finger presses is at least 44 px tall,
+   links that act like buttons included. Small corner buttons on photos keep their size (they opt out with .corner). */
+@media (max-width: 640px), (max-height: 500px) {
+  button:not(.corner):not(.cg-x):not(.nx-piece):not(.ld-row), a.btn-primary, a.btn-secondary, a[role="button"],
+  .cp-chip, .ms-tab, [role="tab"], [role="radio"], .si-link, .pe-chg { min-height: 44px; }
+  .si-link { display: inline-flex; align-items: center; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
 }
 
 /* The customer's visits: one row you swipe, newest at the right (Visits.jsx scrolls to it), never two broken rows

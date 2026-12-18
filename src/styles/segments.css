@@ -79,3 +79,11 @@
   .sg-rule { grid-template-columns: 28px minmax(0, 1fr) auto; }
   .sg-add { padding-left: 36px; }
 }
+
+/* A list's own page on a phone (18 Dec): "Message these people" on its own full row, Change and Remove under it. */
+.sg-actions { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .sg-actions { width: 100%; }
+  .sg-actions > .ls-msg { flex: 1 1 100%; justify-content: center; }
+  .sg-actions .sg-confirm { flex-wrap: wrap; }
+}

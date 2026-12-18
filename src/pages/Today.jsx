@@ -104,14 +104,37 @@ function reasonOf(item) {
   switch (item.kind) {
     case 'promise':
       return { label: `${f.lateDays > 0 ? `You promised · ${f.lateDays} ${f.lateDays === 1 ? 'day' : 'days'} late` : 'You promised · due today'}${f.wasFor ? ` · was for ${f.wasFor}` : ''}`, late: f.lateDays > 0, text: <><Who item={item} />: {f.promise}</> };
-    case 'stock':
-      return { label: 'Asked to be told', text: <><Who item={item} /> asked about {f.item}. Check it's in, then tell them.</> };
+    case 'lead': {
+      const when = f.lateDays > 0 ? `${f.lateDays} ${f.lateDays === 1 ? 'day' : 'days'} late` : 'today';
+      return {
+        label: `Lead · follow up ${when}`, late: f.lateDays > 0,
+        text: <><Who item={item} />{f.ask ? <> asked about {f.ask}.</> : ' asked the shop something.'}{f.note ? <> “{f.note}”</> : null} <Link to={`/leads?lead=${encodeURIComponent(f.leadId)}`} className="tk-lead-link">Open the lead</Link></>
+      };
+    }
+    case 'stock': {
+      const ago = f.wantedDays === 0 ? 'today' : f.wantedDays === 1 ? 'yesterday' : `${f.wantedDays} days ago`;
+      const did = f.how === 'saved_shop' ? 'saved this in the shop' : f.how === 'saved_online' ? 'saved this online' : 'asked to be told about this';
+      return { label: `Back in stock · ${f.how === 'asked' ? 'asked' : 'saved'} ${ago}`, text: <><Who item={item} /> {did}. It's back: tell them before it goes.</>, piece: <BackPiece f={f} /> };
+    }
     default:
       return {
         label: `Not seen in ${f.daysAway} days`,
         text: <><Who item={item} /> {f.cadence ? `used to come ${f.cadence}` : 'is a regular'} · {formatRupees(f.totalSpent)} over {f.bills} bills. Ask how they are.</>
       };
   }
+}
+/** The piece that is back (18 Dec): name and colour, in stock now, price, where, how many left. */
+function BackPiece({ f }) {
+  const tried = f.tryOns === 1 ? 'tried it on once' : f.tryOns === 2 ? 'tried it on twice' : f.tryOns > 2 ? `tried it on ${f.tryOns} times` : null;
+  return (
+    <div className="tk-piece" data-testid="back-piece">
+      {f.photoUrl && <img src={f.photoUrl} alt="" loading="lazy" />}
+      <span>
+        <b>{[f.title, f.colour?.toLowerCase(), f.size].filter(Boolean).join(' · ')}</b> <em className="tk-in">In stock now</em>
+        <small>{[f.pricePaise != null ? formatRupees(f.pricePaise / 100) : null, f.storeName, f.left > 0 ? `${f.left} left` : null, tried].filter(Boolean).join(' · ')}</small>
+      </span>
+    </div>
+  );
 }
 const Who = ({ item }) => <Link to={`/customers/${item.customer.id}`}>{item.customer.name}</Link>;
 
@@ -148,6 +171,7 @@ function Row({ item, rank, shopName, mayAct }) {
       <div className="tk-why">
         <span className="tk-kind"><i aria-hidden="true" />{r.label.includes('late') ? <>{r.label.split(' · ')[0]} · <em className="tk-late">{r.label.split(' · ')[1]}</em></> : r.label}</span>
         <div className="tk-reason">{r.text}</div>
+        {r.piece}
         <div className="tk-ctx">
           {item.customer.phone && <span>{formatPhone(item.customer.phone)}</span>}
           {item.customer.groups.map(g => <span key={g} className="crm-tag">{g}</span>)}
@@ -158,7 +182,7 @@ function Row({ item, rank, shopName, mayAct }) {
       <div className="tk-acts">
         {!item.whatsapp.allowed && <span className="tk-nowa" data-testid="no-whatsapp">{NO_WHATSAPP[item.whatsapp.why] ?? 'No WhatsApp'}</span>}
         {item.whatsapp.allowed && <button type="button" className="tk-btn wa" onClick={() => setComposing(v => !v)} aria-expanded={composing}><MessageCircle size={15} /> WhatsApp</button>}
-        {item.customer.phone && <a className="tk-btn" href={`tel:${item.customer.phone}`} onClick={() => setHow('call')}><Phone size={14} /> Call</a>}
+        {item.customer.phone && <a className="tk-btn call" href={`tel:${item.customer.phone}`} onClick={() => setHow('call')}><Phone size={14} /> Call</a>}
         {mayAct && <button type="button" className={`tk-btn done${how ? ' ready' : ''}`} onClick={done} disabled={busy}><Check size={15} /> Done</button>}
         {mayAct && (
           <span className="tk-later">
@@ -195,7 +219,7 @@ function Row({ item, rank, shopName, mayAct }) {
 }
 
 const HOW = { whatsapp: 'on WhatsApp', call: 'on a call', in_person: 'in person' };
-const DONE_WORDS = { promise: 'follow-up done', stock: 'told', notseen: 'got in touch' };
+const DONE_WORDS = { promise: 'follow-up done', lead: 'followed up', stock: 'told', notseen: 'got in touch' };
 function DoneToday({ done, mayAct }) {
   const act = useTodayAct();
   const followUpDone = useFollowUpDone();

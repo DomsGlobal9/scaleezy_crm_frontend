@@ -6,6 +6,7 @@ import { formatRupees } from '../utils/money';
 import { sentence, STARTERS } from '../utils/segmentWords';
 import { rowLink } from '../components/common/rowLink';
 import LoadFailed from '../components/LoadFailed';
+import { MessageThese } from './Groups';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
 /**
@@ -13,7 +14,7 @@ import { TitleWithHelp } from '../components/common/PageHelp';
  * shows, as of now, how many people are in it, what they have spent, and how many a WhatsApp could
  * reach. With none saved yet, the questions shops ask most, ready to try.
  */
-export default function Segments() {
+export default function Segments({ embedded = false }) {
   const { can } = usePermission();
   const navigate = useNavigate();
   const segments = useSegments();
@@ -32,15 +33,23 @@ export default function Segments() {
   const list = segments.data ?? [];
   const tryStarter = (s) => navigate(`/segments/new?starter=${encodeURIComponent(s.name)}`);
 
+  const mayMessage = can('crm:messages:send');
   return (
-    <main className="crm-page sg-page">
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <TitleWithHelp id="lists"><h1><ListFilter size={24} aria-hidden="true" /> Saved lists</h1></TitleWithHelp>
-          <p>Groups of customers by what they do: who to call, who to wish, who to message.</p>
+    <div className={embedded ? 'ls-sec sg-page' : 'crm-page sg-page'} data-testid={embedded ? 'lists-auto' : undefined}>
+      {embedded ? (
+        <div className="ls-sec-head ls-sec-row">
+          <div><h2><ListFilter size={18} aria-hidden="true" /> Fill themselves</h2><p>Lists that update themselves from what people do: who to call, who to wish, who to message.</p></div>
+          <Link to="/segments/new" className="btn-secondary sg-new"><Plus size={16} /> {mayManage ? 'New list' : 'Try a list'}</Link>
         </div>
-        <Link to="/segments/new" className="btn-primary sg-new"><Plus size={16} /> {mayManage ? 'New list' : 'Try a list'}</Link>
-      </div>
+      ) : (
+        <div className="crm-head">
+          <div style={{ minWidth: 0 }}>
+            <TitleWithHelp id="lists"><h1><ListFilter size={24} aria-hidden="true" /> Saved lists</h1></TitleWithHelp>
+            <p>Lists that update themselves from what people do: who to call, who to wish, who to message.</p>
+          </div>
+          <Link to="/segments/new" className="btn-primary sg-new"><Plus size={16} /> {mayManage ? 'New list' : 'Try a list'}</Link>
+        </div>
+      )}
 
       {segments.isLoading ? (
         <div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading saved lists…</div>
@@ -72,11 +81,12 @@ export default function Segments() {
               <h3>{s.name}</h3>
               <p className="sg-sentence">{sentence(s.rules)}</p>
               <Numbers summary={s.summary} />
+              {mayMessage && (s.summary?.people ?? 0) > 0 && <MessageThese to={`/campaigns/new?list=${encodeURIComponent(s.id)}`} name={s.name} />}
             </article>
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

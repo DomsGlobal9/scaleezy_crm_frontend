@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Tags, Plus, Loader2, ShieldOff, BellOff, CakeSlice, Sparkles, BadgePercent, Star } from 'lucide-react';
+import { Tags, Plus, Loader2, ShieldOff, BellOff, CakeSlice, Sparkles, BadgePercent, Star, Send } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useCreateGroup, useGroups } from '../hooks/useGroups';
 import { useRatedLow } from '../hooks/useReviews';
@@ -14,7 +14,7 @@ import { TitleWithHelp } from '../components/common/PageHelp';
  * each, the rules they carry (no offer messages, no wishes, join by spending), and the offers that
  * are only for them. CRM's own (18 Nov); Inventory keeps a read-only copy for its till, prices and offers.
  */
-export default function Groups() {
+export default function Groups({ embedded = false }) {
   const { can } = usePermission();
   const navigate = useNavigate();
   const groups = useGroups();
@@ -45,14 +45,20 @@ export default function Groups() {
   };
 
   const list = groups.data ?? [];
+  const mayMessage = can('crm:messages:send');
+  const Wrap = embedded ? EmbeddedSection : PageMain;
   return (
-    <main className="crm-page gr-page">
-      <div className="crm-head">
-        <div style={{ minWidth: 0 }}>
-          <TitleWithHelp id="groups"><h1><Tags size={24} aria-hidden="true" /> Customer groups</h1></TitleWithHelp>
-          <p>Your own groups of customers, like VIP or Wholesale. Offers can be just for a group; the till shows it.</p>
+    <Wrap>
+      {embedded ? (
+        <div className="ls-sec-head"><h2><Tags size={18} aria-hidden="true" /> Picked by hand</h2><p>Your own groups, like VIP or Wholesale. Offers can be just for a group; the till shows it.</p></div>
+      ) : (
+        <div className="crm-head">
+          <div style={{ minWidth: 0 }}>
+            <TitleWithHelp id="groups"><h1><Tags size={24} aria-hidden="true" /> Customer groups</h1></TitleWithHelp>
+            <p>Your own groups of customers, like VIP or Wholesale. Offers can be just for a group; the till shows it.</p>
+          </div>
         </div>
-      </div>
+      )}
 
       {mayManage && (
         <form className="crm-card gr-new" onSubmit={make}>
@@ -86,11 +92,26 @@ export default function Groups() {
               <div className="gr-name"><span className="crm-tag">{g.name}</span></div>
               <div className="gr-count"><strong>{g.count.toLocaleString('en-IN')}</strong> {g.count === 1 ? 'customer' : 'customers'}</div>
               <RuleBadges group={g} />
+              {mayMessage && g.count > 0 && <MessageThese to={`/campaigns/new?group=${encodeURIComponent(g.key)}`} name={g.name} />}
             </li>
           ))}
         </ul>
       )}
-    </main>
+    </Wrap>
+  );
+}
+
+const PageMain = ({ children }) => <main className="crm-page gr-page">{children}</main>;
+const EmbeddedSection = ({ children }) => <section className="ls-sec gr-page" data-testid="lists-hand">{children}</section>;
+
+/** "Message these people" (the owner's F3, 18 Dec): a new campaign with this group or list already chosen. */
+export function MessageThese({ to, name, primary = false }) {
+  const navigate = useNavigate();
+  return (
+    <button type="button" className={`${primary ? 'btn-primary' : 'btn-secondary'} ls-msg`} onClick={(e) => { e.stopPropagation(); navigate(to); }} onKeyDown={(e) => e.stopPropagation()}
+      aria-label={`Message the people in ${name}`} data-testid="message-these">
+      <Send size={14} aria-hidden="true" /> Message these people
+    </button>
   );
 }
 

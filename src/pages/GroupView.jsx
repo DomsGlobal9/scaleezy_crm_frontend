@@ -8,7 +8,7 @@ import { useCustomers } from '../hooks/useCustomers';
 import { formatPhone } from '../utils/phone';
 import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
-import { RuleBadges } from './Groups';
+import { MessageThese, RuleBadges } from './Groups';
 import RecordHeader from '../components/common/RecordHeader';
 
 /**
@@ -28,15 +28,16 @@ export default function GroupView() {
 
   if (group.isLoading) return <main className="crm-page"><div className="crm-card crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading the group…</div></main>;
   if (group.isError) {
-    return <main className="crm-page"><Link to="/groups" className="sg-back"><ArrowLeft size={16} /> Customer groups</Link><div className="crm-card"><LoadFailed what="this group" error={group.error} onRetry={() => group.refetch()} /></div></main>;
+    return <main className="crm-page"><Link to="/lists?kind=hand" className="sg-back"><ArrowLeft size={16} /> Lists</Link><div className="crm-card"><LoadFailed what="this group" error={group.error} onRetry={() => group.refetch()} /></div></main>;
   }
   const g = group.data;
   const others = (all.data ?? []).filter(x => x.key !== key);
 
   return (
     <main className="crm-page gr-page">
-      <RecordHeader help="group" back={{ to: '/groups', label: 'Customer groups' }} title={<span className="crm-tag gr-title">{g.name}</span>} titleTestid="group-name"
-        meta={['Customer group', `${g.members.length.toLocaleString('en-IN')} ${g.members.length === 1 ? 'customer' : 'customers'}`]} />
+      <RecordHeader help="group" back={{ to: '/lists?kind=hand', label: 'Lists' }} title={<span className="crm-tag gr-title">{g.name}</span>} titleTestid="group-name"
+        meta={['Picked by hand', `${g.members.length.toLocaleString('en-IN')} ${g.members.length === 1 ? 'customer' : 'customers'}`]}
+        actions={can('crm:messages:send') && g.members.length > 0 && <MessageThese to={`/campaigns/new?group=${encodeURIComponent(key)}`} name={g.name} primary />} />
       {info && <RuleBadges group={info} />}
 
       <div className="gr-split">
@@ -55,7 +56,7 @@ export default function GroupView() {
             <Rules groupKey={key} info={info} />
             <Rename groupKey={key} name={g.name} onDone={(k) => navigate(`/groups/${encodeURIComponent(k)}`, { replace: true })} />
             {others.length > 0 && <MergeInto groupKey={key} name={g.name} others={others} onDone={(k) => navigate(`/groups/${encodeURIComponent(k)}`, { replace: true })} />}
-            <Delete groupKey={key} name={g.name} count={g.members.length} onDone={() => navigate('/groups')} />
+            <Delete groupKey={key} name={g.name} count={g.members.length} onDone={() => navigate('/lists?kind=hand')} />
           </aside>
         )}
       </div>

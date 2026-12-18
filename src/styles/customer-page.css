@@ -148,3 +148,24 @@ button.cg-item:hover, button.cg-item:focus-visible { background: rgba(166, 217, 
 .sp-text small { font-size: 12px; color: var(--text-muted); }
 .sp-stock { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: rgba(245, 158, 11, .14); color: var(--accent-warning); }
 .sp-stock.in { background: rgba(166, 217, 43, .18); color: var(--accent-success, #4d7c0f); }
+.sp-stock.back { background: rgba(166, 217, 43, .32); color: var(--accent-success, #4d7c0f); }
+
+/* The timeline's "Show" (18 Dec): chips that wrap on a computer, one choice on a phone (the owner's rule 2). */
+.cp-chips.cp-chips-wrap { flex-wrap: wrap; overflow: visible; }
+.cp-tl-show { display: flex; align-items: center; gap: 10px; width: 100%; }
+.cp-tl-show > span { color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.cp-tl-show > :last-child { flex: 1; min-width: 0; }
+
+/* Follow-ups and notes with nothing in them: one short card, two buttons side by side (18 Dec). */
+.wk-quiet-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.wk-quiet-acts .cp-btn { justify-content: center; }
+
+/* The app draws its own clear button in a search box: the browser's blue one would be a second (18 Dec). */
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.sg-gone { display: grid; gap: 12px; justify-items: start; }
+.sg-gone p { margin: 0; }
+
+/* Door QR that cannot be made yet: the reason, then its button underneath with room (18 Dec: they overlapped). */
+.dq-fix { display: grid; gap: 14px; justify-items: start; }
+.dq-fix p { margin: 0; }
+.dq-fix .btn-primary { display: inline-flex; align-items: center; gap: 6px; }

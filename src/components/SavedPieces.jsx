@@ -3,11 +3,17 @@ import { useSavedPieces, rupeesFromPaise } from '../hooks/useNext';
 
 /**
  * What a customer saved (approved 15 Dec, mockups/qr-wishlist.html): hearts from a tag scanned in the shop or in the
- * online shop, as Inventory keeps them. Knowledge for staff, never a reason to message them (the no-spam rule). Shows
+ * online shop, as Inventory keeps them. Knowledge for staff; nothing is sent by itself (the no-spam rule). A sold-out piece
+ * back in stock is marked here and put on To do today for staff to tell them (18 Dec, mockups/back-in-stock.html). Shows
  * nothing until Inventory can say (its route is being built), and nothing when they saved nothing.
  */
 const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const where = (p) => (p.savedFrom === 'shop' ? 'In the shop' : p.savedFrom === 'online' ? 'Online' : 'Saved');
+/** A saved piece back in stock lately (18 Dec): "Back in stock today", "… yesterday", "… 5 days ago". */
+const backWords = (iso) => {
+  const days = Math.max(0, Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86_400_000));
+  return `Back in stock ${days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}`;
+};
 const extra = (p) => [p.tryOns > 0 ? (p.tryOns === 1 ? 'tried on' : `tried on ${p.tryOns} times`) : null, p.askedToBeTold ? 'asked to be told' : null].filter(Boolean);
 
 function Piece({ p }) {
@@ -18,7 +24,7 @@ function Piece({ p }) {
         <b>{[p.name, p.colour].filter(Boolean).join(', ')}</b>
         <small>{[where(p), day(p.savedAt), ...extra(p), p.pricePaise ? rupeesFromPaise(p.pricePaise) : null].filter(Boolean).join(' · ')}</small>
       </span>
-      <span className={`sp-stock${p.inStock ? ' in' : ''}`}>{p.inStock ? 'In stock' : 'Sold out'}</span>
+      <span className={`sp-stock${p.inStock ? ' in' : ''}${p.backAt ? ' back' : ''}`} data-testid="sp-stock">{p.backAt ? backWords(p.backAt) : p.inStock ? 'In stock' : 'Sold out'}</span>
     </li>
   );
 }
@@ -49,7 +55,7 @@ export function SavedPiecesCard({ customerId }) {
     <section className="crm-card wk-card nx-card" aria-labelledby="sp-h" data-testid="saved-pieces-card">
       <div className="wk-head"><h2 id="sp-h"><Heart size={15} aria-hidden="true" /> Saved pieces <span className="crm-muted">{pieces.length}</span></h2></div>
       <ul className="sp-list">{pieces.map(p => <Piece key={`${p.variantCode ?? p.productCode}-${p.savedAt}`} p={p} />)}</ul>
-      <p className="pe-hint">Saved in the shop from a tag, or online. Nothing is sent to the customer about them.</p>
+      <p className="pe-hint">Saved in the shop from a tag, or online. Nothing is sent by itself: when a sold-out piece is back, it shows on To do today for you to tell them.</p>
     </section>
   );
 }

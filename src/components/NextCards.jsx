@@ -33,6 +33,25 @@ export function LevelCard({ customerId }) {
   );
 }
 
+/** The bills owed: three, then "Show all N bills" (one customer had 290, which pushed their page 12 screens down). */
+const OWED_SHOWN = 3;
+function OwedBills({ items }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, OWED_SHOWN);
+  return (
+    <>
+      <ul className="nx-list" data-testid="dues-bills">
+        {shown.map(i => <li key={i.orderId}><span>Bill {i.orderNumber ?? ''} · {i.kind === 'kept' ? 'kept order' : 'pay later'}{i.payAt === 'till' ? ' · at the counter' : ' · pay link'}</span><b>{rupeesFromPaise(i.amountPaise)}</b></li>)}
+      </ul>
+      {items.length > OWED_SHOWN && (
+        <button type="button" className="si-link nx-more" onClick={() => setAll(v => !v)} aria-expanded={all} data-testid="dues-all">
+          {all ? 'Show fewer' : `Show all ${items.length} bills`}
+        </button>
+      )}
+    </>
+  );
+}
+
 export function MoneyOwedCard({ customerId }) {
   const { can } = usePermission();
   const q = useDues(customerId);
@@ -48,11 +67,7 @@ export function MoneyOwedCard({ customerId }) {
     <section className="crm-card wk-card nx-card nx-owed" aria-labelledby="nx-owed-h" data-testid="dues-card">
       <div className="wk-head"><h2 id="nx-owed-h"><Wallet size={15} aria-hidden="true" /> Owes the shop</h2></div>
       {d.totalPaise > 0 ? <p className="nx-big">{rupeesFromPaise(d.totalPaise)} <small>oldest {d.oldestDays} day{d.oldestDays === 1 ? '' : 's'}</small></p> : <p className="crm-muted">Nothing owed now.</p>}
-      {d.items.length > 0 && (
-        <ul className="nx-list">
-          {d.items.map(i => <li key={i.orderId}><span>Bill {i.orderNumber ?? ''} · {i.kind === 'kept' ? 'kept order' : 'pay later'}{i.payAt === 'till' ? ' · at the counter' : ' · pay link'}</span><b>{rupeesFromPaise(i.amountPaise)}</b></li>)}
-        </ul>
-      )}
+      {d.items.length > 0 && <OwedBills items={d.items} />}
       <p className="nx-line crm-muted">
         {d.reminders[0] ? `Reminded ${formatDay(d.reminders[0].at)}` : 'Not reminded yet'}
         {d.stopped ? ' · reminders stopped' : d.nextOn ? ` · next on ${formatDay(`${d.nextOn}T12:00`)}` : ''}
@@ -188,7 +203,7 @@ export function SendPicksCard({ customerId, name, phone, consent }) {
   return (
     <section className="crm-card wk-card nx-card" aria-labelledby="nx-picks-h" data-testid="picks-card">
       <div className="wk-head"><h2 id="nx-picks-h"><Send size={15} aria-hidden="true" /> Send picks</h2></div>
-      <p className="nx-line crm-muted">A few pieces they would like, with one link to see and try them on.</p>
+      {consent?.whatsappOffers && !consent?.stoppedAt && <p className="nx-line crm-muted">A few pieces they would like, with one link to see and try them on.</p>}
       {last && <p className="nx-line">Last sent {formatDay(last.sentAt)}{last.by ? ` by ${last.by}` : ''}{last.credited ? ' · bought from it' : ''}</p>}
       {consent?.whatsappOffers && !consent?.stoppedAt
         ? <button type="button" className="btn-secondary cp-btn" onClick={() => setOpen(true)} data-testid="picks-open">Choose pieces</button>

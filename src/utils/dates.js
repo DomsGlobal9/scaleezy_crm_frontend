@@ -19,3 +19,12 @@ export function since(iso) {
   const years = Math.floor(days / 365);
   return `${years} year${years === 1 ? '' : 's'} ago`;
 }
+
+/** "just now", "5 min ago", "1 hr 20 min ago": how long since someone walked in (was on the At the door page). */
+export function minutesAgo(iso, now = Date.now()) {
+  const m = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return `${h} hr${r ? ` ${r} min` : ''} ago`;
+}

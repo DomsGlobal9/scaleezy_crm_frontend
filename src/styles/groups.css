@@ -48,3 +48,14 @@
 
 /* On a group's own page the badges sit under its name, not at the far edge. */
 .gr-page > .gr-rules { justify-content: flex-start; }
+
+/* Lists (F3, 18 Dec): groups and saved lists on one page, a section each. */
+.ls-kinds { display: inline-flex; width: fit-content; justify-self: start; gap: 4px; padding: 4px; border: 1px solid var(--border-light); border-radius: 999px; margin-bottom: 16px; max-width: 100%; }
+.ls-kind { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.ls-kind.on { background: var(--bg-input); color: var(--text-primary); }
+.ls-sec { display: grid; gap: 12px; margin-bottom: 28px; }
+.ls-sec-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
+.ls-sec-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
+.ls-sec-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.ls-msg { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+@media (max-width: 640px) { .ls-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } .ls-kind { padding: 6px 4px; font-size: 12.5px; } }

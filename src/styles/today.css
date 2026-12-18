@@ -67,3 +67,24 @@
   .tk-compose textarea { min-height: 150px; }
   .tk-reason { font-size: 16px; }
 }
+
+/* Back in stock (18 Dec): the piece under the reason. */
+.tk-piece { display: flex; gap: 10px; align-items: center; margin-top: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-input); max-width: 520px; }
+.tk-piece img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex: none; }
+.tk-piece span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tk-piece b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.tk-piece small { color: var(--text-secondary); font-size: 13px; }
+.tk-piece .tk-in { font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent-success, #4d7c0f); margin-left: 4px; white-space: nowrap; }
+
+/* Call is the main way to reach someone without a WhatsApp yes: outlined in the brand colour, never grey like a
+   switched-off button (18 Dec). */
+.tk-btn.call { background: transparent; border-color: var(--brand-solid); color: var(--brand-ink); }
+
+/* A visit's four steps: full names on a computer, short ones on a phone so they fit one row (18 Dec). */
+.sv-step b { font-weight: inherit; }
+.sv-step .sv-short { display: none; }
+@media (max-width: 640px) { .sv-step .sv-long { display: none; } .sv-step .sv-short { display: inline; } }
+
+/* A lead to follow up (18 Dec): its own colour, and a quiet link to the lead. */
+.tk-row.lead { --tone: #a78bfa; }
+.tk-lead-link { font-size: 13px; font-weight: 600; white-space: nowrap; }

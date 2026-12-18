@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload } from 'lucide-react';
+import { Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, UserPlus } from 'lucide-react';
+import MoreActions from '../components/common/MoreActions';
+import AddCustomerSheet from '../components/AddCustomerSheet';
 import { INVENTORY_URL } from '../lib/config';
 import { useShop } from '../hooks/useShop';
 import { useCustomerOverview, useCustomers } from '../hooks/useCustomers';
@@ -18,6 +20,7 @@ import { TitleWithHelp } from '../components/common/PageHelp';
  * last here. Search by name, phone (written any way), code or email. The first CRM screen.
  */
 export default function Customers() {
+  const [adding, setAdding] = useState(false);
   const { can } = usePermission();
   const mayMerge = can('crm:customer:merge');
   const mayAdd = can('crm:customer:create');
@@ -112,17 +115,13 @@ export default function Customers() {
               {search ? ' match' : ''}
             </span>
           )}
-          {mayAdd && (
-            // One import for both apps: Inventory's checks the file first and adds nobody without a tick.
-            <a href={`${INVENTORY_URL}/customers?import=1`} target="_blank" rel="noreferrer" className="btn-secondary" data-testid="import-customers">
-              <Upload size={14} aria-hidden="true" /> Import customers
-            </a>
-          )}
-          {mayMerge && (
-            <Link to="/duplicates" className="btn-secondary cu-dupes" data-testid="check-duplicates">
-              <GitMerge size={14} aria-hidden="true" /> Check duplicates{openPairs > 0 && <span className="crm-badge quiet" aria-label={`${openPairs} to review`}>{openPairs}</span>}
-            </Link>
-          )}
+          {/* One main action, the rest under More (the owner's rule 3; Add customer since 18 Dec). One import for both
+              apps: Inventory's checks the file first and adds nobody without a tick. */}
+          {mayAdd && <button type="button" className="btn-primary" onClick={() => setAdding(true)} data-testid="add-customer-open"><UserPlus size={15} aria-hidden="true" /> Add customer</button>}
+          <MoreActions title="More for customers" items={[
+            mayAdd && { key: 'import', label: 'Import customers', icon: Upload, href: `${INVENTORY_URL}/customers?import=1`, testid: 'import-customers' },
+            mayMerge && { key: 'dupes', label: openPairs > 0 ? `Check duplicates · ${openPairs}` : 'Check duplicates', icon: GitMerge, to: '/duplicates', testid: 'check-duplicates' }
+          ]} />
         </div>
       </div>
 
@@ -136,7 +135,7 @@ export default function Customers() {
           type="search"
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          placeholder="Search by name, phone, code, email or bill number"
+          placeholder="Name, phone, code, email or bill number"
           aria-label="Search customers"
           autoComplete="off"
           enterKeyHint="search"
@@ -233,6 +232,7 @@ export default function Customers() {
           <button type="button" className="btn-secondary" disabled={page >= data.pages || result.isFetching} onClick={() => setPage(p => p + 1)}>Next</button>
         </nav>
       )}
+      {adding && <AddCustomerSheet onClose={() => setAdding(false)} />}
     </main>
   );
 }
@@ -268,7 +268,7 @@ function Overview({ data, onPick }) {
       {data.budget.some(b => b.count > 0) && bars(data.budget, rangeWord, r => ({ budget: [r.key] }), 'By budget')}
       {data.kinds.length > 0 && bars(data.kinds, null, r => ({ boughtKinds: [r.key] }), 'By what they buy')}
       {bought > 0 && bars(repeat, k => REPEAT_WORDS[k] ?? k, r => r.rules, 'Repeat customers',
-        `${shareWords} bought more than once (${again.toLocaleString('en-IN')} of ${bought.toLocaleString('en-IN')}).`, 'overview-repeat',
+        `${shareWords} bought more than once (${again.toLocaleString('en-IN')} of ${bought.toLocaleString('en-IN')} with bills).`, 'overview-repeat',
         lately.length > 0 && (
           <div className="cf-lately" data-testid="overview-lately">
             {lately.map(r => (

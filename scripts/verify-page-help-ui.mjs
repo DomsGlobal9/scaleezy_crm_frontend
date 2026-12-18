@@ -104,8 +104,9 @@ async function main() {
   const visit = await api('POST', '/sales/visits', { customerId: cust });
   const visitId = visit.body?.data?.visit?.id ?? visit.body?.data?.id;
   const PAGES = [
-    ['sales', '/sales'], ['today', '/today'], ['week', '/week'], ['leads', '/leads'], ['counter', '/counter'],
-    ['customers', '/customers'], ['reviews', '/reviews'], ['groups', '/groups'], ['lists', '/segments'], ['campaigns', '/campaigns'],
+    // At the door joined Shop floor, and groups and saved lists are one Lists page (the owner's flows, 18 Dec).
+    ['sales', '/sales'], ['today', '/today'], ['week', '/week'], ['leads', '/leads'],
+    ['customers', '/customers'], ['reviews', '/reviews'], ['lists', '/lists'], ['campaigns', '/campaigns'],
     ['settings', '/settings'], ['customer', `/customers/${cust}`], ['duplicates', '/duplicates'], ['ratedlow', '/reviews/rated-low'],
     ['festivals', '/festivals'], ['doorqr', '/door-qr'], ['listedit', '/segments/new'], ['campaignedit', '/campaigns/new'],
     ...(groupKey ? [['group', `/groups/${groupKey}`]] : []), ...(segmentId ? [['list', `/segments/${segmentId}`]] : []),
@@ -379,7 +380,8 @@ async function main() {
       await st.page.getByTestId('auto-panel-close').click();
       await st.page.getByTestId('auto-panel').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
       await st.page.getByTestId('page-help').click();
-      check('6g ...and the page\'s own help is in Kannada too', (await st.page.getByTestId('page-help-panel').getAttribute('aria-label')) === langs.kn.PAGES.settings.title);
+      // The automatic messages live in Campaigns now (F4, 18 Dec): the page around them is Campaigns.
+      check('6g ...and the page\'s own help is in Kannada too', (await st.page.getByTestId('page-help-panel').getAttribute('aria-label')) === langs.kn.PAGES.campaigns.title);
       await st.page.getByTestId('page-help-lang-en').click();
       await st.page.keyboard.press('Escape');
       const ph2 = await signedIn(browser, { width: 390, height: 844 });

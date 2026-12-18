@@ -48,7 +48,9 @@ async function main() {
       check('desktop: the sidebar is on screen', await side.isVisible());
       check('desktop: no phone bar', !(await page.locator('.crm-mobilebar').isVisible()));
       const places = await side.locator('.crm-tab .crm-tab-label').allInnerTexts();
-      check('desktop (owner): the places in shop words: Shop floor, To do today, This week, At the door, All customers, Reviews, Customer groups, Saved lists, Messages, and Settings for the owner (duplicates live on All customers)', JSON.stringify(places) === JSON.stringify(['Shop floor', 'To do today', 'This week', 'Leads', 'At the door', 'All customers', 'Reviews', 'Customer groups', 'Saved lists', 'Campaigns', 'Settings']), places);
+      // The menu under four headings (the owner's F1, 18 Dec): Work, Customers, Messages, Owner.
+      check('desktop (owner): Work (To do today, Shop floor, Leads), Customers (All customers, Lists, Reviews), Messages (Campaigns), Owner (This week, Settings)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads', 'All customers', 'Lists', 'Reviews', 'Campaigns', 'This week', 'Settings']), places);
+      check('desktop: the four headings', JSON.stringify(await side.locator('.crm-nav-head').allInnerTexts()) === JSON.stringify(['Work', 'Customers', 'Messages', 'Owner']), await side.locator('.crm-nav-head').allInnerTexts());
       check('desktop: Today is marked as where you are', /\bon\b/.test(await side.locator('.crm-tab', { hasText: 'Today' }).getAttribute('class')));
       const width = await side.evaluate(el => el.getBoundingClientRect().width);
       check('desktop: 240px wide, like Inventory\'s', Math.round(width) === 240, width);
@@ -88,7 +90,7 @@ async function main() {
       await page.getByRole('button', { name: 'Open menu' }).click();
       await side.locator('.crm-tab', { hasText: 'Today' }).waitFor({ state: 'visible' });
       await page.waitForTimeout(350);
-      check(`${label}: the menu opens, focus on the first place`, await page.evaluate(() => document.activeElement?.closest('.crm-tab')?.textContent?.includes('Shop floor') ?? false));
+      check(`${label}: the menu opens, focus on the first place`, await page.evaluate(() => document.activeElement?.closest('.crm-tab')?.textContent?.includes('To do today') ?? false));
       if (label === 'phone') await page.screenshot({ path: path.join(shots, 'shell-phone-open.png') });
       await page.keyboard.press('Escape');
       await page.waitForTimeout(350);
@@ -119,7 +121,7 @@ async function main() {
       const side = page.locator('#crm-sidebar');
       await side.locator('.crm-tab', { hasText: 'Today' }).waitFor({ timeout: 20000 });
       const places = await side.locator('.crm-tab .crm-tab-label').allInnerTexts();
-      check('sales: the same seven places (no Messages: campaign:view is not theirs)', JSON.stringify(places) === JSON.stringify(['Shop floor', 'To do today', 'Leads', 'At the door', 'All customers', 'Reviews', 'Customer groups', 'Saved lists']), places);
+      check('sales: Work and Customers only (no Campaigns: campaign:view is not theirs; no Owner)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads', 'All customers', 'Lists', 'Reviews']), places);
       await ctx.close();
     }
   } finally {

@@ -59,7 +59,7 @@ export const PAGES = {
     title: 'How To do today works',
     lede: 'Who to talk to today, why, and what to say.',
     steps: [
-      ['See who to talk to', 'One list in order: promises first (late ones on top), then people who asked to be told about something, then regulars not seen lately.'],
+      ['See who to talk to', 'One list in order: promises and leads to follow up first (late ones on top), then pieces they saved or asked about that are back in stock, then regulars not seen lately.'],
       ['Reach them', 'WhatsApp opens a short message in their language on this phone. Change it if you like, then send. Or Call.'],
       ['Mark it', "Done when it's handled. Later moves it to another day."]
     ],
@@ -241,14 +241,14 @@ export const PAGES = {
     who: 'all'
   },
   lists: {
-    title: 'How Saved lists works',
-    lede: 'Customers grouped by what they do.',
+    title: 'How Lists works',
+    lede: 'People you group by hand, and lists that fill themselves from what they do.',
     steps: [
-      ['Start from a question', 'For example: "spent over ₹20,000 and not back in 60 days".'],
-      ['See who is in it now', "How many, what they've spent, and how many WhatsApp could reach."],
-      ['Use it', 'Open it, or send a campaign to it.']
+      ['Pick by hand', 'Make a group, like VIP or Wholesale, and add people to it. Offers can be just for a group; the till shows it.'],
+      ['Or let it fill itself', 'Start from a question, for example: "spent over ₹20,000 and not back in 60 days".'],
+      ['Message them', 'Every list has "Message these people": a new campaign with that list already chosen.']
     ],
-    good: ['A list updates itself as customers change.'],
+    good: ['A list that fills itself updates as customers change.'],
     who: 'tryAllSaveOwner'
   },
   list: {

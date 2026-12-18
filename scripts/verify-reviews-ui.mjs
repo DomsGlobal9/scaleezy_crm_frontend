@@ -205,7 +205,7 @@ async function main() {
     await page.goto(`${APP}/week`);
     const wk = page.getByTestId('reviews');
     await wk.waitFor({ timeout: 20000 });
-    check('This week: the average, the new ones and how many need a reply', /out of 5 from \d+ reviews?\. \d+ new this week\. \d+ needs? a reply, \d+ private feedback (is|are) open\./.test(await wk.innerText()), await wk.innerText());
+    check('This week: the average, the new ones and how many need a reply', /out of 5 from \d+ reviews?\. \d+ new this week\. \d+ needs? a reply, \d+ private feedback (note is|notes are) open\./.test(await wk.innerText()), await wk.innerText());
     await wk.getByRole('link', { name: /Open Reviews/ }).click();
     await page.waitForURL('**/reviews');
     check('and links to the list', true);

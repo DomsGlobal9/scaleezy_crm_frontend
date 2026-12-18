@@ -86,7 +86,7 @@ async function main() {
     await page.getByRole('button', { name: `Delete ${NAME} X` }).click();
     check('delete asks first, saying nobody\'s record is lost', /nobody's record is lost/.test(await page.locator('.sg-confirm').innerText()));
     await page.locator('.sg-confirm').getByRole('button', { name: 'Delete' }).click();
-    await page.waitForURL(/\/groups$/);
+    await page.waitForURL(/\/lists/);
     await page.getByTestId('group').first().waitFor();
     check('deleted: back on the list, and it is gone', (await page.getByTestId('group').filter({ hasText: NAME }).count()) === 0);
     await ctx.close();

@@ -27,7 +27,8 @@ async function main() {
     await sp.goto(`${APP}/settings`);
     await sp.waitForLoadState('networkidle');
     check('Sales: no Team and access', (await sp.getByTestId('team-access').count()) === 0);
-    check('Sales: the Shop floor is in the menu, Messages is not', (await sp.getByRole('link', { name: 'Shop floor' }).count()) === 1 && (await sp.getByRole('link', { name: 'Campaigns' }).count()) === 0);
+    const menu = sp.locator('#crm-sidebar');
+    check('Sales: the Shop floor is in the menu, Campaigns is not', (await menu.getByRole('link', { name: 'Shop floor', exact: true }).count()) === 1 && (await menu.getByRole('link', { name: 'Campaigns' }).count()) === 0);
 
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
     await ctx.addCookies([{ name: 'token', value: tokenFor('owner'), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
@@ -69,13 +70,10 @@ async function main() {
       await p1.keyboard.press('Escape');
       check('Shop floor: only their store, already chosen', chosen === 'Main Store' && opts.filter(o => o !== 'Choose your store').join() === 'Main Store', { chosen, opts });
       await p1.screenshot({ path: path.join(shots, 'sales-one-store.png') });
+      // At the door joined Shop floor (the owner's F2, 18 Dec): its old address opens Shop floor.
       await p1.goto(`${APP}/counter`);
-      const doorPick = p1.getByRole('combobox', { name: 'Your store' });
-      await doorPick.waitFor({ timeout: 20000 });
-      await doorPick.click();
-      const doorOpts = (await p1.getByRole('option').allInnerTexts()).map(t => t.trim());
-      await p1.keyboard.press('Escape');
-      check('At the door: "All my stores" and their store, nothing else', doorOpts.join() === 'All my stores,Main Store', doorOpts);
+      await p1.waitForURL(/\/sales/, { timeout: 20000 });
+      check('At the door\'s old address opens Shop floor', p1.url().includes('/sales'));
       await page.reload();
       await page.getByTestId('team-person').first().waitFor({ timeout: 20000 });
       const shows = await page.getByTestId('team-stores').filter({ hasText: 'Main Store' }).count();

@@ -58,7 +58,7 @@ async function main() {
       await page.goto(`${APP}/customers`);
       await card.waitFor({ timeout: 20000 });
     }
-    const shown = (await card.innerText()).match(/\(([\d,]+) of ([\d,]+)\)/);
+    const shown = (await card.innerText()).match(/\(([\d,]+) of ([\d,]+) with bills\)/);
     const rows = await Promise.all(['1', '2-4', '5-'].map(async k => num(await page.getByTestId(`overview-${k}`).locator('b').innerText())));
     check('"N of M" adds up: M is all three rows, N is 2 to 4 plus 5 or more', !!shown && num(shown[2]) === rows[0] + rows[1] + rows[2] && num(shown[1]) === rows[1] + rows[2], { shown: shown?.[0], rows });
     await page.getByTestId('overview-5-').focus();

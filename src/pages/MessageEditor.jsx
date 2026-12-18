@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Loader2, ImagePlus, Link2, X, ShieldOff, BookmarkPlus, LayoutTemplate } from 'lucide-react';
 import Select from '../components/common/Select';
@@ -56,7 +56,9 @@ export default function MessageEditor() {
   const save = useSaveMessage(id);
 
   const [name, setName] = useState('');
-  const [choice, setChoice] = useState('');
+  // From a list's "Message these people" (F3, 18 Dec): that list or group already chosen.
+  const [params] = useSearchParams();
+  const [choice, setChoice] = useState(() => (params.get('list') ? `seg:${params.get('list')}` : params.get('group') ? `grp:${params.get('group')}` : ''));
   const [text, setText] = useState('');
   const [media, setMedia] = useState(null);
   const [link, setLink] = useState(null);

@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, CalendarCheck2, DoorOpen, Users } from 'lucide-react';
+import { Bell, CalendarCheck2, DoorOpen, Users, Inbox, Star, X } from 'lucide-react';
 import { api } from '../lib/api';
+import { useLeads } from '../hooks/useBookings';
+import { useReviewStats } from '../hooks/useReviews';
 
 /**
  * The top bar's bell (the mockup approved 29 Oct): what needs the person signed in now -- their
- * follow-ups due, people waiting at the door, duplicates to review -- each a tap to where it is done.
+ * follow-ups due, people waiting at the door, new leads, reviews waiting, duplicates to review -- each a tap to where
+ * it is done (leads and reviews since 18 Dec, so the bell counts what the menu's badges count).
  * Asked again every minute. Sends nothing to anyone.
  */
 const plural = (n, one, many) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
@@ -26,7 +29,11 @@ export default function NotificationsBell() {
   }, [open]);
 
   const d = q.data;
-  const total = d?.total ?? 0;
+  // What the menu's badges count, the bell counts too (18 Dec): new leads and reviews waiting as well.
+  const leads = useLeads('new', true).data?.counts?.new ?? 0;
+  const stats = useReviewStats(true).data;
+  const reviews = (stats?.needsReply ?? 0) + (stats?.feedbackOpen ?? 0);
+  const total = (d?.total ?? 0) + leads + reviews;
   const close = () => setOpen(false);
   return (
     <div className="tb-bell" ref={wrap}>
@@ -39,7 +46,7 @@ export default function NotificationsBell() {
       {open && <div className="tb-shade" aria-hidden="true" onMouseDown={close} data-testid="bell-shade" />}
       {open && (
         <div className="tb-drop tb-notes" role="dialog" aria-label="Needs you now" data-testid="bell-panel">
-          <h3>Needs you now</h3>
+          <div className="tb-notes-head"><h3>Needs you now</h3><button type="button" className="crm-iconbtn" onClick={close} aria-label="Close" data-testid="bell-close"><X size={18} /></button></div>
           {q.isError ? <p className="tb-empty">This could not be checked just now.</p>
             : !d ? <p className="tb-empty">Checking…</p>
             : total === 0 ? <p className="tb-empty">Nothing needs you right now.</p>
@@ -57,6 +64,18 @@ export default function NotificationsBell() {
                     <span className="tb-i" aria-hidden="true"><DoorOpen size={16} /></span>
                     <span><b>{plural(d.waiting.count, 'waiting', 'waiting')} at the door</b>
                       <small>{d.waiting.items.map(w => `${w.name}${w.store ? `, ${w.store}` : ''}, waiting ${w.minutes} ${w.minutes === 1 ? 'minute' : 'minutes'}`).join(' · ')}</small></span>
+                  </Link>
+                )}
+                {leads > 0 && (
+                  <Link to="/leads" className="tb-note" onClick={close}>
+                    <span className="tb-i" aria-hidden="true"><Inbox size={16} /></span>
+                    <span><b>{plural(leads, 'new lead', 'new leads')}</b><small>Asked the shop and nobody has answered yet</small></span>
+                  </Link>
+                )}
+                {reviews > 0 && (
+                  <Link to="/reviews" className="tb-note" onClick={close}>
+                    <span className="tb-i" aria-hidden="true"><Star size={16} /></span>
+                    <span><b>{plural(reviews, 'review or feedback', 'reviews and feedback')} waiting</b><small>A reply, or a look at what an unhappy customer said</small></span>
                   </Link>
                 )}
                 {d.duplicates?.count > 0 && (

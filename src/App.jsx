@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Loader2, CloudOff, RotateCw } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
-import AppShell from './components/AppShell';
+import AppShell, { homeOf } from './components/AppShell';
+import { usePermission } from './hooks/usePermission';
 import SignIn from './pages/SignIn';
 import Customers from './pages/Customers';
 import CustomerDetail from './pages/CustomerDetail';
@@ -11,11 +12,9 @@ import MessageEditor from './pages/MessageEditor';
 import MessageDetail from './pages/MessageDetail';
 import Today from './pages/Today';
 import Duplicates from './pages/Duplicates';
-import Segments from './pages/Segments';
 import SegmentEditor from './pages/SegmentEditor';
 import SegmentView from './pages/SegmentView';
 import CustomerFrom from './pages/CustomerFrom';
-import Counter from './pages/Counter';
 import DueAndReady from './pages/DueAndReady';
 import Appointments from './pages/Appointments';
 import Leads from './pages/Leads';
@@ -24,7 +23,7 @@ import DoorQr from './pages/DoorQr';
 import SalesVisit from './pages/SalesVisit';
 import Week from './pages/Week';
 import Festivals from './pages/Festivals';
-import Groups from './pages/Groups';
+import Lists from './pages/Lists';
 import GroupView from './pages/GroupView';
 import Reviews from './pages/Reviews';
 import RatedLow from './pages/RatedLow';
@@ -68,7 +67,8 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route path="/today" element={<Today />} />
           <Route path="/week" element={<Week />} />
-          <Route path="/counter" element={<Counter />} />
+          {/* At the door joined Shop floor (the owner's F2, 18 Dec): old links open Shop floor. */}
+          <Route path="/counter" element={<Navigate to="/sales" replace />} />
           <Route path="/due" element={<BoutiqueOnly><DueAndReady /></BoutiqueOnly>} />
           <Route path="/appointments" element={<BoutiqueOnly><Appointments /></BoutiqueOnly>} />
           <Route path="/leads" element={<Leads />} />
@@ -82,9 +82,11 @@ export default function App() {
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/reviews/rated-low" element={<RatedLow />} />
           <Route path="/festivals" element={<Festivals />} />
-          <Route path="/groups" element={<Groups />} />
+          {/* Customer groups and Saved lists are one Lists page (F3, 18 Dec); a group or a list still opens on its own. */}
+          <Route path="/lists" element={<Lists />} />
+          <Route path="/groups" element={<Navigate to="/lists?kind=hand" replace />} />
           <Route path="/groups/:key" element={<GroupView />} />
-          <Route path="/segments" element={<Segments />} />
+          <Route path="/segments" element={<Navigate to="/lists?kind=auto" replace />} />
           <Route path="/segments/new" element={<SegmentEditor />} />
           <Route path="/segments/:id" element={<SegmentView />} />
           <Route path="/segments/:id/edit" element={<SegmentEditor />} />
@@ -95,9 +97,15 @@ export default function App() {
           {/* The screen was called Messages until 19 Nov: old links and bookmarks still open it. */}
           <Route path="/messages/*" element={<OldMessagesAddress />} />
           <Route path="/settings" element={<ShopSettings />} />
-          <Route path="*" element={<Navigate to="/today" replace />} />
+          <Route path="*" element={<Home />} />
         </Route>
       </Routes>
     </BrowserRouter>
   );
+}
+
+/** Where a person starts (the owner's F6, 18 Dec): sales staff on Shop floor, everyone else on To do today. */
+function Home() {
+  const { can, isOwner } = usePermission();
+  return <Navigate to={homeOf(isOwner, can)} replace />;
 }

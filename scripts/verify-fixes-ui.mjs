@@ -68,9 +68,8 @@ async function main() {
       check('...and goes back to it', page.url().includes(`/segments/${segment}`));
     }
     await page.goto(`${APP}/settings?section=festivals`);
-    await page.getByTestId('st-festivals').click();
-    await page.waitForURL(/\/festivals/);
-    check('Festivals opened from Settings: "Back to Settings"', await page.getByTestId('fs-back').getAttribute('aria-label') === 'Back to Settings');
+    await page.getByTestId('festival-list').waitFor({ timeout: 15000 });
+    check('Festivals are inside Settings now (18 Dec): the list is right there, no page to go to and back from', page.url().includes('/settings') && await page.getByTestId('festival-list').isVisible());
     await page.goto(`${APP}/festivals`);
     check('Festivals opened directly: "Back to All customers"', await page.getByTestId('fs-back').getAttribute('aria-label') === 'Back to All customers');
 

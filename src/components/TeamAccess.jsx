@@ -39,7 +39,7 @@ export default function TeamAccess() {
                   <li key={p.id} className="ta-person" data-testid="team-person">
                     <div className="ta-who">
                       <strong>{p.name}</strong>
-                      <span className="crm-muted">{[p.email, `last in ${formatDay(p.lastSeenAt)}`].filter(Boolean).join(' · ')}</span>
+                      <span className="crm-muted">{[p.email, `last signed in ${formatDay(p.lastSeenAt)}`].filter(Boolean).join(' · ')}</span>
                       {!p.isOwner && p.access.length > 0 && (
                         <span className="crm-muted ta-stores" data-testid="team-stores">
                           <MapPin size={12} aria-hidden="true" /> {p.stores === null || p.stores === undefined ? 'All stores' : p.stores.length ? p.stores.join(', ') : 'No open store chosen'}

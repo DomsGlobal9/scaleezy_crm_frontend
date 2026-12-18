@@ -1,6 +1,6 @@
 import { useAuth } from '../context/AuthContext';
 import React, { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
 import toast from 'react-hot-toast';
@@ -12,15 +12,15 @@ import { api } from '../lib/api';
 import { INVENTORY_URL } from '../lib/config';
 import { usePermission } from '../hooks/usePermission';
 import { useMoved, useSetProfileMoved } from '../hooks/useProfileEdit';
-import { useFeedbackSettings, usePriceBands, useReviewAskSettings, useArrivalsSettings, useWinbackSettings } from '../hooks/useMessages';
+import { useFeedbackSettings, usePriceBands, useReviewAskSettings, useArrivalsSettings, useWinbackSettings, useMessagesOverview } from '../hooks/useMessages';
 import { useStores } from '../hooks/useCounter';
 import { rangeWord, rangesOf } from '../utils/customerFilters';
 import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
-import FeedbackSettings from '../components/FeedbackSettings';
 import { LevelsSettings } from '../components/NextSettings';
 import PriceBands from '../components/PriceBands';
 import TeamAccess from '../components/TeamAccess';
+import Festivals from './Festivals';
 import { HowSteps } from '../components/SettingsHelp';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
@@ -42,7 +42,7 @@ const ALL_SECTIONS = [
   { key: 'prices', group: 'Customers', label: 'Price ranges', icon: Ruler, sub: 'Your budget bands' },
   { key: 'levels', group: 'Customers', label: 'Customer levels', icon: Star, sub: 'Silver, Gold… and their points' },
   { key: 'festivals', group: 'Customers', label: 'Festivals', icon: CalendarHeart, sub: "Your shop's calendar" },
-  { key: 'automatic', group: 'Campaigns', label: 'Automatic messages', icon: Sparkles, sub: 'Thank-you, ratings, parcels, money owed' },
+  { key: 'automatic', group: 'Campaigns', label: 'Automatic messages', icon: Sparkles, sub: 'In Campaigns, with the wishes' },
   { key: 'team', group: 'People', label: 'Team and access', icon: Users, sub: 'Who can do what' }
 ];
 const KEYS = new Set(ALL_SECTIONS.map(s => s.key));
@@ -78,6 +78,8 @@ function useState_() {
   const winback = useWinbackSettings();
   const stores = useStores();
   const qrs = useDoorQrs(stores.data);
+  // Linked or not: the same answer Campaigns gives (18 Dec: Settings said "Not linked" from the door QR alone).
+  const sending = useMessagesOverview();
   const team = useQuery({ queryKey: ['shop', 'team'], queryFn: async () => (await api.get('/shop/team')).data });
   const firstQr = qrs.find(q => q.data)?.data ?? null;
   const people = team.data?.people ?? [];
@@ -90,7 +92,7 @@ function useState_() {
     moved, bands, feedback, reviewAsk, arrivals, winback, stores, qrs, team,
     shop: firstQr?.shop ?? null,
     logo: firstQr ? !!firstQr.logo : null,
-    whatsapp: firstQr ? !!firstQr.link : null,
+    whatsapp: sending.data?.whatsapp?.status ? sending.data.whatsapp.status === 'CONNECTED' : firstQr ? !!firstQr.link : null,
     bandsSet: bands.data ? (bands.data.bands ?? []).length > 0 : null,
     staff: team.data ? people.filter(p => !p.isOwner && p.access.length > 0).length : null,
     autoOn: [feedback.data?.on, reviewAsk.data?.on, arrivals.data?.on, winback.data?.on].filter(Boolean).length
@@ -277,7 +279,12 @@ export default function ShopSettings() {
   const [params, setParams] = useSearchParams();
   const asked = params.get('section');
   const section = KEYS.has(asked) ? asked : 'overview';
-  const go = (key, msg) => { setParams(key === 'overview' ? {} : { section: key, ...(msg ? { msg } : {}) }); window.scrollTo({ top: 0 }); };
+  const navigate = useNavigate();
+  // Automatic messages live in Campaigns → Automatic (F4, 18 Dec): their row and cards here open them there.
+  const go = (key, msg) => {
+    if (key === 'automatic') { navigate(`/campaigns?tab=automatic${msg ? `&msg=${encodeURIComponent(msg)}` : ''}`); return; }
+    setParams(key === 'overview' ? {} : { section: key, ...(msg ? { msg } : {}) }); window.scrollTo({ top: 0 });
+  };
 
   if (!isOwner) {
     return (
@@ -358,13 +365,15 @@ function Owner({ section, go }) {
         <Head icon={CalendarHeart} title="Festivals" sub="The festivals your shop sells for, with this year's dates." />
         <HowSteps testid="festivals-steps" help="festivals-steps" />
         <p>Tick the festivals that matter to your shop. A bill in the weeks up to a ticked festival counts as buying for it, on each customer's page. Dates that move with the moon come built in; you can correct one if your almanac differs. Festivals never send a message on their own.</p>
-        <Link className="btn-primary st-btn" to="/festivals" data-testid="st-festivals">Open festivals <ChevronRight size={14} aria-hidden="true" /></Link>
+        <Festivals embedded />
       </section>
     );
   } else if (section === 'levels') {
     body = <section className="crm-card st-card"><LevelsSettings /></section>;
   } else if (section === 'automatic') {
-    body = <section className="crm-card st-card"><FeedbackSettings shop={st.shop} /></section>;
+    // An old link or bookmark: the automatic messages are in Campaigns now (F4, 18 Dec).
+    const msg = new URLSearchParams(window.location.search).get('msg');
+    return <Navigate to={`/campaigns?tab=automatic${msg ? `&msg=${encodeURIComponent(msg)}` : ''}`} replace />;
   } else {
     body = <TeamAccess />;
   }

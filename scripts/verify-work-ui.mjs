@@ -169,8 +169,8 @@ async function main() {
     await page.goto(`${APP}/customers`);
     const dupes = page.getByTestId('check-duplicates');
     await dupes.waitFor({ timeout: 20000 });
-    await page.waitForFunction(() => /Check duplicates\s*1/.test(document.querySelector('[data-testid="check-duplicates"]')?.textContent ?? ''), null, { timeout: 20000 }).catch(() => {});
-    check('All customers: "Check duplicates" with the count waiting (1)', /Check duplicates\s*1/.test(await dupes.innerText()), await dupes.innerText());
+    await page.waitForFunction(() => /Check duplicates\s*·?\s*1/.test(document.querySelector('[data-testid="check-duplicates"]')?.textContent ?? ''), null, { timeout: 20000 }).catch(() => {});
+    check('All customers: "Check duplicates" with the count waiting (1)', /Check duplicates\s*·?\s*1/.test(await dupes.innerText()), await dupes.innerText());
     check('...and duplicates are no longer in the sidebar', (await page.locator('.crm-tab', { hasText: /duplicates/i }).count()) === 0);
     await dupes.click();
     await page.waitForURL(/\/duplicates$/);

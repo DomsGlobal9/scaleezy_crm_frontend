@@ -63,3 +63,7 @@
   .tb-cancel { font-size: 14px; font-weight: 600; color: var(--brand-ink); padding: 6px 4px; }
   .crm-mobilebar .tb-notes { right: -42px; }
 }
+
+/* The bell's sheet says what it is and closes with a button too (18 Dec). */
+.tb-notes-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tb-notes-head h3 { margin: 0; }

@@ -108,7 +108,7 @@ async function main() {
     check('...and who is in it now', Number((await page.locator('[data-testid="numbers"] dd').first().innerText()).replace(/,/g, '')) === want);
     await page.screenshot({ path: path.join(shots, 'segments-view.png'), fullPage: true });
 
-    await page.locator('#crm-sidebar .crm-tab', { hasText: 'Saved lists' }).click();
+    await page.locator('#crm-sidebar .crm-tab', { hasText: 'Lists' }).click();
     await page.getByTestId('segment').first().waitFor();
     check('the Segments list: the new one, with its numbers', (await page.getByTestId('segment').filter({ hasText: NAME }).count()) === 1 && /\b(person|people)\b/.test(await page.getByTestId('segment').filter({ hasText: NAME }).innerText()));
     await page.screenshot({ path: path.join(shots, 'segments-list.png') });
@@ -129,7 +129,7 @@ async function main() {
     await page.getByRole('button', { name: 'Remove' }).click();
     check('removing asks first, saying nobody\'s record changes', /Nobody's record changes/.test(await page.locator('.sg-confirm').innerText()));
     await page.locator('.sg-confirm').getByRole('button', { name: 'Remove' }).click();
-    await page.waitForURL(/\/segments$/);
+    await page.waitForURL(/\/lists/);
     await page.getByTestId('starter').first().waitFor({ timeout: 15000 });
     check('removed: gone from the list (back to the starter ideas)', (await page.getByTestId('segment').count()) === 0);
     await ctx.close();

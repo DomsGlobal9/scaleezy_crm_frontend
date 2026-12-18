@@ -57,11 +57,16 @@ async function main() {
     await page.screenshot({ path: path.join(shots, 'settings-overview.png'), fullPage: true });
 
     // Each section opens and the address remembers it.
-    for (const key of ['shop', 'changes', 'prices', 'festivals', 'automatic', 'team']) {
+    for (const key of ['shop', 'changes', 'prices', 'festivals', 'team']) {
       await page.getByTestId(`st-go-${key}`).click();
       await page.getByTestId(`st-section-${key}`).waitFor({ timeout: 10000 });
       check(`section "${key}" opens, and the address says so`, page.url().endsWith(`?section=${key}`));
     }
+    // Automatic messages live in Campaigns → Automatic (the owner's F4, 18 Dec): Settings' row opens them there.
+    await page.getByTestId('st-go-automatic').click();
+    await page.getByTestId('automatic-messages').waitFor({ timeout: 15000 });
+    check('"Automatic messages" opens Campaigns → Automatic, with every automatic message', /\/campaigns\?tab=automatic/.test(page.url()));
+    await page.goto(`${APP}/settings`); await page.getByTestId('st-go-team').waitFor({ timeout: 15000 });
     // Campaigns and wishes are CRM's alone (18 Nov, the owner): no "Messages from CRM" section, no switch.
     check('no "Messages from CRM" section: campaigns and wishes have no switch', (await page.getByTestId('st-go-messages').count()) === 0 && !/Messages from CRM|Campaigns sent from CRM|Wishes sent from CRM/.test(await page.locator('main').innerText()));
     await page.goto(`${APP}/settings?section=messages`);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAddFollowUp } from '../hooks/useWork';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Heart, Loader2, Check, Store } from 'lucide-react';
@@ -17,7 +18,10 @@ import RecordHeader from '../components/common/RecordHeader';
  * shop's name and the pieces only: no menu, no stock counts, nothing about her. No shelves: a piece is
  * found by its photo and the number on its price tag.
  */
-const STEPS = [['ask', 'What they want'], ['show', 'Show them'], ['bring', 'Bring these'], ['how', 'How did it go']];
+/** A day from today, as the shop's calendar says it (YYYY-MM-DD). */
+const dayFromToday = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Each step's name, and the short one a phone shows so the four fit on one row (the owner's rule 5; 18 Dec).
+const STEPS = [['ask', 'What they want', 'Want'], ['show', 'Show them', 'Show'], ['bring', 'Bring these', 'Bring'], ['how', 'How did it go', 'Result']];
 const SWATCH = { Pink: '#e0569b', Orange: '#ee8a3c', Red: '#c62f3a', Gold: '#c9a227', Yellow: '#e8c93b', Green: '#3f9d4e', Blue: '#2f6fd0', Purple: '#7d4bc4', Brown: '#8a5a3b', White: '#f4f1ea', Grey: '#8b8f96', Black: '#1b1b1b', Maroon: '#7a1f33', Beige: '#d8c3a5', Cream: '#efe4c8', Multicolour: 'conic-gradient(#e0569b,#e8c93b,#3f9d4e,#2f6fd0,#e0569b)' };
 const REASONS = [['price', 'Price'], ['colour', 'Colour'], ['fit', 'Fit'], ['fabric', 'Fabric'], ['think', 'Will think']];
 
@@ -35,13 +39,17 @@ export default function SalesVisit() {
   useEffect(() => { if (v?.items?.some(i => i.picked) && step === 'ask' && ask === null) setStep('bring'); }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
   const pieces = usePieces(id, ask, locationId && !v?.locationId ? locationId : undefined, !!v && ask !== null && !!(v.locationId || locationId));
   const finish = useFinishVisit(id);
+  const addFollowUp = useAddFollowUp(visit.data?.customer?.id);
 
   if (visit.isLoading) return <main className="crm-page"><div className="crm-card crm-row crm-muted"><Loader2 size={16} className="animate-spin" /> Loading…</div></main>;
   if (visit.isError) return <main className="crm-page"><div className="crm-card"><LoadFailed what="this visit" error={visit.error} onRetry={() => visit.refetch()} /></div></main>;
   const who = v.customer?.name ?? 'Customer without a phone';
   const picked = v.items.filter(i => i.picked);
-  const done = async () => {
-    try { await finish.mutateAsync(); toast.success(v.customer ? `Saved on ${v.customer.firstName}'s timeline.` : 'Finished.'); navigate('/sales'); }
+  const done = async (follow = null) => {
+    try {
+      // "Follow up?" (the owner's flows, 18 Dec): a yes puts them on To do today on that day.
+      if (follow && v.customer) await addFollowUp.mutateAsync({ body: 'Follow up after their visit', dueOn: dayFromToday(follow === 'week' ? 7 : 1) });
+      await finish.mutateAsync(); toast.success(v.customer ? `Saved on ${v.customer.firstName}'s timeline.` : 'Finished.'); navigate('/sales'); }
     catch (err) { toast.error(err?.message || 'Could not finish. Try again.'); }
   };
   if (v.endedAt) {
@@ -63,9 +71,9 @@ export default function SalesVisit() {
       </div>
 
       <nav className="sv-steps" aria-label="Serving steps">
-        {STEPS.map(([k, l], i) => (
+        {STEPS.map(([k, long, short], i) => (
           <button key={k} type="button" className={`sv-step${step === k ? ' on' : ''}`} aria-current={step === k ? 'step' : undefined} onClick={() => setStep(k)} disabled={(k === 'bring' || k === 'how') && picked.length === 0}>
-            <span>{i + 1}</span>{l}
+            <span>{i + 1}</span><b className="sv-long">{long}</b><b className="sv-short" aria-hidden="true">{short}</b>
           </button>
         ))}
       </nav>
@@ -219,6 +227,7 @@ function Bring({ v, onAdd, onNext }) {
 /** How each went: bought, tried and not for her (why), or did not try. Finishing puts it on her timeline. */
 function How({ v, onFinish, finishing }) {
   const setItem = useSetItem(v.id);
+  const [follow, setFollow] = useState(null);
   const picked = v.items.filter(i => i.picked);
   const put = (i, body) => setItem.mutate({ itemId: i.id, ...body }, { onError: (e) => toast.error(e?.message || 'Could not save that.') });
   const bought = picked.filter(i => i.outcome === 'bought');
@@ -246,7 +255,17 @@ function How({ v, onFinish, finishing }) {
         ))}
       </ul>
       {bought.length > 0 && <p className="sd-small">Bill {bought.length === 1 ? 'it' : 'them'} at the till: {bought.map(i => i.sku ? `Tag ${i.sku}` : i.title).join(', ')}.</p>}
-      <button type="button" className="btn-primary sv-wide" disabled={finishing} onClick={onFinish} data-testid="sv-finish">{finishing ? <Loader2 size={14} className="animate-spin" /> : v.customer ? `Finish and save on ${v.customer.firstName}'s timeline` : 'Finish'}</button>
+      {v.customer && (
+        <div className="sv-follow" data-testid="sv-follow">
+          <span>Follow up?</span>
+          <div className="sd-chips" role="radiogroup" aria-label="Follow up?">
+            {[[null, 'No'], ['tomorrow', 'Tomorrow'], ['week', 'Next week']].map(([k, l]) => (
+              <button key={l} type="button" role="radio" aria-checked={follow === k} className={`sd-chip${follow === k ? ' on' : ''}`} onClick={() => setFollow(k)} data-testid={`sv-follow-${k ?? 'no'}`}>{l}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <button type="button" className="btn-primary sv-wide" disabled={finishing} onClick={() => onFinish(follow)} data-testid="sv-finish">{finishing ? <Loader2 size={14} className="animate-spin" /> : v.customer ? `Finish and save on ${v.customer.firstName}'s timeline` : 'Finish'}</button>
     </section>
   );
 }

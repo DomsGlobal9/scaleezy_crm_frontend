@@ -1,8 +1,14 @@
 /* The record header (the owner's rule 10, 9 Dec): components/common/RecordHeader.jsx. The same layout as
    Inventory's product page: back beside the title; one quiet line with the status pill (a dot, words, never
    capitals), code and kind, amber warnings with their action, "How it works" last; actions to the right. */
-.rh { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; min-width: 0; }
-.rh-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 auto; }
+/* A grid, so the quiet line and the sentence use the full width under the buttons (18 Dec: "How it works" used to
+   wrap onto a line of its own beside a row of buttons). */
+.rh { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; margin-bottom: 16px; min-width: 0; }
+.rh-main { display: contents; }
+.rh-top { grid-column: 1; grid-row: 1; }
+.rh-actions { grid-column: 2; grid-row: 1; }
+.rh-line, .rh-sub { grid-column: 1 / -1; }
+.rh-top .ph-btn-top { margin-left: auto; flex: none; }
 .rh-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .rh-back {
   width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px;
@@ -34,8 +40,9 @@ button.rh-warn:hover, a.rh-warn:hover { border-color: currentColor; }
 
 @media (max-width: 1024px) { .rh-title { font-size: 22px; } }
 @media (max-width: 640px) {
-  .rh { flex-direction: column; align-items: stretch; gap: 12px; }
-  .rh-back { width: 36px; height: 36px; border-radius: 10px; }
+  .rh { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .rh-actions { grid-column: 1; grid-row: auto; }
+  .rh-back { width: 44px; height: 44px; border-radius: 12px; }
   .rh-title { font-size: 20px; }
   .rh-line, .rh-sub { padding-left: 0; }
   .rh-actions { justify-content: flex-start; }
