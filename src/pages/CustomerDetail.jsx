@@ -346,7 +346,8 @@ function Header({ profile: p, numbers: n, back }) {
           {/* Open in Inventory only for a person Inventory knows: CRM's own id is not Inventory's (plan §14). */}
           <MoreActions title={p.name} buttonClass="btn-secondary cp-btn" items={[
             inventoryHref && { key: 'inventory', label: 'Open in Inventory', icon: ExternalLink, href: inventoryHref },
-            isOwner && (inventoryLink || !hasInventory) && { key: 'delete', label: 'Delete customer…', icon: Trash2, danger: true, hint: 'Only the owner sees this.', onClick: () => setDeleting(true), testid: 'delete-open' }
+            // Every customer can be deleted by the owner: through Inventory when it has them, by CRM itself when not (18 Dec).
+            isOwner && { key: 'delete', label: 'Delete customer…', icon: Trash2, danger: true, hint: 'Only the owner sees this.', onClick: () => setDeleting(true), testid: 'delete-open' }
           ]} />
         </>} />
       <div className="cp-reach">

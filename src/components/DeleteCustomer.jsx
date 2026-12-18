@@ -16,8 +16,10 @@ import { useLatest } from '../hooks/useLatest';
  */
 export default function DeleteCustomer({ customerId, onClose }) {
   const { hasInventory } = useAuth();
-  const where = hasInventory ? 'in Inventory and in CRM' : 'in CRM and at the till';
   const preview = useDeletePreview(customerId, true);
+  // A person Inventory never had (made by the till straight in CRM) is deleted by CRM itself (18 Dec).
+  const crmOnly = !hasInventory || preview.data?.inCrm;
+  const where = crmOnly ? 'in CRM and at the till' : 'in Inventory and in CRM';
   const remove = useDeleteCustomer(customerId);
   const navigate = useNavigate();
   const [typed, setTyped] = useState('');
@@ -84,7 +86,7 @@ export default function DeleteCustomer({ customerId, onClose }) {
                 ? <>Their name, phone, email, birthday, anniversary and notes are erased {where}. {p.bills > 0
                     ? `The ${p.bills === 1 ? 'bill stays' : `${p.bills.toLocaleString('en-IN')} bills stay`}, without their name, because the shop keeps bills for GST.`
                     : 'Their points and credit history stays, without their name, for the shop\'s accounts.'} This cannot be undone.</>
-                : <>{p.name} is deleted {hasInventory ? 'from Inventory and CRM' : 'from CRM and the till'}, with their try-ons, door check-ins and look-ups. This cannot be undone.</>}
+                : <>{p.name} is deleted {crmOnly ? 'from CRM and the till' : 'from Inventory and CRM'}, with their try-ons, door check-ins and look-ups. This cannot be undone.</>}
             </p>
             {erase && (p.bills > 0 || p.loyaltyPoints > 0) && (
               <div className="pe-facts">
