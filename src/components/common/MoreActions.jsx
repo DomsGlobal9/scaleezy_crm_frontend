@@ -12,9 +12,10 @@ export const PHONE = '(max-width: 640px), (max-height: 500px)';
  * On a computer they sit in the row as before. On a phone they are one "More · N" button that opens them as big
  * tiles in a sheet from the bottom; a dangerous one is red and last. One action alone is shown as itself.
  *   items: [{ key, label, icon: Icon, onClick, to, href, disabled, hint, danger, testid }]  (href: another app, in a new tab)  (leave out what this person may not do)
+ *   foldAt: when a header has many buttons beside a long name, a wider screen folds too (a media query)
  */
-export default function MoreActions({ items, title = 'More', label = 'More', buttonClass = 'btn-secondary' }) {
-  const phone = useMediaQuery(PHONE);
+export default function MoreActions({ items, title = 'More', label = 'More', buttonClass = 'btn-secondary', foldAt = PHONE }) {
+  const phone = useMediaQuery(foldAt);
   const [open, setOpen] = useState(false);
   const closeRef = useRef(null);
   const list = items.filter(Boolean).sort((a, b) => Number(!!a.danger) - Number(!!b.danger));

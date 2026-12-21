@@ -104,7 +104,6 @@ function Standing({ now, first }) {
  * with no phone, it cannot be turned on, and the box says why instead.
  */
 function Answer({ customerId, hasPhone }) {
-  const { hasInventory } = useAuth();
   const state = useProfileState(customerId);
   const save = useSetOffers(customerId);
   const [choice, setChoice] = useState(null);
@@ -117,7 +116,7 @@ function Answer({ customerId, hasPhone }) {
     return <p className="pe-locked" data-testid="offers-locked">They replied STOP on {formatDay(s.stoppedAt)}, so they get no offers. Only they can start them again, by messaging the shop.</p>;
   }
   if (!hasPhone && !s.agreed) {
-    return <p className="pe-locked" data-testid="offers-locked">There is no phone number for them, so offers cannot be turned on. {hasInventory ? 'Add one in Inventory first.' : 'Add one at the till first.'}</p>;
+    return <p className="pe-locked" data-testid="offers-locked">There is no phone number for them, so offers cannot be turned on. Add it with "Edit details" on their page first.</p>;
   }
   const picked = choice ?? s.agreed;
   const submit = async () => {

@@ -86,3 +86,22 @@
 /* Email when WhatsApp can't reach them (15 Dec) */
 .pe-email-list { margin: 6px 0 8px; padding-left: 18px; display: grid; gap: 2px; font-size: 13px; }
 .pe-note { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .35); font-size: 13px; line-height: 1.45; }
+
+/* Edit details (21 Dec): one form, two columns on a laptop; and the questions it asks in the same pop-up. */
+.cr-dialog.cfm.ed-wide { width: min(600px, 100%); }
+.ed-form { display: grid; gap: 14px; min-width: 0; }
+.ed-form > *, .ed-two > * { min-width: 0; }
+.ed-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.ed .pe-pair { grid-template-columns: 1fr 1fr; }
+.ed .pe-pair .pe-clear { grid-column: 1 / -1; justify-self: start; }
+.ed-offers { margin-top: 14px; align-items: flex-start; }
+.ed-offers small { display: block; margin-top: 2px; color: var(--text-secondary); font-size: 13px; }
+.ed-near { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.ed-near li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ed .fsn-date { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.ed .fsn-date.y { grid-template-columns: 1fr 1.4fr 1fr; }
+.ed .fsn-remove { margin-left: auto; }
+.fs-own { font-style: normal; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--brand-ink); background: rgba(166, 217, 43, .15); }
+.fs-needs { color: var(--accent-warning); font-weight: 600; }
+.fs-add { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+@media (max-width: 640px) { .cr-dialog.cfm.ed-wide { width: 100%; } .ed-two { grid-template-columns: 1fr; } }

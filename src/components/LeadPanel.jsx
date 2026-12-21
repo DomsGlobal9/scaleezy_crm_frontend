@@ -12,6 +12,7 @@ import Select from './common/Select';
 import MoreActions from './common/MoreActions';
 import { PicksSheet } from './NextCards';
 import BookSheet from './BookSheet';
+import { AddNumber } from './EditDetails';
 import { useSendKey } from '../hooks/useLatest';
 
 /**
@@ -169,6 +170,7 @@ export default function LeadPanel({ id, boutique, onBack }) {
               )}
               {/* One main action, the rest behind "More" on a phone (the owner's rule 3, 9 Dec); a computer shows them all. */}
               <div className="lp-acts">
+                {l.customer && !l.customer.phone && <AddNumber customer={l.customer} className="btn-secondary bw-btn" />}
                 {l.customer?.phone && <a className="btn-secondary bw-btn" href={`tel:${l.customer.phone}`} onClick={() => setBox('call')}><Phone size={15} /> Call</a>}
                 <MoreActions title={l.customer?.name || 'This lead'} buttonClass="btn-secondary bw-btn" items={[
                   { key: 'log', label: 'Log a call', icon: PhoneCall, onClick: () => setBox(box === 'call' ? null : 'call'), testid: 'lead-log-call' },

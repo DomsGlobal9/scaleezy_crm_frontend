@@ -41,6 +41,25 @@ export function useSetDates(customerId) {
   });
 }
 
+/** Any detail of theirs (21 Dec). Answers { saved: false, ask } when something is asked first: nothing was saved then. */
+export function useSaveDetails(customerId) {
+  const qc = useQueryClient();
+  const refresh = useRefreshCustomer();
+  return useMutation({
+    mutationFn: async (body) => (await api.put(`/customers/${customerId}/details`, body)).data,
+    onSuccess: (r) => {
+      if (!r.saved) return;
+      refresh(customerId);
+      for (const k of [['dues'], ['week'], ['leads'], ['lead'], ['merges'], ['counterCard']]) qc.invalidateQueries({ queryKey: k });
+    }
+  });
+}
+/** Put two customers side by side on Check duplicates. Merges nothing. */
+export function useCompare() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async (body) => (await api.post('/merges/pair', body)).data, onSuccess: () => qc.invalidateQueries({ queryKey: ['merges'] }) });
+}
+
 /** What deleting them would do. Asked fresh each time the box opens: credit or bills may have changed. */
 export function useDeletePreview(customerId, enabled) {
   return useQuery({

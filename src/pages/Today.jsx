@@ -9,6 +9,7 @@ import { formatRupees } from '../utils/money';
 import { formatDay } from '../utils/dates';
 import { LANGUAGES, messageFor, whatsappLink } from '../utils/messages';
 import LoadFailed from '../components/LoadFailed';
+import { AddNumber } from '../components/EditDetails';
 import { WinbackToday } from '../components/WinbackOffer';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
@@ -125,6 +126,7 @@ const WISH_WHY = {
   off: 'automatic wishes are switched off, so wish them yourself.',
   no_consent: 'automatic wishes go only to those who agreed to offers. They have not, so wish them yourself.',
   stopped: 'they asked for no WhatsApp messages, so wish them yourself.',
+  no_phone: 'there is no number for them. Add it, or wish them when they come in.',
   not_reached: 'the automatic wish did not reach them, so wish them yourself.'
 };
 function reasonOf(item) {
@@ -210,7 +212,8 @@ function Row({ item, rank, shopName, mayAct }) {
         </div>
       </div>
       <div className="tk-acts">
-        {!item.whatsapp.allowed && <span className="tk-nowa" data-testid="no-whatsapp">{NO_WHATSAPP[item.whatsapp.why] ?? 'No WhatsApp'}</span>}
+        {!item.customer.phone && <AddNumber customer={item.customer} className="tk-btn" />}
+        {!item.whatsapp.allowed && item.customer.phone && <span className="tk-nowa" data-testid="no-whatsapp">{NO_WHATSAPP[item.whatsapp.why] ?? 'No WhatsApp'}</span>}
         {item.whatsapp.allowed && <button type="button" className="tk-btn wa" onClick={() => setComposing(v => !v)} aria-expanded={composing}><MessageCircle size={15} /> WhatsApp</button>}
         {item.customer.phone && <a className="tk-btn call" href={`tel:${item.customer.phone}`} onClick={() => setHow('call')}><Phone size={14} /> {item.kind === 'wish' ? 'Call to wish' : 'Call'}</a>}
         {mayAct && <button type="button" className={`tk-btn done${how ? ' ready' : ''}`} onClick={done} disabled={busy}><Check size={15} /> Done</button>}

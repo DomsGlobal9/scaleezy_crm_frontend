@@ -7,6 +7,7 @@ import { formatPhone } from '../utils/phone';
 import { formatDay } from '../utils/dates';
 import LoadFailed from '../components/LoadFailed';
 import RemindOwed from '../components/RemindOwed';
+import { AddNumber } from '../components/EditDetails';
 import { TitleWithHelp } from '../components/common/PageHelp';
 
 /**
@@ -33,7 +34,7 @@ const reminded = (p) => `${p.remindedAt ? formatDay(p.remindedAt) : 'Not yet'}${
 function Acts({ p, mayRemind }) {
   return (
     <div className="mo-acts">
-      {mayRemind && (p.cannotRemind ? <span className="crm-muted mo-cannot">{CANNOT[p.cannotRemind]}</span> : <RemindOwed customerId={p.customerId} name={p.name} />)}
+      {mayRemind && (p.cannotRemind === 'no_phone' ? <AddNumber customer={{ id: p.customerId, name: p.name }} className="btn-secondary cp-btn" /> : p.cannotRemind ? <span className="crm-muted mo-cannot">{CANNOT[p.cannotRemind]}</span> : <RemindOwed customerId={p.customerId} name={p.name} />)}
       <Link className="btn-secondary cp-btn" to={`/customers/${p.customerId}`} aria-label={`Open ${p.name}`}>Open</Link>
     </div>
   );

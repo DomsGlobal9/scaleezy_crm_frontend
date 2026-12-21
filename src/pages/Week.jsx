@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { usePermission } from '../hooks/usePermission';
 import { formatRupees } from '../utils/money';
 import LoadFailed from '../components/LoadFailed';
+import { AddNumber } from '../components/EditDetails';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
 /**
@@ -170,7 +171,7 @@ function Wishes({ wishes, today }) {
         {shown.map(w => (
           <li key={`${w.customerId}-${w.what}`} data-testid="wish" data-state={w.state}>
             <div><Link to={`/customers/${w.customerId}`}><b>{w.name}</b></Link> <span>· {WISH[w.what]}</span></div>
-            <span>{wishWords(w, today)}</span>
+            <span>{wishWords(w, today)}{w.state === 'byhand' && w.why === 'no_phone' && <> · <AddNumber customer={{ id: w.customerId, name: w.name }} className="si-link" /></>}</span>
           </li>
         ))}
         {wishes.length > 5 && (

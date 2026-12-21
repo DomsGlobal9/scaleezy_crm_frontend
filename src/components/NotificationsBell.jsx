@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, CalendarCheck2, DoorOpen, Users, Inbox, Star, X } from 'lucide-react';
+import { Bell, CalendarCheck2, DoorOpen, Users, Inbox, PartyPopper, Star, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLeads } from '../hooks/useBookings';
 import { useReviewStats } from '../hooks/useReviews';
@@ -76,6 +76,12 @@ export default function NotificationsBell() {
                   <Link to="/reviews" className="tb-note" onClick={close}>
                     <span className="tb-i" aria-hidden="true"><Star size={16} /></span>
                     <span><b>{plural(reviews, 'review or feedback', 'reviews and feedback')} waiting</b><small>A reply, or a look at what an unhappy customer said</small></span>
+                  </Link>
+                )}
+                {d.festivals?.count > 0 && (
+                  <Link to="/festivals" className="tb-note" onClick={close}>
+                    <span className="tb-i" aria-hidden="true"><PartyPopper size={16} /></span>
+                    <span><b>{plural(d.festivals.count, 'festival needs', 'festivals need')} a date</b><small>{d.festivals.items.map(f => `${f.name}, ${f.year}`).join(' · ')}</small></span>
                   </Link>
                 )}
                 {d.duplicates?.count > 0 && (

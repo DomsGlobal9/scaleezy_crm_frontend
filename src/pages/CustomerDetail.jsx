@@ -5,7 +5,7 @@ import { backWords } from '../utils/backTo';
 import {
   ArrowLeft, Loader2, IndianRupee, Undo2, Star, Wallet, DoorOpen, Eye, MessageCircle, NotebookPen,
   CircleCheck, CircleAlert, CircleSlash, ExternalLink, UserX, ShieldOff, CalendarClock, ShieldCheck, ChevronRight,
-  Phone, Mail, MapPin, Cake, Heart, Receipt, Trash2,
+  Phone, Mail, MapPin, Cake, Heart, Receipt, Trash2, Pencil,
   Scissors
 } from 'lucide-react';
 import { useCounterCard } from '../hooks/useCounter';
@@ -22,6 +22,7 @@ import ConsentRecord from '../components/ConsentRecord';
 import WhatTheyWear, { readStore } from '../components/WhatTheyWear';
 import FestivalBuying from '../components/FestivalBuying';
 import DatesEditor from '../components/DatesEditor';
+import EditDetails, { AddNumber } from '../components/EditDetails';
 import DeleteCustomer from '../components/DeleteCustomer';
 import SendOne from '../components/SendOne';
 import { useOneStatus } from '../hooks/useMessages';
@@ -333,6 +334,9 @@ function Header({ profile: p, numbers: n, back }) {
   const inventoryLink = (p.links ?? []).find(l => l.source === 'inventory');
   const inventoryHref = inventoryLink ? `${INVENTORY_URL}/customers/${encodeURIComponent(inventoryLink.externalId)}` : null;
   const editable = (!!inventoryLink || !hasInventory) && can('crm:customer:update');
+  // Their details (21 Dec) are CRM's to change for everyone but the counter's own walk-in record, which is not a person.
+  const mayEdit = can('crm:customer:update') && p.customerType !== 'WALK_IN';
+  const [editing, setEditing] = useState(false);
 
   return (
     <section className="crm-card cp-head" data-testid="profile">
@@ -344,21 +348,23 @@ function Header({ profile: p, numbers: n, back }) {
         actions={<>
           {mayMessage && <button type="button" className="btn-primary cp-btn" onClick={() => setMessaging(true)} data-testid="message-one"><MessageCircle size={14} /> Message</button>}
           {/* Open in Inventory only for a person Inventory knows: CRM's own id is not Inventory's (plan §14). */}
-          <MoreActions title={p.name} buttonClass="btn-secondary cp-btn" items={[
+          <MoreActions title={p.name} buttonClass="btn-secondary cp-btn" foldAt="(max-width: 1024px), (max-height: 500px)" items={[
+            mayEdit && { key: 'edit', label: 'Edit details', icon: Pencil, onClick: () => setEditing(true), testid: 'edit-open' },
             inventoryHref && { key: 'inventory', label: 'Open in Inventory', icon: ExternalLink, href: inventoryHref },
             // Every customer can be deleted by the owner: through Inventory when it has them, by CRM itself when not (18 Dec).
             isOwner && { key: 'delete', label: 'Delete customer…', icon: Trash2, danger: true, hint: 'Only the owner sees this.', onClick: () => setDeleting(true), testid: 'delete-open' }
           ]} />
         </>} />
       <div className="cp-reach">
-        <Reach icon={Phone} label="Phone">{p.phone ? formatPhone(p.phone) : null}</Reach>
-        <Reach icon={Mail} label="Email">{p.email && <>{p.email}<EmailUse use={p.emailUse} /></>}</Reach>
-        <Reach icon={MapPin} label="Address">{address ? `${address}${moreAddresses ? ` (+${moreAddresses} more)` : ''}` : null}</Reach>
+        <Reach icon={Phone} label="Phone">{p.phone ? formatPhone(p.phone) : mayEdit ? <>No number <AddNumber customer={p} /></> : null}</Reach>
+        <Reach icon={Mail} label="Email">{p.email ? <>{p.email}<EmailUse use={p.emailUse} /></> : mayEdit ? <>Email <button type="button" className="pe-chg" onClick={() => setEditing(true)} aria-label="Add email">Add</button></> : null}</Reach>
+        <Reach icon={MapPin} label="Address">{address ? `${address}${moreAddresses ? ` (+${moreAddresses} more)` : ''}` : mayEdit ? <>Address <button type="button" className="pe-chg" onClick={() => setEditing(true)} aria-label="Add address">Add</button></> : null}</Reach>
         <DateReach icon={Cake} label="Birthday" value={dayOfYear(p.birthday)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />
         <DateReach icon={Heart} label="Anniversary" value={dayOfYear(p.anniversary)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />
         <Reach icon={Receipt} label="GSTIN">{p.gstNumber}</Reach>
       </div>
       {editingDates && <DatesEditor customerId={p.id} birthday={p.birthday} anniversary={p.anniversary} onClose={() => setEditingDates(false)} />}
+      {editing && <EditDetails customer={p} onClose={() => setEditing(false)} />}
       {deleting && <DeleteCustomer customerId={p.id} onClose={() => setDeleting(false)} />}
       {messaging && <SendOne customerId={p.id} name={p.name} onClose={() => setMessaging(false)} />}
       <VisitsLine v={n.visits} name={p.name} />

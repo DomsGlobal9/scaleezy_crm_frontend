@@ -178,7 +178,7 @@ export const PAGES = {
     title: 'How a customer page works',
     lede: 'One customer: open it before you talk to them.',
     steps: [
-      ['Who they are', "Name, phone, what they've spent, last visit, and what they agreed to receive."],
+      ['Who they are', "Name, phone, what they've spent, last visit, and what they agreed to receive. \"Edit details\" changes or adds any of it."],
       ['What they like', 'What they wear, their festivals and everything that happened, in tabs. Pieces they saved show beside them.'],
       ["What's next", 'Follow-ups and notes, beside the tabs (their own tab on a phone).']
     ],
@@ -225,7 +225,7 @@ export const PAGES = {
     title: 'How Festivals works',
     lede: 'Which festivals count, and their dates.',
     steps: [
-      ['Choose the festivals', 'The ones your customers buy for.'],
+      ['Choose the festivals', 'The ones your customers buy for. Yours is missing? The owner presses "Add a festival".'],
       ['Check the dates', 'Dasara, Diwali, Ugadi and Ramzan move with the moon. Their dates are built in, and the owner can correct one.'],
       ['See it on customers', 'A customer\'s page says "buys for Diwali".']
     ],

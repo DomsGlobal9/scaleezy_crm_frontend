@@ -67,7 +67,7 @@ export default function AddCustomerSheet({ onClose }) {
           )}
           {taken && (
             <div className="sd-near" role="status" data-testid="add-taken">
-              <div className="sd-near-row"><span><b>This number is {taken.name}'s.</b> Their name stays {taken.name}; if {name.trim() || 'the new name'} is right, change it on their page.</span>
+              <div className="sd-near-row"><span><b>This number is {taken.name}'s.</b> Their name stays {taken.name}; if {name.trim() || 'the new name'} is right, change it with "Edit details" on their page.</span>
                 <button type="button" className="btn-primary" onClick={() => navigate(`/customers/${taken.id}`)} data-testid="add-taken-open">Open {taken.name}</button></div>
             </div>
           )}

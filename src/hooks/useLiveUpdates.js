@@ -23,7 +23,7 @@ export const TOPIC_KEYS = {
   reviews: [['reviews'], ['customer'], ['notifications']],
   messages: [['messages'], ['week'], ['customer'], ['today']],
   segments: [['segments'], ['segment'], ['segmentChoices']],
-  settings: [['shop'], ['festivals'], ['staff'], ['door-qr']]
+  settings: [['shop'], ['festivals'], ['notifications'], ['staff'], ['door-qr']]
 };
 const EVERYTHING = Object.keys(TOPIC_KEYS);
 const FALLBACK_MS = 60_000;

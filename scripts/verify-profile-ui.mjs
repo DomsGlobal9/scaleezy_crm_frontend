@@ -141,7 +141,7 @@ async function main() {
     await page.goto(`${APP}/customers/${id(nophone)}`);
     await page.getByTestId('consent').click();
     await locked.waitFor({ timeout: 15000 });
-    check('no phone: why, and nothing to choose', /There is no phone number for them, so offers cannot be turned on\. Add one in Inventory first\./.test(await locked.innerText()), await locked.innerText());
+    check('no phone: why, and nothing to choose', /There is no phone number for them, so offers cannot be turned on\. Add it with "Edit details" on their page first\./.test(await locked.innerText()), await locked.innerText());
     await page.keyboard.press('Escape');
 
     console.log('\n3. Delete (the owner)');

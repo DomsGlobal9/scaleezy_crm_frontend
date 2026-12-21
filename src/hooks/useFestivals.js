@@ -16,10 +16,20 @@ function useChange(message) {
     onSuccess: (data) => {
       qc.setQueryData(['festivals'], data);
       qc.invalidateQueries({ queryKey: ['counterCard'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       if (message) toast.success(message);
     }
   };
 }
+/** The shop's own festival: added (no key) or changed; removed. */
+export const useSaveFestival = () => useMutation({
+  mutationFn: async ({ key, ...body }) => (await (key ? api.put(`/festivals/own/${key}`, body) : api.post('/festivals/own', body))).data,
+  ...useChange('Festival saved')
+});
+export const useRemoveFestival = () => useMutation({
+  mutationFn: async (key) => (await api.delete(`/festivals/own/${key}`)).data,
+  ...useChange('Festival removed')
+});
 export const useSetFestivalOn = () => useMutation({
   mutationFn: async ({ key, on }) => (await api.put(`/festivals/${key}`, { on })).data,
   ...useChange(null)

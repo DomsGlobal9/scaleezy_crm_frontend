@@ -17,7 +17,11 @@ const split = (mmdd) => {
   return m ? { day: String(Number(m[2])), month: String(Number(m[1])) } : { day: '', month: '' };
 };
 
-function DayMonth({ label, value, onChange, bad }) {
+/** "08-14" as { day, month } for the two pickers, and back (null when empty). */
+export const toDayMonth = split;
+export const fromDayMonth = (v) => (v.day && v.month ? `${pad(v.month)}-${pad(v.day)}` : null);
+
+export function DayMonth({ label, value, onChange, bad }) {
   return (
     <div className="pe-field" role="group" aria-label={label}>
       <span>{label}</span>

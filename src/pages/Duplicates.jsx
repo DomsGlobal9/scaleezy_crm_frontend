@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, GitMerge, ShieldOff, Undo2, CheckCircle2 } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useMergeAction, useMerges } from '../hooks/useWork';
@@ -24,6 +24,7 @@ const REASON = {
   same_email_other_phone: 'Same email, different phone numbers. Often one person who changed their number.',
   same_name_one_digit: 'Same name, and phone numbers one digit apart. Probably a mistyped digit, so check before merging.',
   same_email: 'Same email. Often one person, added twice.',
+  typed_number: 'Someone typed this customer\'s number on the other one\'s page. Compare the names and bills before merging.',
   online_order_phone: 'An online order was typed with this phone number. Often the same person, so check the name and address before joining.'
 };
 /** Something that tells this record from the other, when their names are the same: its code, else its phone, else its bills. */
@@ -36,6 +37,8 @@ export default function Duplicates() {
   const [tab, setTab] = useState('open');
   const allowed = can('crm:customer:merge');
   const list = useMerges(tab, allowed);
+  // Sent here to compare two (?pair=…, from Edit details): that pair first.
+  const [params] = useSearchParams();
 
   if (!allowed) {
     return (
@@ -47,7 +50,8 @@ export default function Duplicates() {
     );
   }
 
-  const items = list.data?.suggestions ?? [];
+  const wanted = params.get('pair');
+  const items = [...(list.data?.suggestions ?? [])].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
 
   return (
     <main className="crm-page">
