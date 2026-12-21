@@ -53,7 +53,13 @@ const SCREENS = [
   ['door-qr', `/door-qr?locationId=${store}`]
 ];
 /** [name, route, how to open it] — only buttons that open a popup; nothing in a popup is ever pressed. */
+const behindMore = async (p, id) => { if (!await p.getByTestId(id).first().isVisible().catch(() => false)) await p.getByTestId('more-open').first().click(); await p.getByTestId(id).first().click(); };
 const POPUPS = [
+  ['edit-details', `/customers/${customer}`, p => behindMore(p, 'edit-open')],
+  ['download', '/customers', p => behindMore(p, 'download-open')],
+  ['add-festival', '/festivals', async p => p.getByTestId('festival-add').click()],
+  ['templates', '/campaigns/new', async p => { await p.getByTestId('start-from-template').click(); await p.getByTestId('template-edit').first().click(); }],
+  ...(lead ? [['lead-remove', `/leads?view=&lead=${lead}`, p => behindMore(p, 'lead-remove')]] : []),
   ['filters', '/customers', async p => p.getByTestId('filters-open').click()],
   ['message-one', `/customers/${agreed}`, async p => p.getByTestId('message-one').click()],
   ['consent', `/customers/${customer}`, async p => p.getByTestId('consent').click()],

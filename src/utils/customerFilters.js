@@ -75,6 +75,7 @@ export function chipsOf(rules) {
   if (rules.place) add('Place', rules.place, ['place']);
   if (rules.groups) add('Group', rules.groups.join(' or '), ['groups']);
   if (rules.hasPoints) add('Has', 'Points', ['hasPoints']);
+  if (rules.noPhone) add('Phone', 'No phone number', ['noPhone']);
   if (rules.hasCredit) add('Has', 'Store credit', ['hasCredit']);
   return out;
 }

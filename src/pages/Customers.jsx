@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, UserPlus } from 'lucide-react';
+import { Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, Download, UserPlus } from 'lucide-react';
 import MoreActions from '../components/common/MoreActions';
 import AddCustomerSheet from '../components/AddCustomerSheet';
+import DownloadCustomers from '../components/DownloadCustomers';
 import { INVENTORY_URL } from '../lib/config';
 import { useShop } from '../hooks/useShop';
 import { useCustomerOverview, useCustomers } from '../hooks/useCustomers';
@@ -21,7 +22,8 @@ import { TitleWithHelp } from '../components/common/PageHelp';
  */
 export default function Customers() {
   const [adding, setAdding] = useState(false);
-  const { can } = usePermission();
+  const [downloading, setDownloading] = useState(false);
+  const { can, isOwner } = usePermission();
   const mayMerge = can('crm:customer:merge');
   const mayAdd = can('crm:customer:create');
   const merges = useMerges('open', mayMerge);
@@ -119,12 +121,14 @@ export default function Customers() {
               apps: Inventory's checks the file first and adds nobody without a tick. */}
           {mayAdd && <button type="button" className="btn-primary" onClick={() => setAdding(true)} data-testid="add-customer-open"><UserPlus size={15} aria-hidden="true" /> Add customer</button>}
           <MoreActions title="More for customers" items={[
-            mayAdd && { key: 'import', label: 'Import customers', icon: Upload, href: `${INVENTORY_URL}/customers?import=1`, testid: 'import-customers' },
+            mayAdd && { key: 'import', label: 'Import', hint: 'Opens Inventory', icon: Upload, href: `${INVENTORY_URL}/customers?import=1`, testid: 'import-customers' },
+            isOwner && total > 0 && { key: 'download', label: filtered || search ? 'Download these' : 'Download', icon: Download, onClick: () => setDownloading(true), testid: 'download-open' },
             mayMerge && { key: 'dupes', label: openPairs > 0 ? `Check duplicates · ${openPairs}` : 'Check duplicates', icon: GitMerge, to: '/duplicates', testid: 'check-duplicates' }
           ]} />
         </div>
       </div>
 
+      {downloading && <DownloadCustomers total={total} filtered={filtered || !!search} query={{ search, rules: Object.keys(rules).length ? JSON.stringify(rules) : '', sort }} onClose={() => setDownloading(false)} />}
       {overview.data?.show && !filtered && !search && <Overview data={overview.data} onPick={setRules} />}
 
       <div className="cf-bar">

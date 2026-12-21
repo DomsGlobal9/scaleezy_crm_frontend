@@ -137,9 +137,11 @@ async function main() {
 
     const m = await as(browser, 'owner', { width: 390, height: 844 }, 'dark');
     await m.page.route('**/api/v1/today/list**', async route => {
-      const res = await route.fetch(); const body = await res.json();
+      // The page may be closing while this is still on its way: then there is nobody to answer.
+    const res = await route.fetch().catch(() => null); if (!res) return;
+    const body = await res.json();
       body.data.items = [{ key: 'wish|0', kind: 'wish', ref: 'wish:birthday:x', followUpId: null, customer: { id: kavya, name: 'Rama D', firstName: 'Rama', phone: null, groups: [], language: 'en' }, facts: { what: 'birthday', why: 'no_phone' }, whatsapp: { allowed: false, why: 'no_phone' }, context: { spend: null, colours: [], consent: {} } }, ...body.data.items.filter(i => i.kind !== 'wish').slice(0, 1)];
-      await route.fulfill({ response: res, json: body });
+      await route.fulfill({ response: res, json: body }).catch(() => {});
     });
     await m.page.goto(`${APP}/today`);
     const row = m.page.getByTestId('talk-row').filter({ hasText: 'Rama D' });

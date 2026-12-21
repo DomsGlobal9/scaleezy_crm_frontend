@@ -8,8 +8,9 @@
 
 @keyframes sheet-up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
 
-/* The buttons at the end of a popup stay in view while what is above them scrolls (every size). */
-.cr-dialog > .pe-btns:last-child {
+/* The buttons at the end of a popup stay in view while what is above them scrolls (every size; in a form too, 21 Dec: Save was below
+   the screen on a small phone). */
+.cr-dialog > .pe-btns:last-child, .cr-dialog > .ed-form > .pe-btns:last-child {
   position: sticky; bottom: calc(-1 * clamp(16px, 3vw, 24px)); z-index: 1;
   margin: 0 calc(-1 * clamp(16px, 3vw, 24px)) calc(-1 * clamp(16px, 3vw, 24px));
   padding: 12px clamp(16px, 3vw, 24px) clamp(16px, 3vw, 24px);
@@ -24,7 +25,7 @@
     padding-bottom: calc(clamp(16px, 3vw, 24px) + env(safe-area-inset-bottom));
     animation: sheet-up .18s ease-out;
   }
-  .cr-dialog > .pe-btns:last-child { padding-bottom: calc(clamp(16px, 3vw, 24px) + env(safe-area-inset-bottom)); }
+  .cr-dialog > .pe-btns:last-child, .cr-dialog > .ed-form > .pe-btns:last-child { padding-bottom: calc(clamp(16px, 3vw, 24px) + env(safe-area-inset-bottom)); }
 
   /* Filters and Settings panels: from the side on a computer, from the bottom on a phone. */
   .cf-backdrop, .sh-backdrop { align-items: flex-end; justify-content: stretch; padding-top: 24px; }

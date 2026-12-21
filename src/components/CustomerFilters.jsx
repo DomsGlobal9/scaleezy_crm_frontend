@@ -124,8 +124,9 @@ export default function CustomerFilters({ rules, search, onApply, onClose }) {
             </Group>
           )}
 
-          {(has(c?.groups) || f.birthday || f.anniversary || f.points || f.credit || f.agreed) && (
+          {(
             <Group title="More">
+              <Row label="Phone"><Chip on={!!draft.noPhone} onClick={() => flag('noPhone')}>No phone number</Chip></Row>
               {has(c?.groups) && <Row label="Customer group"><Pick label="Any group" options={c.groups} chosen={draft.groups} onChange={(v) => set('groups', v)} wide /></Row>}
               {(f.birthday || f.anniversary) && (
                 <Row label="Dates">

@@ -22,12 +22,15 @@ const called = (c) => `${c.name}${c.code ? `, ${c.code}` : ''}`;
 
 export default function EditDetails({ customer: p, only, onClose }) {
   const phoneOnly = only === 'phone';
+  // Only the name and the number: a lead (only="who"), where the rest of their details are not at hand to show.
+  const whoOnly = only === 'who';
   const save = useSaveDetails(p.id);
   const [was] = useState(() => ({
     name: p.name ?? '', phone: p.phone ? formatPhone(p.phone) : '', email: p.email ?? '', birthday: p.birthday ?? null, anniversary: p.anniversary ?? null,
     companyName: p.companyName ?? '', gstNumber: p.gstNumber ?? '', address: (p.addresses ?? []).find(isPlain)?.line ?? ''
   }));
-  const savedAddresses = (p.addresses ?? []).filter(a => !isPlain(a)).length;
+  const savedAddresses = (p.addresses ?? []).filter(a => !isPlain(a) && a.kind !== 'billing').length;
+  const billing = (p.addresses ?? []).find(a => a.kind === 'billing')?.line;
   const [f, setF] = useState(() => ({ ...was, birthday: toDayMonth(was.birthday), anniversary: toDayMonth(was.anniversary) }));
   const [error, setError] = useState(null);
   const [ask, setAsk] = useState(null);
@@ -47,8 +50,8 @@ export default function EditDetails({ customer: p, only, onClose }) {
   const set = (k) => (e) => { setF(x => ({ ...x, [k]: e.target.value })); setError(null); if (k === 'phone') answered.current = {}; };
   const change = () => {
     const out = {};
-    for (const k of phoneOnly ? ['phone'] : ['name', 'phone', 'email', 'companyName', 'gstNumber', 'address']) if (f[k].trim() !== was[k]) out[k] = f[k].trim();
-    if (!phoneOnly) for (const k of ['birthday', 'anniversary']) {
+    for (const k of phoneOnly ? ['phone'] : whoOnly ? ['name', 'phone'] : ['name', 'phone', 'email', 'companyName', 'gstNumber', 'address']) if (f[k].trim() !== was[k]) out[k] = f[k].trim();
+    if (!phoneOnly && !whoOnly) for (const k of ['birthday', 'anniversary']) {
       if (!!f[k].day !== !!f[k].month) throw new Error(`Choose both the day and the month of the ${k}, or press Clear.`);
       const next = fromDayMonth(f[k]);
       if (next !== was[k]) out[k] = next;
@@ -78,7 +81,7 @@ export default function EditDetails({ customer: p, only, onClose }) {
     : phoneOnly ? `Add ${p.name}'s number` : `Edit ${p.name}`;
   return createPortal(
     <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) closing.current(); }}>
-      <div className={`cr-dialog cfm ed${phoneOnly || ask ? '' : ' ed-wide'}`} role="dialog" aria-modal="true" aria-labelledby="ed-title" data-testid="edit-details" data-ask={ask?.kind}>
+      <div className={`cr-dialog cfm ed${phoneOnly || whoOnly || ask ? '' : ' ed-wide'}`} role="dialog" aria-modal="true" aria-labelledby="ed-title" data-testid="edit-details" data-ask={ask?.kind}>
         <header className="cr-head">
           <div style={{ minWidth: 0 }}><h2 id="ed-title">{title}</h2></div>
           <button type="button" className="crm-iconbtn" onClick={() => closing.current()} aria-label="Close"><X size={18} /></button>
@@ -103,18 +106,19 @@ export default function EditDetails({ customer: p, only, onClose }) {
           ) : (
             <form className="ed-form" onSubmit={submit} noValidate>
               {!phoneOnly && <label className="pe-field"><span>Name</span><input ref={first} className="input-field" value={f.name} onChange={set('name')} maxLength={200} autoComplete="off" data-testid="ed-name" /></label>}
-              <div className={phoneOnly ? '' : 'ed-two'}>
+              <div className={phoneOnly || whoOnly ? '' : 'ed-two'}>
                 <label className="pe-field"><span>Mobile number</span><input id="ed-phone" ref={phoneOnly ? first : undefined} className="input-field" value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" maxLength={24} data-testid="ed-phone" /></label>
-                {!phoneOnly && <label className="pe-field"><span>Email</span><input className="input-field" type="email" value={f.email} onChange={set('email')} maxLength={200} autoComplete="off" data-testid="ed-email" /></label>}
+                {!phoneOnly && !whoOnly && <label className="pe-field"><span>Email</span><input className="input-field" type="email" value={f.email} onChange={set('email')} maxLength={200} autoComplete="off" data-testid="ed-email" /></label>}
               </div>
-              {!phoneOnly && (
+              {!phoneOnly && !whoOnly && (
                 <>
                   <div className="ed-two">
                     <DayMonth label="Birthday" value={f.birthday} onChange={(v) => { setF(x => ({ ...x, birthday: v })); setError(null); }} />
                     <DayMonth label="Anniversary" value={f.anniversary} onChange={(v) => { setF(x => ({ ...x, anniversary: v })); setError(null); }} />
                   </div>
                   <label className="pe-field"><span>Address</span><textarea className="ms-area" rows={2} value={f.address} onChange={set('address')} maxLength={500} data-testid="ed-address" />
-                    {savedAddresses > 0 && <small className="pe-hint">{savedAddresses === 1 ? 'The address saved with their online order stays as it is.' : `The ${savedAddresses} addresses saved with their online orders stay as they are.`}</small>}</label>
+                    {savedAddresses > 0 && <small className="pe-hint">{savedAddresses === 1 ? 'The address saved with their online order stays as it is.' : `The ${savedAddresses} addresses saved with their online orders stay as they are.`}</small>}
+                    {billing && <small className="pe-hint">Their billing address stays as it is: {billing}</small>}</label>
                   <div className="ed-two">
                     <label className="pe-field"><span>Company (for a business)</span><input className="input-field" value={f.companyName} onChange={set('companyName')} maxLength={120} autoComplete="off" data-testid="ed-company" /></label>
                     <label className="pe-field"><span>GST number (for a business)</span><input className="input-field" value={f.gstNumber} onChange={set('gstNumber')} maxLength={20} autoComplete="off" data-testid="ed-gst" /></label>
@@ -173,10 +177,10 @@ function Near({ ask, busy, onRight, onAgain, onGo }) {
 }
 
 /** "Add number", wherever a missing number stops somebody: the customer's page, a wish, money owed, a lead. */
-export function AddNumber({ customer, className = 'pe-chg', label = 'Add number' }) {
+export function AddNumber({ customer, className = 'pe-chg', label = 'Add number', fallback = null }) {
   const { can } = usePermission();
   const [open, setOpen] = useState(false);
-  if (!can('crm:customer:update')) return null;
+  if (!can('crm:customer:update')) return fallback;
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)} aria-label={`${label}: ${customer.name}`} data-testid="add-number">{label}</button>

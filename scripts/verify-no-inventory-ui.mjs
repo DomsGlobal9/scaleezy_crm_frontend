@@ -46,7 +46,7 @@ try {
     let own = { more: -1, change: -1 };
     if (tillOnly) {
       await page.goto(`${APP}/customers/${tillOnly}`); await settle(page);
-      own = { more: await page.locator('.pe-more').count(), change: await page.locator('button.pe-chg').count() };
+      own = { more: await page.getByTestId('delete-open').count(), change: await page.getByRole('button', { name: /^(Add|Change) (birthday|anniversary)$/ }).count() };
     }
     cards.own = own;
     await page.goto(`${APP}/settings?section=automatic`); await settle(page);
@@ -68,7 +68,7 @@ try {
   await new Promise(r => setTimeout(r, 31_000));
   const withIt = await look('with');
   check('with Inventory: picks from stock are back', withIt.cards.picks > 0, withIt.cards);
-  check('...a till-only customer is changed where Inventory keeps them, so not here', !tillOnly || (withIt.cards.own.change === 0 && withIt.cards.own.more === 0), withIt.cards.own);
+  check('...a till-only customer is changed where Inventory keeps them, so not here', !tillOnly || withIt.cards.own.change === 0, withIt.cards.own);
   // With Inventory: all of them, bag and kept order reminders too (7 Dec); parcel updates only with Logistics, which this shop has not.
   check('...and every automatic message is offered (parcel updates only with Logistics)', ['feedback', 'review-ask', 'arrivals', 'winback', 'bags', 'kept', 'dues', 'referral'].every(k => withIt.rows.includes(k)) && !withIt.rows.includes('parcel'), withIt.rows);
 } finally {

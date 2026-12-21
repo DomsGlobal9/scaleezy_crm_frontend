@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { Loader2, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';
-import { useAddFollowUp, useAddNote, useFollowUpDone, useFollowUps, useNotes, useStaff } from '../hooks/useWork';
+import { useAddFollowUp, useAddNote, useChangeFollowUp, useChangeNote, useDeleteFollowUp, useDeleteNote, useFollowUpDone, useFollowUps, useNotes, useStaff } from '../hooks/useWork';
+import ConfirmDialog from './common/ConfirmDialog';
 import { addDays, dayWords, localToday } from '../utils/days';
 import Select from './common/Select';
 import FollowUpTag from './FollowUpTag';
@@ -11,7 +12,7 @@ import FollowUpTag from './FollowUpTag';
 /**
  * The customer page's follow-ups and notes (approved mockup, 27 Oct; shorter, 28 Oct): open
  * follow-ups as swing tags, adding one (what, when, who) from "Add", the last few done, and notes
- * from "Write". Notes cannot be changed once saved. Beside the tabs on a laptop; a tab on a phone.
+ * from "Write". Whoever wrote one (or the owner) can correct or delete it (21 Dec). Beside the tabs on a laptop; a tab on a phone.
  */
 const WHEN = [
   { key: 'today', label: 'Today', days: 0 },
@@ -35,6 +36,13 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
   const askedAt = params.get('followup');
   useEffect(() => { if (askedAt) setAdding(true); }, [askedAt]);
   const [writing, setWriting] = useState(false);
+  // The one open for changing (its id), and what is being asked about: { kind: 'note' | 'followup', id, body }.
+  const [editing, setEditing] = useState(null);
+  const [all, setAll] = useState(false);
+  const [asking, setAsking] = useState(null);
+  const deleteNote = useDeleteNote();
+  const deleteFollowUp = useDeleteFollowUp();
+  const remove = asking?.kind === 'note' ? deleteNote : deleteFollowUp;
   const open = followUps.data?.open ?? [];
   // Nothing either way: one short card with both buttons, not two cards saying "nothing" (18 Dec: the owner found the
   // customer page's side column ran far below the page, "like an A4 sheet").
@@ -72,22 +80,26 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
             {open.length === 0 && !adding && <p className="crm-muted wk-none">Nothing to do for them.</p>}
             {open.length > 0 && (
               <div className="fu-list">
-                {open.map(f => (
-                  <FollowUpTag key={f.id} followUp={f} today={today} canAct={canWrite} busy={done.isPending}
-                    onDone={() => done.mutate({ id: f.id, done: true })} />
+                {open.map(f => (editing === f.id
+                  ? <FollowUpForm key={f.id} customerId={customerId} followUp={f} today={today} me={user} staff={staff.data ?? []} onClose={() => setEditing(null)} />
+                  : <FollowUpTag key={f.id} followUp={f} today={today} canAct={canWrite} busy={done.isPending}
+                    onDone={() => done.mutate({ id: f.id, done: true })}
+                    onEdit={canWrite && f.mayEdit ? () => setEditing(f.id) : undefined}
+                    onDelete={canWrite && f.mayDelete ? () => setAsking({ kind: 'followup', id: f.id, body: f.body }) : undefined} />
                 ))}
               </div>
             )}
           </>
         )}
-        {canWrite && adding && <AddFollowUp customerId={customerId} today={today} me={user} staff={staff.data ?? []} onClose={() => setAdding(false)} />}
+        {canWrite && adding && <FollowUpForm customerId={customerId} today={today} me={user} staff={staff.data ?? []} onClose={() => setAdding(false)} />}
         {(followUps.data?.recentlyDone ?? []).length > 0 && (
           <details className="wk-done">
             <summary>Done lately ({followUps.data.recentlyDone.length})</summary>
             <div className="fu-list">
               {followUps.data.recentlyDone.map(f => (
                 <FollowUpTag key={f.id} followUp={f} today={today} canAct={canWrite} busy={done.isPending}
-                  onUndo={() => done.mutate({ id: f.id, done: false })} />
+                  onUndo={() => done.mutate({ id: f.id, done: false })}
+                  onDelete={canWrite && f.mayDelete ? () => setAsking({ kind: 'followup', id: f.id, body: f.body }) : undefined} />
               ))}
             </div>
           </details>
@@ -103,26 +115,72 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
         <div className="wk-notes" data-testid="notes">
           {notes.isLoading && <p className="crm-muted"><Loader2 size={14} className="animate-spin" /> Loading…</p>}
           {notes.isError && <p className="crm-muted wk-none" role="alert" data-testid="notes-error">Notes could not be loaded. <button type="button" className="si-link" onClick={() => notes.refetch()}>Try again</button></p>}
-          {(notes.data ?? []).slice(0, 5).map(n => (
-            <div key={n.id} className="wk-note" data-testid="note">
-              <p>{n.body}</p>
-              <span className="crm-muted">{[n.byName, new Date(n.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })].filter(Boolean).join(', ')}</span>
-            </div>
-          ))}
+          {(notes.data ?? []).slice(0, all ? undefined : 5).map(n => (editing === n.id
+            ? <EditNote key={n.id} note={n} onClose={() => setEditing(null)} />
+            : (
+              <div key={n.id} className="wk-note" data-testid="note">
+                <p>{n.body}</p>
+                <span className="crm-muted">{[n.byName, dayShort(n.at)].filter(Boolean).join(', ')}
+                  {n.editedAt && <span data-testid="note-edited"> · edited {dayShort(n.editedAt)}{n.editedBy && n.editedBy !== n.byName ? ` by ${n.editedBy}` : ''}</span>}</span>
+                {canWrite && n.mine && (
+                  <span className="wk-links">
+                    <button type="button" className="si-link" onClick={() => setEditing(n.id)} aria-label={`Edit note: ${n.body.slice(0, 60)}`} data-testid="note-edit">Edit</button>
+                    <button type="button" className="si-link" onClick={() => setAsking({ kind: 'note', id: n.id, body: n.body })} aria-label={`Delete note: ${n.body.slice(0, 60)}`} data-testid="note-delete">Delete</button>
+                  </span>
+                )}
+              </div>
+            )))}
+          {/* An older note could not be reached to correct it (only five were shown). */}
+          {(notes.data ?? []).length > 5 && !all && <button type="button" className="si-link" onClick={() => setAll(true)} data-testid="notes-all">Show all {notes.data.length} notes</button>}
           {notes.data && notes.data.length === 0 && !writing && <p className="crm-muted wk-none">No notes yet.</p>}
         </div>
       </section>
       {after}
+      {asking && (
+        <ConfirmDialog title={asking.kind === 'note' ? 'Delete this note?' : 'Delete this follow-up?'} yes="Yes, delete it" no="Keep it" danger busy={remove.isPending} testid="work-delete"
+          onYes={() => remove.mutate(asking.id, { onSettled: () => setAsking(null) })} onClose={() => setAsking(null)}>
+          <p className="wk-quote">“{asking.body.length > 140 ? `${asking.body.slice(0, 140)}…` : asking.body}”</p>
+          <p>{asking.kind === 'note' ? 'It cannot be brought back.' : 'It cannot be brought back. If it was done, tick it instead, so the record stays.'}</p>
+        </ConfirmDialog>
+      )}
     </aside>
   );
 }
 
-function AddFollowUp({ customerId, today, me, staff, onClose }) {
+const dayShort = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+/** Correct a note. What it said when opened goes along, so a change somebody else made meanwhile is never lost. */
+function EditNote({ note, onClose }) {
+  const save = useChangeNote();
+  const [body, setBody] = useState(note.body);
+  const [seen] = useState(note.body);
+  const [error, setError] = useState('');
+  return (
+    <form className="wk-form" noValidate data-testid="note-form" onSubmit={(e) => {
+      e.preventDefault();
+      if (!body.trim()) { setError('Write the note first, or delete it.'); return; }
+      setError('');
+      save.mutate({ id: note.id, body: body.trim(), seen }, { onSuccess: onClose, onError: (x) => setError(x?.message || 'The note could not be changed. Try again.') });
+    }}>
+      <textarea className="input-field" rows={3} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} aria-label="Edit the note" autoFocus />
+      {error && <p className="si-error" role="alert">{error}</p>}
+      <div className="wk-buttons">
+        <button type="submit" className="btn-primary wk-save" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
+        <button type="button" className="btn-secondary wk-save" onClick={onClose}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+/** A follow-up, added; or, given one, its words, day and person changed. */
+function FollowUpForm({ customerId, followUp: was = null, today, me, staff, onClose }) {
+  const change = useChangeFollowUp();
   const add = useAddFollowUp(customerId);
-  const [body, setBody] = useState('');
-  const [when, setWhen] = useState('tomorrow');
-  const [day, setDay] = useState(addDays(today, 1));
-  const [who, setWho] = useState('');
+  const [body, setBody] = useState(was?.body ?? '');
+  const [when, setWhen] = useState(was ? 'pick' : 'tomorrow');
+  const [day, setDay] = useState(was?.dueOn ?? addDays(today, 1));
+  const [who, setWho] = useState(was && was.assigneeId !== me?.id ? was.assigneeId ?? '' : '');
+  const formId = was?.id ?? customerId;
   const [error, setError] = useState('');
   // Opened by "Add" (or arriving from Today's "Add follow-up"): the box is ready to type in.
   const box = useRef(null);
@@ -130,45 +188,54 @@ function AddFollowUp({ customerId, today, me, staff, onClose }) {
 
   const people = useMemo(() => {
     const others = staff.filter(s => s.id !== me?.id);
+    // The one it is for may have left the shop: still named, never quietly changed to somebody else.
+    if (was?.assigneeId && was.assigneeId !== me?.id && !others.some(s => s.id === was.assigneeId)) others.push({ id: was.assigneeId, name: was.assigneeName ?? 'Someone who left' });
     return [{ id: '', name: `Me (${me?.name ?? 'you'})` }, ...others];
-  }, [staff, me]);
+  }, [staff, me, was]);
 
   const dueOn = when === 'pick' ? day : addDays(today, WHEN.find(w => w.key === when)?.days ?? 1);
 
   const submit = (e) => {
     e.preventDefault();
     if (!body.trim()) { setError('Write what needs doing.'); return; }
-    if (!dueOn || dueOn < today) { setError('Choose today or a later day.'); return; }
+    if (!dueOn || (dueOn < today && dueOn !== was?.dueOn)) { setError('Choose today or a later day.'); return; }
     setError('');
+    if (was) {
+      const to = who || me?.id;
+      const next = { ...(body.trim() !== was.body ? { body: body.trim() } : {}), ...(dueOn !== was.dueOn ? { dueOn } : {}), ...(to !== was.assigneeId ? { assigneeId: to } : {}) };
+      if (!Object.keys(next).length) { onClose(); return; }
+      change.mutate({ id: was.id, ...next }, { onSuccess: onClose, onError: (x) => setError(x?.message || 'The follow-up could not be changed. Try again.') });
+      return;
+    }
     add.mutate({ body: body.trim(), dueOn, ...(who ? { assigneeId: who } : {}) }, {
       onSuccess: () => { setBody(''); setWhen('tomorrow'); setWho(''); }
     });
   };
 
   return (
-    <form className="wk-form" onSubmit={submit} noValidate>
-      <label className="wk-label" htmlFor={`fu-body-${customerId}`}>Add a follow-up</label>
-      <textarea ref={box} id={`fu-body-${customerId}`} className="input-field" rows={2} maxLength={500} value={body}
+    <form className="wk-form" onSubmit={submit} noValidate data-testid={was ? 'fu-form' : undefined}>
+      <label className="wk-label" htmlFor={`fu-body-${formId}`}>{was ? 'Change this follow-up' : 'Add a follow-up'}</label>
+      <textarea ref={box} id={`fu-body-${formId}`} className="input-field" rows={2} maxLength={500} value={body}
         onChange={(e) => setBody(e.target.value)} placeholder="For example: call when the maroon Kanchipuram in L arrives" />
-      <span className="wk-label" id={`fu-when-${customerId}`}>When</span>
-      <div className="cp-chips" role="radiogroup" aria-labelledby={`fu-when-${customerId}`}>
+      <span className="wk-label" id={`fu-when-${formId}`}>When</span>
+      <div className="cp-chips" role="radiogroup" aria-labelledby={`fu-when-${formId}`}>
         {WHEN.map(w => (
           <button key={w.key} type="button" role="radio" aria-checked={when === w.key} className={`cp-chip${when === w.key ? ' on' : ''}`} onClick={() => setWhen(w.key)}>{w.label}</button>
         ))}
         <button type="button" role="radio" aria-checked={when === 'pick'} className={`cp-chip${when === 'pick' ? ' on' : ''}`} onClick={() => setWhen('pick')}>Pick a day</button>
       </div>
       {when === 'pick' && (
-        <input type="date" className="input-field" aria-label="Due day" min={today} max={addDays(today, 366)} value={day} onChange={(e) => setDay(e.target.value)} />
+        <input type="date" className="input-field" aria-label="Due day" min={was && was.dueOn < today ? was.dueOn : today} max={addDays(today, 366)} value={day} onChange={(e) => setDay(e.target.value)} />
       )}
       <span className="wk-hint">{dueOn ? `Due ${dayWords(dueOn, today)}` : ''}</span>
-      <label className="wk-label" htmlFor={`fu-who-${customerId}`}>Who</label>
-      <Select id={`fu-who-${customerId}`} value={who} onChange={(e) => setWho(e.target.value)} aria-label="Who">
+      <label className="wk-label" htmlFor={`fu-who-${formId}`}>Who</label>
+      <Select id={`fu-who-${formId}`} value={who} onChange={(e) => setWho(e.target.value)} aria-label="Who">
         {people.map(p => <option key={p.id || 'me'} value={p.id}>{p.name}</option>)}
       </Select>
       {error && <p className="si-error" role="alert">{error}</p>}
       <div className="wk-buttons">
-        <button type="submit" className="btn-primary wk-save" disabled={add.isPending}>{add.isPending ? 'Saving…' : 'Save follow-up'}</button>
-        <button type="button" className="btn-secondary wk-save" onClick={onClose}>Close</button>
+        <button type="submit" className="btn-primary wk-save" disabled={add.isPending || change.isPending}>{add.isPending || change.isPending ? 'Saving…' : was ? 'Save' : 'Save follow-up'}</button>
+        <button type="button" className="btn-secondary wk-save" onClick={onClose}>{was ? 'Cancel' : 'Close'}</button>
       </div>
     </form>
   );
@@ -188,7 +255,7 @@ function AddNote({ customerId, onClose }) {
       <textarea className="input-field" rows={2} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)}
         placeholder="Write a note for the team" aria-label="Write a note for the team" autoFocus />
       {error && <p className="si-error" role="alert">{error}</p>}
-      <span className="wk-hint">Notes cannot be changed once saved, so the record stays honest. Every note is also on the timeline.</span>
+      <span className="wk-hint">You or the owner can correct it later. Every note is also on the timeline.</span>
       <div className="wk-buttons">
         <button type="submit" className="btn-primary wk-save" disabled={add.isPending}>{add.isPending ? 'Saving…' : 'Save note'}</button>
         <button type="button" className="btn-secondary wk-save" onClick={onClose}>Close</button>

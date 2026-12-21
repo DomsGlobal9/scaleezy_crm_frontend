@@ -104,4 +104,5 @@
 .fs-own { font-style: normal; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--brand-ink); background: rgba(166, 217, 43, .15); }
 .fs-needs { color: var(--accent-warning); font-weight: 600; }
 .fs-add { display: flex; justify-content: flex-end; margin-bottom: 12px; }
-@media (max-width: 640px) { .cr-dialog.cfm.ed-wide { width: 100%; } .ed-two { grid-template-columns: 1fr; } }
+@media (max-width: 640px), (max-height: 500px) { .cr-dialog.cfm.ed-wide { width: 100%; } }
+@media (max-width: 640px) { .ed-two { grid-template-columns: 1fr; } }

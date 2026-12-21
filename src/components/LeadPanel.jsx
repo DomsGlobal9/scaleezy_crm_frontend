@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Loader2, Phone, PhoneCall, ShoppingBag, StickyNote, Store, MessageCircle, CalendarDays, UserRound, Flame, XCircle } from 'lucide-react';
 import {
-  useLead, useReplyLead, useChangeLead, useTakeLead, useLogCall, useReadLead, useLeadTeam,
+  useLead, useReplyLead, useChangeLead, useTakeLead, useLogCall, useReadLead, useLeadTeam, useRemoveLead, useRestoreLead, REMOVE_REASONS,
   sourceWords, sourceLong, LOST_REASONS, CALL_OUTCOMES, clock, dayName, dayKey, ago
 } from '../hooks/useBookings';
 import { usePermission } from '../hooks/usePermission';
@@ -12,7 +12,8 @@ import Select from './common/Select';
 import MoreActions from './common/MoreActions';
 import { PicksSheet } from './NextCards';
 import BookSheet from './BookSheet';
-import { AddNumber } from './EditDetails';
+import EditDetails, { AddNumber } from './EditDetails';
+import ConfirmDialog from './common/ConfirmDialog';
 import { useSendKey } from '../hooks/useLatest';
 
 /**
@@ -74,6 +75,10 @@ export default function LeadPanel({ id, boutique, onBack }) {
   const [note, setNote] = useState('');
   const [why, setWhy] = useState('');
   const [picks, setPicks] = useState(false);
+  const remove = useRemoveLead();
+  const restore = useRestoreLead();
+  const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(null); // null, or why: '' until chosen
   const [booking, setBooking] = useState(false);
   const end = useRef(null);
   const sendKey = useSendKey(id);
@@ -111,6 +116,14 @@ export default function LeadPanel({ id, boutique, onBack }) {
     try { await take.mutateAsync(l.id); toast.success('It is yours now.'); }
     catch (e) { toast.error(e?.message || 'Could not take it.'); }
   };
+  const doRemove = async () => {
+    try { await remove.mutateAsync({ id: l.id, reason: removing }); setRemoving(null); toast.success('Removed from the leads.'); onBack?.(); }
+    catch (e) { setRemoving(null); toast.error(e?.message || 'It could not be removed.'); }
+  };
+  const doRestore = async () => {
+    try { await restore.mutateAsync(l.id); toast.success('Back on the list.'); }
+    catch (e) { toast.error(e?.message || 'It could not be put back.'); }
+  };
   const done = l.stage === 'won' || l.stage === 'lost';
   // The history: what they asked and each step, with the shop's replies as bubbles on the right.
   const history = q.data.activities ?? [];
@@ -118,6 +131,15 @@ export default function LeadPanel({ id, boutique, onBack }) {
 
   return (
     <div className="lp" data-testid="lead-panel">
+      {editing && l.customer && <EditDetails customer={l.customer} only="who" onClose={() => setEditing(false)} />}
+      {removing !== null && (
+        <ConfirmDialog title={`Remove ${name} from the leads?`} yes="Yes, remove" no="Keep it" danger busy={remove.isPending} yesDisabled={!removing} testid="lead-remove-ask" onYes={doRemove} onClose={() => setRemoving(null)}>
+          <div className="cp-chips" role="radiogroup" aria-label="Why">
+            {REMOVE_REASONS.map(r => <button key={r.key} type="button" role="radio" aria-checked={removing === r.key} className={`cp-chip${removing === r.key ? ' on' : ''}`} onClick={() => setRemoving(r.key)}>{r.label}</button>)}
+          </div>
+          <p>{REMOVE_REASONS.find(r => r.key === removing)?.then ?? 'Choose why.'} They stay in All customers, and you can put the lead back from Removed.</p>
+        </ConfirmDialog>
+      )}
       <header className="lp-head">
         {onBack && <button type="button" className="crm-iconbtn lp-back" onClick={onBack} aria-label="Back to the leads"><ArrowLeft size={18} /></button>}
         <div className="lp-who">
@@ -127,6 +149,8 @@ export default function LeadPanel({ id, boutique, onBack }) {
             {l.sourceDetail && <span className="crm-muted">{l.sourceDetail}</span>}
             <span className="crm-muted">asked {ago(l.askedAt)}{l.firstReplyMinutes !== null ? ` · first reply in ${l.firstReplyMinutes < 60 ? `${l.firstReplyMinutes} min` : `${Math.round(l.firstReplyMinutes / 60)} hr`}` : ''}</span>
             <Link to={`/customers/${l.customer?.id}`} className="pe-chg">Their page</Link>
+            {mayWork && !l.removed && l.customer && <button type="button" className="pe-chg" onClick={() => setEditing(true)} data-testid="lead-edit">Edit</button>}
+            {mayWork && !l.removed && l.stage !== 'won' && <button type="button" className="pe-chg lp-remove" onClick={() => setRemoving('')} data-testid="lead-remove">Remove</button>}
           </div>
         </div>
         {mayWork && !done && (
@@ -145,7 +169,8 @@ export default function LeadPanel({ id, boutique, onBack }) {
             </div>
           </div>
         )}
-        {done && <span className={`ap-pill ${l.stage === 'won' ? 'came' : 'cancelled'}`}>{l.stage === 'won' ? 'Became a customer' : `Not now${l.lostReason ? `: ${LOST_REASONS.find(r => r.key === l.lostReason)?.label.toLowerCase() ?? l.lostReason}` : ''}`}</span>}
+        {l.removed && mayWork && <button type="button" className="btn-secondary" onClick={doRestore} disabled={restore.isPending} data-testid="lead-restore">Put back</button>}
+        {done && <span className={`ap-pill ${l.stage === 'won' ? 'came' : 'cancelled'}`}>{l.removed ? `Removed: ${REMOVE_REASONS.find(r => r.key === l.lostReason)?.label.toLowerCase()}` : l.stage === 'won' ? 'Became a customer' : `Not now${l.lostReason ? `: ${LOST_REASONS.find(r => r.key === l.lostReason)?.label.toLowerCase() ?? l.lostReason}` : ''}`}</span>}
       </header>
 
       <div className="lp-body">

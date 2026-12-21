@@ -156,6 +156,10 @@ export function useSaveTemplate() {
   // Refreshed either way: "already a template called ..." means the list on screen was behind.
   return useMutation({ mutationFn: async (body) => (await api.post('/messages/templates', body)).data, onSettled: () => qc.invalidateQueries({ queryKey: ['messages', 'templates'] }) });
 }
+export function useChangeTemplate() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: async ({ id, ...body }) => (await api.put(`/messages/templates/${id}`, body)).data, onSettled: () => qc.invalidateQueries({ queryKey: ['messages', 'templates'] }) });
+}
 export function useDeleteTemplate() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: async (id) => (await api.delete(`/messages/templates/${id}`)).data, onSuccess: () => qc.invalidateQueries({ queryKey: ['messages', 'templates'] }) });

@@ -74,6 +74,38 @@ export function useAddNote(customerId) {
   });
 }
 
+/** Correct or delete a note (its writer, or the owner; 21 Dec). The form shows what went wrong, so no toast for that. */
+export function useChangeNote() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async ({ id, ...body }) => (await api.patch(`/notes/${id}`, body)).data,
+    onSuccess: (n) => { toast.success('Note changed'); refresh(n?.customerId); }
+  });
+}
+export function useDeleteNote() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (id) => (await api.delete(`/notes/${id}`)).data,
+    onSuccess: (n) => { toast.success('Note deleted'); refresh(n?.customerId); },
+    onError: failed('The note could not be deleted.')
+  });
+}
+export function useChangeFollowUp() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async ({ id, ...change }) => (await api.patch(`/followups/${id}`, change)).data,
+    onSuccess: (f) => { toast.success('Follow-up changed'); refresh(f?.customerId); }
+  });
+}
+export function useDeleteFollowUp() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (id) => (await api.delete(`/followups/${id}`)).data,
+    onSuccess: (f) => { toast.success('Follow-up deleted'); refresh(f?.customerId); },
+    onError: failed('The follow-up could not be deleted.')
+  });
+}
+
 export function useMergeAction() {
   const qc = useQueryClient();
   return useMutation({

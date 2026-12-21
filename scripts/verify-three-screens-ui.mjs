@@ -35,10 +35,12 @@ async function as(browser, who, viewport = { width: 1366, height: 900 }, theme =
 }
 /** To do today's answer with chosen wishes, so each kind is on screen whatever today's data is. The rest stays real. */
 const withWishes = (page, wishes, rows) => page.route('**/api/v1/today/list**', async route => {
-  const res = await route.fetch(); const body = await res.json();
+  // The page may be closing while this is still on its way: then there is nobody to answer.
+    const res = await route.fetch().catch(() => null); if (!res) return;
+    const body = await res.json();
   body.data.wishes = wishes;
   body.data.items = [...rows.map((r, i) => ({ key: `wish|${i}`, kind: 'wish', ref: `wish:${r.what}:x`, followUpId: null, customer: { id: '00000000-0000-4000-8000-00000000000' + i, name: r.name, firstName: r.name.split(' ')[0], phone: '+919848022338', groups: [], language: 'en' }, facts: { what: r.what, why: r.why }, whatsapp: { allowed: r.why === 'off', why: r.why === 'off' ? null : r.why }, context: { spend: null, colours: [], consent: {} } })), ...body.data.items.filter(i => i.kind !== 'wish')];
-  await route.fulfill({ response: res, json: body });
+  await route.fulfill({ response: res, json: body }).catch(() => {});
 });
 
 const undo = [];

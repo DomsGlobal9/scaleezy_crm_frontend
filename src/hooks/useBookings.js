@@ -61,6 +61,15 @@ export function useTakeLead() {
   const fresh = useFresh();
   return useMutation({ mutationFn: async (id) => (await api.post(`/leads/${id}/take`)).data, onSuccess: fresh });
 }
+/** Off the list (spam, or a mistake), and put back (21 Dec). Nothing is deleted. */
+export function useRemoveLead() {
+  const fresh = useFresh();
+  return useMutation({ mutationFn: async ({ id, reason }) => (await api.post(`/leads/${id}/remove`, { reason })).data, onSuccess: fresh });
+}
+export function useRestoreLead() {
+  const fresh = useFresh();
+  return useMutation({ mutationFn: async (id) => (await api.post(`/leads/${id}/restore`)).data, onSuccess: fresh });
+}
 export function useLogCall() {
   const fresh = useFresh();
   return useMutation({ mutationFn: async ({ id, ...body }) => (await api.post(`/leads/${id}/call`, body)).data, onSuccess: fresh });
@@ -99,6 +108,11 @@ export const SOURCES = [
 export const ADD_SOURCES = ['instagram', 'call', 'counter', 'website', 'facebook', 'referral', 'campaign', 'other'];
 export const sourceWords = (k) => SOURCES.find(s => s.key === k)?.label ?? k;
 export const sourceLong = (k) => SOURCES.find(s => s.key === k)?.long ?? k;
+/** Why one is taken off the list, and what happens if they write again. */
+export const REMOVE_REASONS = [
+  { key: 'spam', label: 'Spam or a wrong number', then: 'More WhatsApp messages from this number will not open a lead again.' },
+  { key: 'mistake', label: 'Added by mistake', then: 'If they ask for something, they come back as a lead.' }
+];
 export const LOST_REASONS = [
   { key: 'price', label: 'Price' }, { key: 'timing', label: 'Timing' }, { key: 'went-elsewhere', label: 'Went elsewhere' },
   { key: 'not-reachable', label: 'Could not reach them' }, { key: 'other', label: 'Something else' }

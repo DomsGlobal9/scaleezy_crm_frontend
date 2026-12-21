@@ -30,6 +30,8 @@ async function main() {
     const menu = sp.locator('#crm-sidebar');
     check('Sales: the Shop floor is in the menu, Campaigns is not', (await menu.getByRole('link', { name: 'Shop floor', exact: true }).count()) === 1 && (await menu.getByRole('link', { name: 'Campaigns' }).count()) === 0);
 
+    // Closed before their stores change: a tab left open keeps its remembered sign-in for half a minute, and says the old.
+    await sctx.close();
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
     await ctx.addCookies([{ name: 'token', value: tokenFor('owner'), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
     const page = await ctx.newPage();

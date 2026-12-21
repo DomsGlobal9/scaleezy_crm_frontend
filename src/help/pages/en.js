@@ -101,7 +101,7 @@ export const PAGES = {
     steps: [
       ['They land here', "WhatsApp messages, and shop visits or door scans that ended without a bill, come by themselves. Add Instagram, calls or a friend's referral by hand."],
       ['Pick a view', 'Replies (unread ones first), waiting for a reply, follow up today, mine, not taken, or hot.'],
-      ['Move it on', 'Reply and set the next follow-up. When it ends: Became a customer, or Not now.']
+      ['Move it on', 'Reply and set the next follow-up. When it ends: Became a customer, or Not now. Spam? Press Remove; it can be put back.']
     ],
     good: [
       'A reply goes from the shop\'s WhatsApp number and stays on their record.',
@@ -164,7 +164,7 @@ export const PAGES = {
     lede: 'Everyone your shop knows, from every module, as one person each.',
     steps: [
       ['Find anyone', 'Search by name, phone (written any way), customer code or email.'],
-      ['Narrow it down', 'Filter by spend, last visit or group, and sort the list.'],
+      ['Narrow it down', 'Filter by spend, last visit, group or "No phone number", and sort the list. The owner can download it.'],
       ['Open a customer', "Their page has what they bought, what they like, and what's next."]
     ],
     good: [
@@ -180,7 +180,7 @@ export const PAGES = {
     steps: [
       ['Who they are', "Name, phone, what they've spent, last visit, and what they agreed to receive. \"Edit details\" changes or adds any of it."],
       ['What they like', 'What they wear, their festivals and everything that happened, in tabs. Pieces they saved show beside them.'],
-      ["What's next", 'Follow-ups and notes, beside the tabs (their own tab on a phone).']
+      ["What's next", 'Follow-ups and notes, beside the tabs (their own tab on a phone). Edit or delete the ones you wrote; the owner can change any.']
     ],
     good: [
       'Changes made in Inventory show here by themselves.',

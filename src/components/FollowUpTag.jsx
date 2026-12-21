@@ -8,7 +8,7 @@ import { formatPhone } from '../utils/phone';
  * The hole on the left is the done button; an overdue tag is marked in amber, a done one fades with
  * an Undo (a tap in the wrong place happens).
  */
-export default function FollowUpTag({ followUp: f, today, canAct, onDone, onUndo, busy, customer, showWho = true }) {
+export default function FollowUpTag({ followUp: f, today, canAct, onDone, onUndo, onEdit, onDelete, busy, customer, showWho = true }) {
   const state = f.done ? 'done' : f.overdue ? 'overdue' : f.dueToday ? 'today' : '';
   return (
     <article className={`fu-tag ${state}`} data-testid="followup" data-id={f.id} data-state={state || 'later'}>
@@ -35,6 +35,12 @@ export default function FollowUpTag({ followUp: f, today, canAct, onDone, onUndo
           {/* It came to the owner when the person it was for left the shop. */}
           {f.wasFor && !f.done && <span data-testid="fu-was-for"> · was for {f.wasFor}</span>}
         </p>
+        {(onEdit || onDelete) && (
+          <p className="wk-links">
+            {onEdit && <button type="button" className="si-link" onClick={onEdit} aria-label={`Edit follow-up: ${f.body}`} data-testid="fu-edit">Edit</button>}
+            {onDelete && <button type="button" className="si-link" onClick={onDelete} aria-label={`Delete follow-up: ${f.body}`} data-testid="fu-delete">Delete</button>}
+          </p>
+        )}
       </div>
       {f.done && canAct && (
         <button type="button" className="fu-undo" onClick={onUndo} disabled={busy}>

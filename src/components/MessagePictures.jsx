@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, X, Upload, Search, Trash2 } from 'lucide-react';
 import LoadFailed from './LoadFailed';
-import { useAddPicture, useDeleteTemplate, usePictures, useProductPhotos, useSaveTemplate, useTemplates } from '../hooks/useMessages';
+import { useAddPicture, useChangeTemplate, useDeleteTemplate, usePictures, useProductPhotos, useSaveTemplate, useTemplates } from '../hooks/useMessages';
 import { shrinkPhoto } from '../utils/shrinkPhoto';
 
 /**
@@ -133,6 +133,7 @@ export function TemplatesDialog({ onUse, onClose }) {
   const list = useTemplates();
   const del = useDeleteTemplate();
   const [asking, setAsking] = useState(null);
+  const [editing, setEditing] = useState(null);
   const [error, setError] = useState(null);
   const remove = async (t) => {
     setError(null);
@@ -150,7 +151,7 @@ export function TemplatesDialog({ onUse, onClose }) {
               {t.starter && !list.data[i - 1]?.starter && <li className="mp-tpl-head" data-testid="templates-starters">Ready-made</li>}
               <li className="mp-tpl" data-testid="template" data-starter={t.starter ? 'yes' : undefined}>
                 {t.media?.url ? <img src={t.media.url} alt="" /> : <span className="mp-noimg" aria-hidden="true" />}
-                {asking === t.id ? (
+                {editing === t.id ? <EditTemplate t={t} onClose={() => setEditing(null)} /> : asking === t.id ? (
                   <>
                     <div style={{ minWidth: 0 }}><b>Delete "{t.name}"?</b><small>Messages already sent from it are not changed.</small></div>
                     <div className="pe-btns"><button type="button" className="btn-secondary" onClick={() => setAsking(null)}>Keep it</button><button type="button" className="pe-danger" disabled={del.isPending} onClick={() => remove(t)} data-testid="template-delete-yes">Yes, delete</button></div>
@@ -158,7 +159,7 @@ export function TemplatesDialog({ onUse, onClose }) {
                 ) : (
                   <>
                     <div style={{ minWidth: 0 }}><b>{t.name}</b><small>{t.text}</small></div>
-                    <div className="pe-btns"><button type="button" className="btn-primary" onClick={() => onUse(t)} data-testid="template-use">Use</button>{!t.starter && <button type="button" className="btn-secondary mp-del" onClick={() => setAsking(t.id)} aria-label={`Delete ${t.name}`}><Trash2 size={14} /> Delete</button>}</div>
+                    <div className="pe-btns"><button type="button" className="btn-primary" onClick={() => onUse(t)} data-testid="template-use">Use</button>{!t.starter && <button type="button" className="btn-secondary" onClick={() => { setAsking(null); setEditing(t.id); }} aria-label={`Edit ${t.name}`} data-testid="template-edit">Edit</button>}{!t.starter && <button type="button" className="btn-secondary mp-del" onClick={() => setAsking(t.id)} aria-label={`Delete ${t.name}`}><Trash2 size={14} /> Delete</button>}</div>
                   </>
                 )}
               </li>
@@ -168,6 +169,28 @@ export function TemplatesDialog({ onUse, onClose }) {
         )}
       {error && <p className="pe-err" role="alert">{error}</p>}
     </Dialog>
+  );
+}
+
+/** Its name and words, corrected in its own row. The picture and the link stay (21 Dec). */
+function EditTemplate({ t, onClose }) {
+  const save = useChangeTemplate();
+  const [name, setName] = useState(t.name);
+  const [text, setText] = useState(t.text);
+  const [error, setError] = useState(null);
+  const submit = async (e) => {
+    e.preventDefault(); setError(null);
+    if (name.trim() === t.name && text.trim() === t.text) { onClose(); return; }
+    try { await save.mutateAsync({ id: t.id, name, text }); onClose(); } catch (err) { setError(err?.message || 'The template could not be changed. Try again.'); }
+  };
+  return (
+    <form onSubmit={submit} className="mp-form mp-edit" data-testid="template-form">
+      <label className="pe-field"><span>Template name</span><input className="ms-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus data-testid="template-edit-name" /></label>
+      <label className="pe-field"><span>Message</span><textarea className="ms-area" rows={5} value={text} onChange={(e) => setText(e.target.value)} data-testid="template-edit-text" />
+        <small className="pe-hint">Keep words like {'{name}'} and {'{shop}'} as they are: they are filled in for each customer.</small></label>
+      {error && <p className="pe-err" role="alert" data-testid="template-edit-error">{error}</p>}
+      <div className="pe-btns"><button type="submit" className="btn-primary" disabled={save.isPending} data-testid="template-edit-save">{save.isPending && <Loader2 size={14} className="animate-spin" />} Save</button><button type="button" className="btn-secondary" onClick={onClose}>Cancel</button></div>
+    </form>
   );
 }
 

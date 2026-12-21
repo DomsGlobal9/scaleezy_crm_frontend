@@ -50,7 +50,7 @@ export function useSaveDetails(customerId) {
     onSuccess: (r) => {
       if (!r.saved) return;
       refresh(customerId);
-      for (const k of [['dues'], ['week'], ['leads'], ['lead'], ['merges'], ['counterCard']]) qc.invalidateQueries({ queryKey: k });
+      for (const k of [['customers'], ['dues'], ['week'], ['leads'], ['lead'], ['merges'], ['counterCard']]) qc.invalidateQueries({ queryKey: k });
     }
   });
 }

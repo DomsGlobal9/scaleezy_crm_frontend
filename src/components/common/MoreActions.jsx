@@ -30,8 +30,8 @@ export default function MoreActions({ items, title = 'More', label = 'More', but
 
   if (!list.length) return null;
   if (!phone || list.length === 1) {
-    return list.map(({ key, label: words, icon: Icon, onClick, to, href, disabled, danger, testid }) => (href
-      ? <a key={key} href={href} target="_blank" rel="noreferrer" className={buttonClass} data-testid={testid}>{Icon && <Icon size={14} />}{words}</a>
+    return list.map(({ key, label: words, icon: Icon, onClick, to, href, disabled, hint, danger, testid }) => (href
+      ? <a key={key} href={href} target="_blank" rel="noreferrer" className={buttonClass} title={hint} data-testid={testid}>{Icon && <Icon size={14} />}{words}</a>
       : to
       ? <Link key={key} to={to} className={buttonClass} data-testid={testid}>{Icon && <Icon size={14} />}{words}</Link>
       : <button key={key} type="button" className={danger ? `${buttonClass} ma-danger` : buttonClass} onClick={onClick} disabled={disabled} data-testid={testid}>{Icon && <Icon size={14} />}{words}</button>));

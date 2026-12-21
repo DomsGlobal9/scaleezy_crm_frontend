@@ -21,6 +21,7 @@ button.cp-consent:focus-visible { outline: 2px solid var(--accent-primary); outl
 .cr-dialog.cfm { width: min(460px, 100%); }
 @media (max-width: 640px), (max-height: 500px) { .cr-dialog.cfm { width: 100%; } }
 .cfm-body p + p { margin-top: 10px; }
+.cfm-body .cp-chips { margin-bottom: 12px; }
 .cfm-body p b { color: var(--text-primary); overflow-wrap: anywhere; }
 .cfm-body p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
 .cr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

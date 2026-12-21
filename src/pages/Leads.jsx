@@ -26,7 +26,7 @@ const VIEWS = [
 ];
 const STAGES = [
   { key: 'open', label: 'Open' }, { key: 'new', label: 'New' }, { key: 'talking', label: 'Talking' }, { key: 'booked', label: 'Booked', boutique: true },
-  { key: 'won', label: 'Became customers' }, { key: 'lost', label: 'Not now' }, { key: 'all', label: 'All' }
+  { key: 'won', label: 'Became customers' }, { key: 'lost', label: 'Not now' }, { key: 'all', label: 'All' }, { key: 'removed', label: 'Removed' }
 ];
 const nameOf = (l) => (l.customer?.name && !/^\+?\d[\d\s]+$/.test(l.customer.name) ? l.customer.name : l.customer?.phone ?? 'Someone');
 const waited = (iso) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60_000)); return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} hr` : `${Math.round(m / 1440)} d`; };
@@ -88,7 +88,7 @@ function Row({ l, on, onOpen }) {
         <span className="crm-muted ld-owner">{l.owner ? l.owner.name : 'Not taken'}</span>
         {l.temperature && <span className={`ld-temp t-${l.temperature}`}>{l.temperature[0].toUpperCase() + l.temperature.slice(1)}</span>}
         {l.stage === 'won' && <span className="ap-pill came">Customer</span>}
-        {l.stage === 'lost' && <span className="ap-pill cancelled">Not now</span>}
+        {l.stage === 'lost' && <span className="ap-pill cancelled">{l.removed ? 'Removed' : 'Not now'}</span>}
       </span>
       {l.ask && <span className="ld-row-text">“{l.ask}”</span>}
     </button>

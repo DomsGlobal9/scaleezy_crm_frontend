@@ -1,5 +1,6 @@
 import { Phone, Mail } from 'lucide-react';
 import { rowLink } from './common/rowLink';
+import { AddNumber } from './EditDetails';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { formatPhone } from '../utils/phone';
 import { formatRupees } from '../utils/money';
@@ -42,7 +43,7 @@ export default function CustomerList({ rows, onOpen }) {
                 <div className="crm-name">{c.name}</div>
                 <div className="crm-sub">{[c.matched, c.code, c.companyName, c.customerType === 'WALK_IN' ? 'Walk-in' : null].filter(Boolean).join(' · ')}</div>
               </td>
-              <td style={{ whiteSpace: 'nowrap' }}>{c.phone ? formatPhone(c.phone) : <span className="crm-muted">—</span>}</td>
+              <td style={{ whiteSpace: 'nowrap' }}><PhoneOf c={c} /></td>
               <td style={{ wordBreak: 'break-all' }}>{c.email || <span className="crm-muted">—</span>}</td>
               <td><Tags tags={c.tags} /></td>
               {anyBuys && <td data-testid="customer-buys">{c.topKind ? <><div>{c.topKind}</div>{c.band && <div className="crm-sub">{bandWords(c.band)}</div>}</> : <span className="crm-muted">—</span>}</td>}
@@ -58,6 +59,21 @@ export default function CustomerList({ rows, onOpen }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * Their number, or the way to add it (21 Dec). One that was typed wrongly long ago is shown as it is, to be corrected.
+ * What is pressed inside the pop-up must not open the customer: the pop-up belongs to this row.
+ */
+function PhoneOf({ c }) {
+  if (c.phone?.startsWith('+')) return <span>{formatPhone(c.phone)}</span>;
+  if (c.customerType === 'WALK_IN') return <span className="crm-muted">{c.phone || '—'}</span>;
+  return (
+    <span className="crm-row" style={{ gap: 6 }} role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      {c.phone && <span className="crm-muted">{c.phone}</span>}
+      <AddNumber customer={{ id: c.id, name: c.name }} label={c.phone ? 'Correct it' : 'Add number'} fallback={<span className="crm-muted">—</span>} />
+    </span>
   );
 }
 
@@ -83,9 +99,9 @@ function CustomerCard({ customer: c, onOpen }) {
           <div className="crm-sub">{c.orders > 0 ? `${c.orders} ${c.orders === 1 ? 'bill' : 'bills'}` : c.hasPast ? 'past purchases' : 'no bills yet'}</div>
         </div>
       </div>
-      {(c.phone || c.email) && (
+      {(c.phone || c.email || c.customerType !== 'WALK_IN') && (
         <div style={{ display: 'grid', gap: 4 }}>
-          {c.phone && <div className="crm-cust-line"><Phone size={14} /> <span>{formatPhone(c.phone)}</span></div>}
+          {(c.phone || c.customerType !== 'WALK_IN') && <div className="crm-cust-line"><Phone size={14} /> <PhoneOf c={c} /></div>}
           {c.email && <div className="crm-cust-line"><Mail size={14} /> <span>{c.email}</span></div>}
         </div>
       )}

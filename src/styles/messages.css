@@ -119,6 +119,9 @@
 .mp-tpls { list-style: none; margin: 0; padding: 0; display: grid; }
 .mp-tpl { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border-light); }
 .mp-tpl:first-child { border-top: none; }
+.mp-tpl > .mp-edit small { white-space: normal; overflow: visible; }
+.mp-tpl:has(> .mp-edit) { align-items: start; }
+.mp-tpl > .mp-edit { grid-column: 2 / -1; min-width: 0; }
 .mp-tpl img, .mp-noimg { width: 48px; height: 60px; object-fit: cover; border-radius: 8px; background: var(--bg-input); display: block; }
 .mp-tpl b { font-size: 14px; display: block; }
 .mp-tpl small { display: block; color: var(--text-secondary); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
