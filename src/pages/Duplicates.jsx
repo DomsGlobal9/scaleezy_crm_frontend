@@ -8,11 +8,16 @@ import { formatRupees } from '../utils/money';
 import { formatDay } from '../utils/dates';
 import LoadFailed from '../components/LoadFailed';
 import RecordHeader from '../components/common/RecordHeader';
+import ConfirmDialog from '../components/common/ConfirmDialog';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Customers who may be one person (plan M1): side by side like a fitting comparison -- what matches
  * is quiet, what differs is marked -- and one decision: the same person (keep one, merge), or two
  * different people. Merges are undone from the "Merged" tab. Owner and admin only (plan §8).
+ *
+ * Both records often have the same name, so each is always named with its code, phone or bills, and merging or undoing
+ * (which move bills, points and credit) is asked in a pop-up first (the owner's live test, 21 Dec).
  */
 const REASON = {
   same_phone_other_name: 'Same phone number, different names. A family often shares one phone, so check before merging.',
@@ -21,6 +26,9 @@ const REASON = {
   same_email: 'Same email. Often one person, added twice.',
   online_order_phone: 'An online order was typed with this phone number. Often the same person, so check the name and address before joining.'
 };
+/** Something that tells this record from the other, when their names are the same: its code, else its phone, else its bills. */
+const markOf = (x) => x.codes[0] ?? (x.phone ? formatPhone(x.phone) : `${x.bills === 0 ? 'no' : x.bills} ${x.bills === 1 ? 'bill' : 'bills'}`);
+const named = (x) => `${x.name}, ${markOf(x)}`;
 const SOURCE = { inventory: 'Inventory', pos: 'Till', boutique: 'Boutique' };
 
 export default function Duplicates() {
@@ -83,7 +91,12 @@ function Field({ label, a, b, show = (v) => v || '—', compare = true }) {
 
 function Pair({ s }) {
   const act = useMergeAction();
+  const { hasInventory } = useAuth();
   const [keep, setKeep] = useState(null);
+  const [asking, setAsking] = useState(null); // merge | undo
+  const kept = [s.a, s.b].find(x => x.id === keep), other = [s.a, s.b].find(x => x.id !== keep);
+  const what = hasInventory ? 'bills, points and store credit' : 'bills';
+  const run = (body) => act.mutate({ id: s.id, ...body }, { onSettled: () => setAsking(null) });
   const sources = (x) => x.sources.map(k => SOURCE[k] ?? k).join(', ');
 
   return (
@@ -112,12 +125,12 @@ function Pair({ s }) {
           <span className="dp-label" id={`keep-${s.id}`}>If they are one person, keep</span>
           <div className="cp-chips" role="radiogroup" aria-labelledby={`keep-${s.id}`}>
             {[s.a, s.b].map(x => (
-              <button key={x.id} type="button" role="radio" aria-checked={keep === x.id} className={`cp-chip${keep === x.id ? ' on' : ''}`} onClick={() => setKeep(x.id)}>{x.name}</button>
+              <button key={x.id} type="button" role="radio" aria-checked={keep === x.id} className={`cp-chip${keep === x.id ? ' on' : ''}`} onClick={() => setKeep(x.id)} data-testid="dp-keep">{named(x)}</button>
             ))}
           </div>
           <div className="dp-actions">
-            <button type="button" className="btn-primary" disabled={!keep || act.isPending} onClick={() => act.mutate({ id: s.id, action: 'merge', keepId: keep })}>
-              <GitMerge size={14} /> Merge into {keep ? [s.a, s.b].find(x => x.id === keep).name : 'the one kept'}
+            <button type="button" className="btn-primary" disabled={!keep || act.isPending} onClick={() => setAsking('merge')} data-testid="dp-merge">
+              <GitMerge size={14} /> Merge into {kept ? named(kept) : 'the one kept'}
             </button>
             <button type="button" className="btn-secondary" disabled={act.isPending} onClick={() => act.mutate({ id: s.id, action: 'dismiss' })}>
               Different people
@@ -129,11 +142,23 @@ function Pair({ s }) {
         <div className="dp-decide">
           <span className="crm-muted">{s.status === 'merged' ? 'Merged' : 'Kept apart'}{s.decidedBy ? ` by ${s.decidedBy}` : ''}{s.decidedAt ? `, ${formatDay(s.decidedAt)}` : ''}.</span>
           {s.status === 'merged' && (
-            <button type="button" className="btn-secondary" disabled={act.isPending} onClick={() => act.mutate({ id: s.id, action: 'undo' })}>
+            <button type="button" className="btn-secondary" disabled={act.isPending} onClick={() => setAsking('undo')}>
               <Undo2 size={14} /> Undo the merge
             </button>
           )}
         </div>
+      )}
+      {asking === 'merge' && kept && (
+        <ConfirmDialog title="Merge these two customers?" yes="Yes, merge them" no="Not now" busy={act.isPending} onYes={() => run({ action: 'merge', keepId: keep })} onClose={() => setAsking(null)} testid="merge-ask">
+          <p><b>{named(kept)}</b> stays. <b>{named(other)}</b> is joined into it.</p>
+          <p>Their {what}, notes and follow-ups move to the one that stays{hasInventory ? ', in Inventory and at the till too' : ''}. You can undo it from the Merged tab.</p>
+        </ConfirmDialog>
+      )}
+      {asking === 'undo' && (
+        <ConfirmDialog title="Undo this merge?" yes="Yes, undo it" no="Not now" busy={act.isPending} onYes={() => run({ action: 'undo' })} onClose={() => setAsking(null)} testid="undo-ask">
+          <p>They become two customers again, and each gets back the {what}, notes and follow-ups they had.</p>
+          {hasInventory && <p>Points and store credit spent since the merge cannot be given back to the other one.</p>}
+        </ConfirmDialog>
       )}
     </article>
   );

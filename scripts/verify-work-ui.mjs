@@ -182,14 +182,27 @@ async function main() {
     check('Check duplicates has a way back to All customers', (await page.getByRole('link', { name: 'Back to All customers' }).count()) >= 1);
     await page.screenshot({ path: path.join(shots, 'work-duplicates-desktop.png'), fullPage: false });
     check('Merge stays off until one is chosen to keep', await pair.getByRole('button', { name: /Merge into/ }).isDisabled());
-    await pair.getByRole('radio', { name: 'Anitha Reddy' }).click();
-    await pair.getByRole('button', { name: 'Merge into Anitha Reddy' }).click();
+    const keeps = await pair.getByTestId('dp-keep').allInnerTexts();
+    check('each choice says which record: the name and its code, phone or bills', keeps.length === 2 && keeps.every(t => /^(Anitha|Sowmya) Reddy, \S/.test(t)) && keeps[0] !== keeps[1], keeps);
+    await pair.getByRole('radio', { name: /^Anitha Reddy, / }).click();
+    await pair.getByRole('button', { name: /^Merge into Anitha Reddy, / }).click();
+    // Merging moves bills, points and credit: a pop-up first (the owner's live test, 21 Dec).
+    const ask = page.getByRole('alertdialog', { name: 'Merge these two customers?' });
+    await ask.waitFor({ timeout: 10000 });
+    check('Merge asks first, saying who stays and who is joined', /Anitha Reddy, \S+ stays\. Sowmya Reddy, .+ is joined into it/.test((await ask.innerText()).replace(/\s+/g, ' ')), await ask.innerText());
+    await page.screenshot({ path: path.join(shots, 'work-duplicates-ask.png'), fullPage: false });
+    await ask.getByRole('button', { name: 'Not now' }).click();
+    check('"Not now" merges nothing', (await page.getByRole('alertdialog').count()) === 0 && await pair.isVisible());
+    await pair.getByRole('button', { name: /^Merge into Anitha Reddy, / }).click();
+    await ask.getByRole('button', { name: 'Yes, merge them' }).click();
     await page.getByText('Merged into one customer').waitFor({ timeout: 20000 });
     await page.getByRole('tab', { name: 'Merged' }).click();
     const merged = page.getByTestId('pair').filter({ hasText: 'Sowmya Reddy' });
     await merged.waitFor({ timeout: 20000 });
     check('merged: it moves to the Merged tab, saying who merged it', /Merged by Verification Owner/.test(await merged.innerText()));
     await merged.getByRole('button', { name: 'Undo the merge' }).click();
+    check('Undo asks first too', await page.getByRole('alertdialog', { name: 'Undo this merge?' }).isVisible());
+    await page.getByRole('button', { name: 'Yes, undo it' }).click();
     await page.getByText('Merge undone: two customers again').waitFor({ timeout: 20000 });
     await page.getByRole('tab', { name: /To review/ }).click();
     const back = page.getByTestId('pair').filter({ hasText: 'Sowmya Reddy' });
@@ -197,6 +210,18 @@ async function main() {
     check('undo: the pair is back to review', true);
     await back.getByRole('button', { name: 'Different people' }).click();
     await page.getByText('Kept as two different people').waitFor({ timeout: 20000 });
+    // Two records with the very same name, as on the live shop: a code each; then no code, a phone or the bills.
+    const rec = (id, o) => ({ id, name: 'pradnya', phone: null, email: null, codes: [], tags: [], sources: ['inventory'], since: '2026-12-18T06:00:00Z', bills: 1, totalSpent: 2299, lastVisit: null, merged: false, ...o });
+    const twins = (a, b) => page.route('**/api/v1/merges?**', x => x.fulfill({ json: { success: true, data: { open: 1, suggestions: [{ id: 'twin', reason: 'online_order_phone', status: 'open', createdAt: '2026-12-21T06:00:00Z', decidedAt: null, decidedBy: null, a, b }] } } }));
+    for (const [a, b, want] of [[{ codes: ['CUS-000044'] }, { codes: ['CUS-000046'] }, 'pradnya, CUS-000044|pradnya, CUS-000046'], [{ phone: '+919848022338' }, { bills: 0 }, 'pradnya, +91 98480 22338|pradnya, no bills']]) {
+      await page.unroute('**/api/v1/merges?**'); await twins(rec('a', a), rec('b', b));
+      await page.goto(`${APP}/duplicates`);
+      await page.getByTestId('dp-keep').first().waitFor({ timeout: 20000 });
+      const said = (await page.getByTestId('dp-keep').allInnerTexts()).join('|');
+      check(`same name twice: ${want.replace('|', ' / ')}`, said === want, said);
+    }
+    await page.unroute('**/api/v1/merges?**');
+    await page.goto(`${APP}/duplicates`);
     await page.getByRole('tab', { name: 'Kept apart' }).click();
     await page.getByTestId('pair').filter({ hasText: 'Sowmya Reddy' }).waitFor({ timeout: 20000 });
     check('"Different people": it moves to Kept apart', true);

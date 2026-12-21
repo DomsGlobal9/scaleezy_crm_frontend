@@ -63,6 +63,7 @@ const POPUPS = [
   ['book', `/customers/${customer}?tab=boutique`, async p => p.getByTestId('ca-book').click()],
   ['add-picture', '/campaigns/new', async p => p.getByRole('button', { name: /add a picture/i }).first().click()],
   ['settings-panel', '/settings?section=automatic&msg=feedback', async () => {}],
+  ['merge-ask', '/duplicates', async p => { await p.getByTestId('dp-keep').first().click(); await p.getByTestId('dp-merge').first().click(); }],
   ['remind-owed', '/money-owed', async p => p.getByTestId('dues-remind').first().click()],
   ['review-hide', '/reviews', async p => p.getByTestId('hide-open').first().click()],
   // On a phone only: on a computer the draft's buttons sit in the row and there is no sheet.
