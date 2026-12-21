@@ -152,7 +152,7 @@ async function main() {
     await page.getByTestId('delete-open').click();
     const dlg = page.getByTestId('delete-customer');
     await page.getByTestId('delete-what').waitFor({ timeout: 15000 });
-    check('REMOVE: "deleted for good", with their try-ons and check-ins', /No bills, so they are deleted for good\./.test(await dlg.innerText()) && /is deleted from Inventory and CRM/.test(await dlg.innerText()), await dlg.innerText());
+    check('REMOVE: "deleted for good", with their try-ons and check-ins', /No bills, so they are deleted for good\./.test(await dlg.innerText()) && /is deleted from Inventory, CRM and the till/.test(await dlg.innerText()), await dlg.innerText());
     const last4 = phone(made.indexOf(gone) + 1).slice(-4);
     check(`it asks for the last 4 digits (…${last4})`, (await dlg.innerText()).includes(`(…${last4})`));
     const go = page.getByTestId('delete-go');
