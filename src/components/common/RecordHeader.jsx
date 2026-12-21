@@ -10,6 +10,8 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
  *       ● Status · code · kind · [amber warning · Action] · [How it works]
  *       The page's one sentence, if it has one.
  * The back button sits beside the title; where it goes is its spoken name and tooltip ("Back to Shop floor").
+ * With nothing else on the line, "How it works" sits beside the title, as on the pages in the menu (21 Dec: alone on a
+ * line under the title it left the arrow stranded).
  * On a phone the actions go under the title, and "How it works" is just its "?", at the end of the title row
  * (styles/record-header.css).
  *
@@ -26,8 +28,9 @@ export default function RecordHeader({ back, lead, title, titleTestid, status, m
   const words = meta.filter(Boolean);
   // On a phone the "?" sits at the end of the title row, so it is never left alone on a line of its own (18 Dec).
   const phone = useMediaQuery('(max-width: 640px)');
-  const helpInLine = help && !phone;
-  const line = status || words.length > 0 || badges || helpInLine;
+  const said = status || words.length > 0 || badges;
+  const helpInLine = help && !phone && said;
+  const line = said;
   return (
     <header className={`rh ${className}`.trim()} data-testid={testid}>
       <div className="rh-main">
@@ -35,6 +38,7 @@ export default function RecordHeader({ back, lead, title, titleTestid, status, m
           {back && <Back {...back} />}
           {lead}
           <h1 className="rh-title" data-testid={titleTestid}>{title}</h1>
+          {help && !phone && !said && <PageHelp id={help} />}
           {help && phone && <span className="ph-btn-top"><PageHelp id={help} /></span>}
         </div>
         {line && (

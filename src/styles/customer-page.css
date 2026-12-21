@@ -17,7 +17,7 @@
   .cp-head-top { grid-template-columns: 48px minmax(0, 1fr); }
   .cp-head-acts { grid-column: 1 / -1; justify-content: flex-start; }
 }
-.cp-av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-solid); color: var(--brand-on-solid); font-weight: 700; font-size: 16px; }
+.cp-av { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brand-solid); color: var(--brand-on-solid); font-weight: 700; font-size: 16px; }
 .cp-who { min-width: 0; }
 .cp-who h1 { margin: 0; font-size: clamp(20px, 2.6vw, 24px); line-height: 1.25; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
 .cp-who h1 .crm-tag { font-size: 11px; }

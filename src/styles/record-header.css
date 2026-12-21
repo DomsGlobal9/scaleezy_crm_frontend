@@ -11,7 +11,9 @@
 .rh-top .ph-btn-top { margin-left: auto; flex: none; }
 .rh-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .rh-back {
-  width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px;
+  /* Flex, not grid: the finger-size rule (responsive.css) makes every plain button inline-flex, and the arrow then sat
+     at the left of its box on phones (21 Dec). Centred both ways here, it stays centred under either. */
+  width: 40px; height: 40px; padding: 0; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px;
   border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); cursor: pointer; text-decoration: none;
 }
 .rh-back:hover { border-color: var(--brand-ink); }
