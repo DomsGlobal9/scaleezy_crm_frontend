@@ -61,7 +61,7 @@ export default function WhatTheyWear({ customerId, onFestivals, saved = true }) 
           )}
           {dna.sizes.length > 0 && <Line label="Sizes">{dna.sizes.map(z => (z.kind === 'Other' ? z.size : `${z.kind} ${z.size}`)).join(' · ')}</Line>}
           {dna.kinds.length > 0 && <Line label="Buys">{kindsWords(dna.kinds).replace(/^./, c => c.toUpperCase())}</Line>}
-          {dna.spend && <Line label="A bill" testid="spend">Usually {dna.spend.from === dna.spend.to ? formatRupees(dna.spend.from) : `${formatRupees(dna.spend.from)} – ${formatRupees(dna.spend.to)}`}</Line>}
+          {dna.spend && <Line label="A bill" testid="spend">Usually {dna.spend.from === dna.spend.to ? `about ${formatRupees(dna.spend.from)}` : `${formatRupees(dna.spend.from)} – ${formatRupees(dna.spend.to)}`}</Line>}
           {bought.length > 0 && (
             <Line label="Festivals">
               {bought.map(f => (f.years.length > 1 && f.years.every(y => y.bought) ? `${f.name} every year` : f.name)).join(', ')}

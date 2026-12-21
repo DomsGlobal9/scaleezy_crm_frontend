@@ -17,7 +17,9 @@ import RecordHeader from '../components/common/RecordHeader';
 const REASON = {
   same_phone_other_name: 'Same phone number, different names. A family often shares one phone, so check before merging.',
   same_email_other_phone: 'Same email, different phone numbers. Often one person who changed their number.',
-  same_name_one_digit: 'Same name, and phone numbers one digit apart. Probably a mistyped digit, so check before merging.'
+  same_name_one_digit: 'Same name, and phone numbers one digit apart. Probably a mistyped digit, so check before merging.',
+  same_email: 'Same email. Often one person, added twice.',
+  online_order_phone: 'An online order was typed with this phone number. Often the same person, so check the name and address before joining.'
 };
 const SOURCE = { inventory: 'Inventory', pos: 'Till', boutique: 'Boutique' };
 
@@ -58,7 +60,7 @@ export default function Duplicates() {
         <div className="crm-card"><div className="crm-empty">
           <CheckCircle2 size={26} />
           <h3>{tab === 'open' ? 'Nothing to review' : tab === 'merged' ? 'No merges yet' : 'Nothing kept apart yet'}</h3>
-          <p>{tab === 'open' ? 'When the same phone or email turns up on two records, they appear here.' : 'Decisions you make on the To review tab are listed here.'}</p>
+          <p>{tab === 'open' ? 'When the same phone or email turns up on two records, or an online order is typed with someone\'s number, they appear here.' : 'Decisions you make on the To review tab are listed here.'}</p>
         </div></div>
       ) : (
         <div className="dp-list">{items.map(s => <Pair key={s.id} s={s} />)}</div>
@@ -86,7 +88,7 @@ function Pair({ s }) {
 
   return (
     <article className="crm-card dp-pair" data-testid="pair" data-id={s.id}>
-      <p className="dp-why">{REASON[s.reason] ?? 'These may be one person.'}</p>
+      <p className="dp-why">{REASON[s.reason === 'same_email_other_phone' && !(s.a.phone && s.b.phone) ? 'same_email' : s.reason] ?? 'These may be one person.'}</p>
       <div className="dp-grid">
         <div className="dp-field dp-names">
           <span className="dp-label" />

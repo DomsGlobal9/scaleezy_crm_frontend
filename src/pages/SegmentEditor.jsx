@@ -139,7 +139,8 @@ export default function SegmentEditor() {
           {mayManage && (
             <form className="sg-save" onSubmit={save}>
               <label htmlFor="sg-name">Name</label>
-              <input id="sg-name" className="input-field" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Big spenders not seen lately" />
+              <input id="sg-name" className="input-field" value={name} maxLength={80} onChange={(e) => setName(e.target.value)}
+                onFocus={(e) => { if (starter && name === starter.name) e.target.select(); }} placeholder="e.g. Big spenders not seen lately" />
               {error && <p className="si-error" role="alert">{error}</p>}
               <button type="submit" className="btn-primary" disabled={saving || preview.isError}>
                 {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : editing ? 'Save changes' : 'Save list'}

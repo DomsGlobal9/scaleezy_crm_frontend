@@ -24,7 +24,7 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${na
 
 const WORDS = /\bboutiques?\b|\bstitch\w*|\balterations?\b|\btrials?\b|\bappointments?\b|\bmeasurements?\b|due and ready/i;
 /** What people typed (a lead's question, a message, a customer's or group's name) is theirs, not CRM's words. */
-const OWN = ['[data-testid="lead"]', '[data-testid="message"]', '[data-testid="customer-row"]', '[data-testid="template"]', '.lp-thread', '.ct-item', '.ms-bubble', '.crm-tag', '.tb-shop'];
+const OWN = ['[data-testid="lead"]', '[data-testid="message"]', '[data-testid="customer-row"]', '[data-testid="template"]', '.lp-thread', '.ct-item', '.ms-bubble', '.crm-tag', '.tb-shop', '.rv-words'];
 
 const before = sql(`select coalesce(services_since::text,''), coalesce(platform_version::text,''), platform_modules, platform_off from crm.shops where client_id='${SHOP}'`).split('|');
 const customer = sql(`select c.id from crm.customers c where c.client_id='${SHOP}' and c.removed_at is null and c.merged_into_id is null and c.phone is not null and not exists (select 1 from crm.service_works w where w.customer_id=c.id) and not exists (select 1 from crm.appointments a where a.customer_id=c.id) and exists (select 1 from crm.timeline_events t where t.customer_id=c.id and t.counts_spend) order by c.created_at limit 1`);

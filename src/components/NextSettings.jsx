@@ -16,7 +16,7 @@ function Switch({ id, title, on, busy, onFlip, children, testid }) {
   return (
     <div className="pe-sw-row">
       <div><h3 id={id}>{title}</h3>{children}</div>
-      <button type="button" role="switch" aria-checked={!!on} aria-labelledby={id} className={`pe-toggle${on ? ' on' : ''}`} disabled={busy} onClick={onFlip} data-testid={testid} />
+      <button type="button" role="switch" aria-checked={!!on} aria-labelledby={id} aria-label={title} className={`pe-toggle${on ? ' on' : ''}`} disabled={busy} onClick={onFlip} data-testid={testid} />
     </div>
   );
 }

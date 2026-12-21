@@ -199,7 +199,7 @@ async function main() {
     await addRule.waitFor({ timeout: 20000 });
     await addRule.click();
     const option = page.getByRole('option', { name: 'Have at least … points' });
-    check('a saved list can use "Have at least … points"', await option.isVisible({ timeout: 8000 }).catch(() => false));
+    check('a saved list can use "Have at least … points"', await option.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false), { url: page.url(), options: await page.getByRole('option').allInnerTexts().catch(() => []) });
     await option.click().catch(() => {});
     await page.waitForTimeout(1500);
     const listText = await page.locator('main').innerText();

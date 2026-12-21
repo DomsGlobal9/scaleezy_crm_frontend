@@ -23,6 +23,8 @@ function Piece({ p }) {
       <span className="sp-text">
         <b>{[p.name, p.colour].filter(Boolean).join(', ')}</b>
         <small>{[where(p), day(p.savedAt), ...extra(p), p.pricePaise ? rupeesFromPaise(p.pricePaise) : null].filter(Boolean).join(' · ')}</small>
+        {/* Inventory sends no photo rather than another colour's (owner's test, 18 Dec): said, so nobody sends the wrong one. */}
+        {!p.photoUrl && <small className="sp-nophoto" data-testid="sp-nophoto">No photo{p.colour ? ` for ${p.colour.toLowerCase()}` : ''} yet</small>}
       </span>
       <span className={`sp-stock${p.inStock ? ' in' : ''}${p.backAt ? ' back' : ''}`} data-testid="sp-stock">{p.backAt ? backWords(p.backAt) : p.inStock ? 'In stock' : 'Sold out'}</span>
     </li>

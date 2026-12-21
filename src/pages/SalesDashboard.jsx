@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { enoughToSuggest, useSettled } from '../utils/suggest';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -13,6 +14,7 @@ import { minutesAgo } from '../utils/dates';
 import Select from '../components/common/Select';
 import LoadFailed from '../components/LoadFailed';
 import SalesCues from '../components/SalesCues';
+import { useLatest } from '../hooks/useLatest';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
 /** One empty list for every render, so effects that watch the list run only when it really changes. */
@@ -33,6 +35,10 @@ export default function SalesDashboard() {
   const dash = useSalesDashboard(store?.name);
   const start = useStartVisit();
   const d = dash.data;
+  // Several stores and none chosen yet (owner's test, 18 Dec): asked in a pop-up when it matters (serving someone, or
+  // "Choose your store"), never as orange text in the page. What they pressed carries on once a store is chosen.
+  const [asking, setAsking] = useState(null);
+  const needsStore = !store && storeList.length > 1;
 
   useEffect(() => { try { storeId ? localStorage.setItem(STORE_KEY, storeId) : localStorage.removeItem(STORE_KEY); } catch { /* fine */ } }, [storeId]);
   // Only one store to work in (the shop's only store, or the only one Team members gives them): that one.
@@ -43,9 +49,11 @@ export default function SalesDashboard() {
     else if (!storeId && storeList.length === 1) setStoreId(storeList[0].id);
   }, [storeList, storeId]);
 
-  const serve = async (body) => {
+  const serve = async (body, chosen = store) => {
+    // Someone who came in by a store's door QR is already in that store: nothing to ask.
+    if (!chosen && storeList.length > 1 && !body.arrivalId) { setAsking({ then: body }); return; }
     try {
-      const v = await start.mutateAsync({ ...body, storeName: store?.name ?? null, locationId: store?.id ?? null });
+      const v = await start.mutateAsync({ ...body, storeName: chosen?.name ?? null, locationId: chosen?.id ?? null });
       navigate(`/sales/visit/${v.id}`);
     } catch (err) { toast.error(err?.message || 'Could not start serving this customer.'); }
   };
@@ -96,7 +104,9 @@ export default function SalesDashboard() {
         </div>
       )}
 
-      <FindCustomer onServe={serve} busy={start.isPending} mayAdd={can('crm:customer:create')} needsStore={!store && storeList.length > 0} />
+      {asking && <StorePick stores={storeList} onLater={() => setAsking(null)}
+        onPick={(id) => { const s = storeList.find(x => x.id === id); setStoreId(id); const then = asking.then; setAsking(null); if (then && s) serve(then, s); }} />}
+      <FindCustomer onServe={(body) => serve(body)} busy={start.isPending} mayAdd={can('crm:customer:create')} needsStore={needsStore} onChooseStore={() => setAsking({ then: null })} />
 
       <section aria-labelledby="sd-in-h">
         <div className="td-sec-head"><h2 id="sd-in-h"><DoorOpen size={17} aria-hidden="true" /> In the shop now</h2><span className="crm-muted">From the door QR, and customers started here</span></div>
@@ -149,7 +159,39 @@ export default function SalesDashboard() {
 const TALK_WHY = { promise: 'you promised to get back to them', stock: 'asked to be told when something comes in', notseen: 'a regular you have not seen lately' };
 
 /** "Customer with you?": their number (or name, or a bill), then one tap to look after them, or add them. */
-function FindCustomer({ onServe, busy, mayAdd, needsStore }) {
+/** Which store they are in, once: remembered on this phone after that. */
+function StorePick({ stores, onPick, onLater }) {
+  const first = useRef(null);
+  const opener = useRef(document.activeElement);
+  const later = useLatest(onLater);
+  useEffect(() => {
+    first.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') later.current(); };
+    window.addEventListener('keydown', onKey);
+    const back = opener.current;
+    return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
+  }, [later]);
+  return createPortal(
+    <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onLater(); }}>
+      <div className="cr-dialog cf" role="dialog" aria-modal="true" aria-labelledby="sp-title" data-testid="store-pick">
+        <header className="cr-head">
+          <div style={{ minWidth: 0 }}><h2 id="sp-title">Which store are you in?</h2><p>The pieces you show are the ones in stock there. This phone remembers it.</p></div>
+          <button type="button" className="crm-iconbtn" onClick={onLater} aria-label="Close"><X size={18} /></button>
+        </header>
+        <div className="sp-stores">
+          {stores.map((s, i) => (
+            <button key={s.id} ref={i === 0 ? first : undefined} type="button" className="sp-store" onClick={() => onPick(s.id)} data-testid="store-pick-one">
+              <MapPin size={16} aria-hidden="true" /> {s.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+function FindCustomer({ onServe, busy, mayAdd, needsStore, onChooseStore }) {
   const [typed, setTyped] = useState('');
   // The rule every search box follows (7 Dec): about 250 ms after the last key, from 2 letters or 4 digits.
   const settled = useSettled(typed);
@@ -165,7 +207,7 @@ function FindCustomer({ onServe, busy, mayAdd, needsStore }) {
         <input className="input-field" type="search" autoComplete="off" placeholder="Mobile, name or bill no." aria-label="Their mobile number, name or a bill number"
           value={typed} onChange={(e) => setTyped(e.target.value)} data-testid="sd-find" />
       </div>
-      {needsStore && <p className="sd-small sd-warn">Choose your store at the top first: the pieces you show are the ones in stock there.</p>}
+      {needsStore && <p className="sd-small">No store chosen yet. <button type="button" className="sd-link" onClick={onChooseStore} data-testid="store-choose">Choose your store</button></p>}
       {found.isError && <p className="si-error" role="alert">{found.error?.message}</p>}
       {f && f.people.length > 0 && (
         <ul className="sd-found" data-testid="sd-found">

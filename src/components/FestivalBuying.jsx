@@ -8,7 +8,7 @@ import { formatRupees } from '../utils/money';
  * them; it puts nobody on a list to call (backend services/festivals).
  */
 const dayMonth = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const band = (u) => (u.from === u.to ? formatRupees(u.from) : `${formatRupees(u.from)} – ${formatRupees(u.to)}`);
+const band = (u) => (u.from === u.to ? `about ${formatRupees(u.from)}` : `${formatRupees(u.from)} – ${formatRupees(u.to)}`);
 const lower = (xs) => xs.map(x => x.toLowerCase()).join(', ');
 /** "Saree" -> "sarees": kinds of garment as people say them. */
 const kindsWords = (xs) => xs.map(x => (/s$/i.test(x) ? x : `${x}s`).toLowerCase()).join(', ');
@@ -37,7 +37,16 @@ export default function FestivalBuying({ data }) {
   const { can } = usePermission();
   const mayManage = can('crm:shop');
   if (!data) return null;
-  const { share, festivals, soon, notFor } = data;
+  const { share, festivals, soon, notFor, tooSoon } = data;
+  // Too few visits to read (owner's test, 18 Dec: a first-day bill was called "100% Christmas buying").
+  if (tooSoon) {
+    return (
+      <div className="fb" data-testid="festivals">
+        <div className="fb-head"><h3>Festival buying</h3></div>
+        <p className="crm-muted" data-testid="festival-too-soon">Too soon to tell: they have shopped on {tooSoon.days === 0 ? 'no days' : tooSoon.days === 1 ? '1 day' : `${tooSoon.days} days`} so far. This fills in once they have shopped on {tooSoon.needs} days at least a month apart.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="fb" data-testid="festivals">

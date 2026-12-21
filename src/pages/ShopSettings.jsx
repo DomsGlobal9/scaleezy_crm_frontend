@@ -267,7 +267,7 @@ function Row({ id, title, children, on, onFlip, busy, testid, refusal }) {
           <h3 id={id}>{title}</h3>
           {children}
         </div>
-        <button type="button" role="switch" aria-checked={on} aria-labelledby={id} className={`pe-toggle${on ? ' on' : ''}`} onClick={onFlip} disabled={busy} data-testid={testid} />
+        <button type="button" role="switch" aria-checked={on} aria-labelledby={id} aria-label={title} className={`pe-toggle${on ? ' on' : ''}`} onClick={onFlip} disabled={busy} data-testid={testid} />
       </div>
       {refusal && <p className="ms-refused" role="alert" data-testid={`${testid}-refused`}>{refusal}</p>}
     </>

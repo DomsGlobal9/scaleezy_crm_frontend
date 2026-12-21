@@ -13,7 +13,7 @@ export default function SalesCues({ cues, max = 6 }) {
   if (cues.offer) lines.push({ icon: Gift, text: `Win-back offer open · ${cues.offer.code} · till ${shortDay(cues.offer.validUntil)}`, tone: 'good' });
   const wear = [cues.sizes?.length ? `Wears ${cues.sizes.join(', ')}` : null, cues.colours?.length ? `likes ${cues.colours.join(', ').toLowerCase()}` : null, cues.fabric].filter(Boolean);
   if (wear.length) lines.push({ icon: Ruler, text: wear.join(' · ') });
-  const spend = [cues.usual ? `Usually ${formatRupees(cues.usual.from)} to ${formatRupees(cues.usual.to)}` : null, cues.dearest ? `dearest ${formatRupees(cues.dearest)}` : null].filter(Boolean);
+  const spend = [cues.usual ? (cues.usual.from === cues.usual.to ? `Usually about ${formatRupees(cues.usual.from)}` : `Usually ${formatRupees(cues.usual.from)} to ${formatRupees(cues.usual.to)}`) : null, cues.dearest ? `dearest ${formatRupees(cues.dearest)}` : null].filter(Boolean);
   if (spend.length) lines.push({ icon: IndianRupee, text: spend.join(' · ') });
   if (cues.hearted) lines.push({ icon: Heart, text: `Hearted ${cues.hearted} ${cues.hearted === 1 ? 'piece' : 'pieces'} online lately` });
   if (cues.birthdayInDays !== null && cues.birthdayInDays !== undefined) lines.push({ icon: Cake, text: cues.birthdayInDays === 0 ? 'Birthday today' : `Birthday in ${cues.birthdayInDays} ${cues.birthdayInDays === 1 ? 'day' : 'days'}` });

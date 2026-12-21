@@ -11,6 +11,7 @@ import LoadFailed from '../components/LoadFailed';
 import MoreActions from '../components/common/MoreActions';
 import { StatusPill } from './Messages';
 import RecordHeader from '../components/common/RecordHeader';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 /**
  * One message (Phase 3): as Inventory's campaign page -- who gets it, how it is going, why some were
@@ -77,34 +78,22 @@ export default function MessageDetail() {
               </>
             )}
             {confirm === 'delete' && (
-              <div className="ms-confirm" role="group" aria-label="Delete this draft">
-                <p>Delete this draft? Its words and who it was for go, and it cannot be brought back.</p>
-                <div className="pe-btns">
-                  <button type="button" className="pe-danger" disabled={busy} onClick={remove} data-testid="draft-delete-yes">{del.isPending && <Loader2 size={14} className="animate-spin" />} Yes, delete it</button>
-                  <button type="button" className="btn-secondary" onClick={() => setConfirm(null)}>Keep it</button>
-                </div>
-              </div>
+              <ConfirmDialog title="Delete this draft?" yes="Yes, delete it" no="Keep it" danger busy={del.isPending} onYes={remove} onClose={() => setConfirm(null)} testid="draft-delete">
+                <p>Its words and who it was for go, and it cannot be brought back.</p>
+              </ConfirmDialog>
             )}
             {confirm === 'start' && (
-              <div className="ms-confirm" role="group" aria-label="Start sending">
-                <p>Send it to everyone who may get it now? It goes out slowly, up to {overview.data?.perDay ?? 20} a day, and cannot be changed once started.</p>
-                <div className="pe-btns">
-                  <button type="button" className="btn-primary" disabled={busy} onClick={() => run('start')}>{act.isPending && <Loader2 size={14} className="animate-spin" />} Yes, start sending</button>
-                  <button type="button" className="btn-secondary" onClick={() => setConfirm(null)}>Not yet</button>
-                </div>
-              </div>
+              <ConfirmDialog title="Start sending?" yes="Yes, start sending" no="Not yet" busy={act.isPending} onYes={() => run('start')} onClose={() => setConfirm(null)} testid="start-sending">
+                <p>It goes to everyone who may get it now, slowly, up to {overview.data?.perDay ?? 20} a day. It cannot be changed once started.</p>
+              </ConfirmDialog>
             )}
             {d.status === 'sending' && confirm !== 'stop' && <button type="button" className="btn-secondary" disabled={busy} onClick={() => run('pause')}>Pause</button>}
             {d.status === 'paused' && confirm !== 'stop' && <button type="button" className="btn-primary" disabled={busy} onClick={() => run('resume')}>Carry on</button>}
             {['sending', 'paused'].includes(d.status) && confirm !== 'stop' && <button type="button" className="btn-secondary" disabled={busy} onClick={() => setConfirm('stop')}>Stop</button>}
             {confirm === 'stop' && (
-              <div className="ms-confirm" role="group" aria-label="Stop for good">
-                <p>Stop for good? Those still waiting do not get it, and it cannot be started again.</p>
-                <div className="pe-btns">
-                  <button type="button" className="pe-danger" disabled={busy} onClick={() => run('stop')}>Yes, stop it</button>
-                  <button type="button" className="btn-secondary" onClick={() => setConfirm(null)}>Keep sending</button>
-                </div>
-              </div>
+              <ConfirmDialog title="Stop for good?" yes="Yes, stop it" no="Keep sending" danger busy={act.isPending} onYes={() => run('stop')} onClose={() => setConfirm(null)} testid="stop-sending">
+                <p>Those still waiting do not get it, and it cannot be started again.</p>
+              </ConfirmDialog>
             )}
           </div>
         )}

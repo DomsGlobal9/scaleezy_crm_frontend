@@ -69,6 +69,11 @@ async function main() {
     await page.waitForURL(/\/segments\/new\?starter=/);
     await page.getByTestId('rule').first().waitFor();
     check('trying "Big spenders not seen lately": its two rules, its name filled in', (await page.getByTestId('rule').count()) === 2 && (await page.getByLabel('Name').inputValue()) === 'Big spenders not seen lately');
+    // Owner's test, 18 Dec: typing a name added to the starter's ("Birthdays this monthTest"). Clicking selects it.
+    await page.getByLabel('Name').click();
+    await page.keyboard.type('Our big spenders');
+    check('typing a new name replaces the starter\'s, never adds to it', (await page.getByLabel('Name').inputValue()) === 'Our big spenders', await page.getByLabel('Name').inputValue());
+    await page.getByLabel('Name').fill('Big spenders not seen lately');
     let want = await people({ spentAtLeast: 20000, notSeenForDays: 60 });
     check(`the count on screen is who meets it now (${want})`, await shownPeople(page, want) === want);
 

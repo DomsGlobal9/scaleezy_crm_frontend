@@ -149,7 +149,7 @@ function Wish({ kind, data, mayChange }) {
     <div className="ms-wish" data-testid={`wish-${kind}`}>
       <div className="ms-wish-head">
         <h3 id={`ms-${kind}`}>{label}</h3>
-        <button type="button" role="switch" aria-checked={data.on} aria-labelledby={`ms-${kind}`} className={`pe-toggle${data.on ? ' on' : ''}`}
+        <button type="button" role="switch" aria-checked={data.on} aria-labelledby={`ms-${kind}`} aria-label={label} className={`pe-toggle${data.on ? ' on' : ''}`}
           disabled={!mayChange || save.isPending} onClick={() => send({ on: !data.on }, !data.on ? `${label} are on.` : `${label} are off.`)} />
       </div>
       {mayChange ? (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAddFollowUp } from '../hooks/useWork';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -147,7 +147,8 @@ function Ask({ ask, setAsk, pieces, onShow }) {
 function ShowHer({ v, pieces, onDone, onBack }) {
   const setPicks = useSetPicks(v.id);
   const [chosen, setChosen] = useState(() => new Set(v.items.filter(i => i.picked).map(i => i.variantId)));
-  const list = pieces.data?.pieces ?? [];
+  // Her screen shows pieces with a photo first (owner's test, 18 Dec: cards with only a grey letter).
+  const list = useMemo(() => { const all = pieces.data?.pieces ?? []; return [...all.filter(p => p.photo), ...all.filter(p => !p.photo)]; }, [pieces.data]);
   const toggle = (vid) => setChosen(s => { const n = new Set(s); n.has(vid) ? n.delete(vid) : n.add(vid); return n; });
   // Her screen: any staff message still showing ("added", "the till finds her") goes first.
   useEffect(() => { toast.remove(); document.body.classList.add('sv-her-open'); return () => document.body.classList.remove('sv-her-open'); }, []);
@@ -178,11 +179,15 @@ function ShowHer({ v, pieces, onDone, onBack }) {
           return (
             <li key={p.variantId} className={`sv-piece${on ? ' on' : ''}`}>
               <button type="button" className="sv-piece-btn" aria-pressed={on} onClick={() => toggle(p.variantId)} data-testid="sv-piece">
-                <div className="sv-photo" style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>{!p.photo && <span>{p.title.slice(0, 1)}</span>}
+                <div className="sv-photo" style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>{!p.photo && <span className="sv-nophoto">No photo yet</span>}
                   <span className={`sv-heart${on ? ' on' : ''}`}><Heart size={16} aria-hidden="true" fill={on ? 'currentColor' : 'none'} /></span></div>
                 <div className="sv-piece-name">{p.title}</div>
                 <div className="sv-piece-sub">{[p.colour, p.size].filter(Boolean).join(' · ')}</div>
-                <div className="sv-piece-price">{p.price !== null ? `${formatRupees(p.price)}${p.per ? ` / ${p.per}` : ''}` : ''}</div>
+                {/* The price in the shop today, after its running offer (owner's test, 18 Dec), the full price crossed out. */}
+                <div className="sv-piece-price" data-testid="sv-price">{p.price === null ? '' : p.priceToday != null
+                  ? <><span className="sv-now">{formatRupees(p.priceToday)}{p.per ? ` / ${p.per}` : ''}</span> <s className="sv-was" aria-label={`was ${formatRupees(p.price)}`}>{formatRupees(p.price)}</s></>
+                  : `${formatRupees(p.price)}${p.per ? ` / ${p.per}` : ''}`}</div>
+                {p.priceToday != null && p.offerName && <div className="sv-piece-offer" data-testid="sv-offer">{p.offerName}</div>}
                 {(p.hearted || p.newIn) && <div className="sv-piece-tags">{p.hearted && <span>You liked this online</span>}{p.newIn && <span>New in</span>}</div>}
               </button>
             </li>

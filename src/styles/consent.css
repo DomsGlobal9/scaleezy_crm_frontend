@@ -18,6 +18,8 @@ button.cp-consent:focus-visible { outline: 2px solid var(--accent-primary); outl
   background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; box-shadow: var(--shadow-panel);
   padding: clamp(16px, 3vw, 24px); display: grid; gap: 14px; align-content: start;
 }
+.cr-dialog.cf { width: min(460px, 100%); }
+.cf-body p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
 .cr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .cr-head h2 { margin: 0; font-size: 18px; }
 .cr-head p { margin: 2px 0 0; color: var(--text-secondary); font-size: 14px; }

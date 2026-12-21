@@ -66,7 +66,7 @@ async function main() {
     const rows = await page.getByTestId('festival').allInnerTexts();
     check('one row each: Diwali, Dasara, Sankranti', rows.length === 3 && ['Diwali', 'Dasara', 'Sankranti'].every(f => rows.some(t => t.startsWith(f))), rows);
     const dasara = page.getByTestId('festival').filter({ hasText: 'Dasara' });
-    check('Dasara: every year a filled dot, "Every year", sarees in gold and green', (await dasara.locator('.fb-y.on').count()) === 4 && /Every year/.test(await dasara.innerText()) && /Every year · this year ₹12,000 on \d+ \w+ · sarees · gold, green|Every year · Usually ₹12,000 · sarees · gold, green/.test(await dasara.innerText()), await dasara.innerText());
+    check('Dasara: every year a filled dot, "Every year", sarees in gold and green', (await dasara.locator('.fb-y.on').count()) === 4 && /Every year/.test(await dasara.innerText()) && /Every year · this year ₹12,000 on \d+ \w+ · sarees · gold, green|Every year · Usually (about )?₹12,000 · sarees · gold, green/.test(await dasara.innerText()), await dasara.innerText());
     const diwali = page.getByTestId('festival').filter({ hasText: 'Diwali' });
     // Before this year's Diwali: "Usually"; once it has gone by, the latest of the two is this year's.
     check('Diwali: two years filled, ₹10,000 – ₹11,000, sarees and blouses', (await diwali.locator('.fb-y.on').count()) === 2 && /(Usually ₹10,000 – ₹11,000|This year ₹10,000 on \d+ \w+) · sarees, blouses · red/i.test(await diwali.innerText()), await diwali.innerText());

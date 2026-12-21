@@ -151,11 +151,11 @@ async function main() {
     await page.getByText(new RegExp(`Test sent to the shop's phone from Settings, ending ${shopPhone.slice(-4)}\\.`)).waitFor({ timeout: 15000 });
     check('a test goes to the shop\'s phone from Settings', (await stub('messages')).some(m => m.to === `91${shopPhone}` && m.text.startsWith('[Test]')));
     await page.getByRole('button', { name: 'Start', exact: true }).click();
-    check('Start asks first', await page.getByRole('button', { name: 'Yes, start sending' }).isVisible());
+    check('Start asks first, in a pop-up (owner\'s rule)', await page.getByRole('alertdialog', { name: 'Start sending?' }).getByRole('button', { name: 'Yes, start sending' }).isVisible());
     await page.screenshot({ path: path.join(shots, 'messages-start.png') });
     await page.getByRole('button', { name: 'Yes, start sending' }).click();
     await page.waitForFunction(() => document.querySelector('[data-testid="status"]')?.textContent === 'Sending', null, { timeout: 15000 });
-    ts('src/scripts/support/run-message-tick.ts');
+    console.log('      tick:', ts('src/scripts/support/run-message-tick.ts').trim().split('\n').pop());
     const sent = (await stub('messages')).filter(m => m.to.startsWith(`919004${STAMP}`));
     check('the two who agreed got it; Chitra did not', sent.length === 2 && sent.every(m => /\/l\/[A-Za-z0-9]{7}/.test(m.text)) && !sent.some(m => m.to === phone(3).slice(1)), sent.map(m => m.to));
     await page.reload();
