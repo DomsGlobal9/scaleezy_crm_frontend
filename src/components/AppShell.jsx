@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CalendarCheck2, TrendingUp, Users, ListFilter, Megaphone, Moon, Sun, LogOut, Menu, X, Search, Star, Scissors, CalendarDays, Inbox, MoreHorizontal, Settings as SettingsIcon } from 'lucide-react';
+import { LayoutDashboard, CalendarCheck2, TrendingUp, Users, ListFilter, Megaphone, PartyPopper, Wallet, Moon, Sun, LogOut, Menu, X, Search, Star, Scissors, CalendarDays, Inbox, MoreHorizontal, Settings as SettingsIcon } from 'lucide-react';
 import CustomerSearch from './CustomerSearch';
 import NotificationsBell from './NotificationsBell';
 import { useAuth } from '../context/AuthContext';
@@ -11,6 +11,7 @@ import { useAppointments, useLeads, dayKey } from '../hooks/useBookings';
 import { useLiveUpdates } from '../hooks/useLiveUpdates';
 import { notePage } from '../utils/backTo';
 import { useReviewStats } from '../hooks/useReviews';
+import { useOwedCount } from '../hooks/useNext';
 import CrmLogo from './CrmLogo';
 
 const THEME_KEY = 'scale_easy_theme'; // Inventory's key, so the two apps share one setting
@@ -32,7 +33,7 @@ function readTheme() {
  * with the pairs waiting). Only places that exist are listed: no "coming soon".
  */
 export default function AppShell() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, hasInventory } = useAuth();
   const { can, isOwner } = usePermission();
   const location = useLocation();
   const [theme, setTheme] = useState(readTheme);
@@ -50,14 +51,18 @@ export default function AppShell() {
   const boutique = useUsesServices(seesCustomers);
   const openWork = useOpenWork(seesCustomers && boutique);
   const lateCount = (openWork.data ?? []).filter(w => w.overdue).length;
-  // The menu says how many leads are new, and in a boutique how many appointments today.
+  // The menu says how many leads are new or wrote something nobody has read, and in a boutique how many appointments today.
   const todayKey = dayKey(new Date());
   const diary = useAppointments({ from: todayKey, to: todayKey }, seesCustomers && boutique);
   const todayCount = (diary.data?.items ?? []).filter(a => a.status !== 'cancelled').length;
   const leadsNew = useLeads('new', seesCustomers);
-  const newLeads = leadsNew.data?.counts?.new ?? 0;
+  const newLeads = leadsNew.data?.attention ?? leadsNew.data?.counts?.new ?? 0;
   const reviewStats = useReviewStats(seesCustomers);
   const waiting = (reviewStats.data?.needsReply ?? 0) + (reviewStats.data?.feedbackOpen ?? 0);
+
+  // Money owed is on Inventory's bills: a shop without Inventory has none, and no such place in its menu.
+  const owed = useOwedCount(seesCustomers && hasInventory);
+  const owing = owed.data?.people ?? 0;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -78,18 +83,20 @@ export default function AppShell() {
 
   // The menu under four headings (the owner's F1, 18 Dec; mockups/clearer-flows.html): what you do today, your
   // customers, what the shop sends, and the owner's own. At the door joined Shop floor (F2); Customer groups and Saved
-  // lists became Lists (F3). Leads in every shop; appointments and stitching due are a boutique's only.
+  // lists became Lists (F3). Leads (and replies, 21 Dec) in every shop; appointments and stitching due are a boutique's only.
   const today = { to: '/today', label: 'To do today', icon: CalendarCheck2, count: dueCount, countLabel: `${dueCount} due` };
   const floor = can('crm:sales') ? { to: '/sales', label: 'Shop floor', icon: LayoutDashboard } : null;
   const groups = seesCustomers ? [
     { name: 'Work', items: [today, floor,
-      { to: '/leads', label: 'Leads', icon: Inbox, count: newLeads, countLabel: `${newLeads} new` },
+      { to: '/leads', label: 'Leads and replies', icon: Inbox, count: newLeads, countLabel: `${newLeads} new` },
       boutique && { to: '/appointments', label: 'Appointments', icon: CalendarDays, count: todayCount, countLabel: `${todayCount} today` },
       boutique && { to: '/due', label: 'Due and ready', icon: Scissors, count: lateCount, countLabel: `${lateCount} overdue` }] },
     { name: 'Customers', items: [
       { to: '/customers', label: 'All customers', icon: Users },
       { to: '/lists', label: 'Lists', icon: ListFilter },
-      { to: '/reviews', label: 'Reviews', icon: Star, count: waiting, countLabel: `${waiting} waiting` }] },
+      hasInventory && { to: '/money-owed', label: 'Money owed', icon: Wallet, count: owing, countLabel: `${owing} ${owing === 1 ? 'owes' : 'owe'}` },
+      { to: '/reviews', label: 'Reviews', icon: Star, count: waiting, countLabel: `${waiting} waiting` },
+      isOwner && { to: '/festivals', label: 'Festivals', icon: PartyPopper }] },
     { name: 'Messages', items: [can('crm:messages:view') && { to: '/campaigns', label: 'Campaigns', icon: Megaphone }] },
     { name: 'Owner', items: [can('crm:team:view') && { to: '/week', label: 'This week', icon: TrendingUp },
       isOwner && { to: '/settings', label: 'Settings', icon: SettingsIcon, testid: 'nav-settings' }] }

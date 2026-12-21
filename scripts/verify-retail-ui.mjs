@@ -33,7 +33,7 @@ const segment = sql(`select id from crm.segments where client_id='${SHOP}' limit
 
 const SCREENS = [
   '/today', '/week', '/customers', `/customers/${customer}`, `/customers/${customer}?tab=festivals`, `/customers/${customer}?tab=timeline`, `/customers/${customer}?tab=reviews`, `/customers/${customer}?tab=boutique`,
-  '/leads', '/leads?view=visits', '/leads?show=booked', '/sales', '/counter', '/duplicates', '/reviews', '/reviews/rated-low', '/festivals',
+  '/leads', '/leads?view=visits', '/leads?show=booked', '/sales', '/counter', '/duplicates', '/money-owed', '/reviews', '/reviews/rated-low', '/festivals',
   '/groups', ...(group ? [`/groups/${encodeURIComponent(group)}`] : []), '/segments', '/segments/new', ...(segment ? [`/segments/${segment}`] : []),
   '/campaigns', '/campaigns?tab=automatic', '/campaigns/new',
   '/settings', ...['shop', 'automatic', 'team', 'prices', 'levels', 'festivals', 'changes'].map(s => `/settings?section=${s}`),

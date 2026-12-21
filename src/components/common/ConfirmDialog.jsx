@@ -23,12 +23,12 @@ export default function ConfirmDialog({ title, children, yes, no = 'Not now', da
 
   return createPortal(
     <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <div className="cr-dialog cf" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-body" data-testid={testid}>
+      <div className="cr-dialog cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfm-title" aria-describedby="cfm-body" data-testid={testid}>
         <header className="cr-head">
-          <div style={{ minWidth: 0 }}><h2 id="cf-title">{title}</h2></div>
+          <div style={{ minWidth: 0 }}><h2 id="cfm-title">{title}</h2></div>
           <button type="button" className="crm-iconbtn" onClick={onClose} disabled={busy} aria-label="Close"><X size={18} /></button>
         </header>
-        <div id="cf-body" className="cf-body">{children}</div>
+        <div id="cfm-body" className="cfm-body">{children}</div>
         <div className="pe-btns">
           <button ref={yesRef} type="button" className={danger ? 'pe-danger' : 'btn-primary'} disabled={busy} onClick={onYes} data-testid={testid ? `${testid}-yes` : undefined}>
             {busy && <Loader2 size={14} className="animate-spin" />} {yes}

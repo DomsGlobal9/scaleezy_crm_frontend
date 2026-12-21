@@ -116,9 +116,9 @@ async function main() {
     const rows = page.getByTestId('talk-row');
     const promise = rows.filter({ hasText: `${STAMP} ask about the blouse fitting` });
     await promise.waitFor({ timeout: 20000 });
-    check('Sales sees the promise the owner gave them, first, with the customer to call', /You promised/.test(await promise.innerText()) && /Lakshmi Devi/.test(await promise.innerText()) && (await rows.first().getAttribute('data-kind')) === 'promise');
+    check('Sales sees the promise the owner gave them, first, with the customer to call', /You promised/.test(await promise.innerText()) && /Lakshmi Devi/.test(await promise.innerText()) && (await rows.evaluateAll(rs => rs.map(r => r.dataset.kind).find(k => k !== 'wish'))) === 'promise');
     check('the Today tab carries a badge with what is due', before >= 1, before);
-    check('no birthdays on Today (Inventory wishes customers by itself)', (await rows.filter({ hasText: /happy birthday|Birthday today/i }).count()) === 0);
+    check('a birthday today is said once: on the quiet line, or as a row to wish by hand (the owner, 21 Dec)', (await rows.filter({ hasText: 'Chandrika Nair' }).filter({ hasText: 'Birthday today' }).count()) + (await page.getByTestId('wish-line').filter({ hasText: /Chandrika Nair: birthday today/ }).count()) === 1);
     const notSeen = await rows.filter({ hasText: /Not seen in/ }).allInnerTexts();
     check('regulars not seen: Gayathri Iyer first, 75 days, ₹48,200 over 3 bills', /Gayathri Iyer/.test(notSeen[0] ?? '') && /Not seen in 75 days/.test(notSeen[0]) && /₹48,200 over 3 bills/.test(notSeen[0]), notSeen);
     const gayathri = rows.filter({ hasText: 'Gayathri Iyer' });

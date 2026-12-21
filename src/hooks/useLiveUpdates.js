@@ -15,13 +15,13 @@ import { API_BASE_URL } from '../lib/config';
  */
 export const TOPIC_KEYS = {
   customers: [['customers'], ['customer'], ['customerFrom'], ['groups'], ['group'], ['segments'], ['segment'], ['segmentPreview'], ['lookup'], ['counterCard'], ['today'], ['todayCount'], ['merges'], ['notifications'], ['sales', 'find']],
-  timeline: [['customer'], ['customers'], ['today'], ['todayCount'], ['week'], ['counterCard'], ['segments'], ['segment'], ['sales', 'dashboard'], ['sales', 'visit']],
+  timeline: [['dues'], ['customer'], ['customers'], ['today'], ['todayCount'], ['week'], ['counterCard'], ['segments'], ['segment'], ['sales', 'dashboard'], ['sales', 'visit']],
   notes: [['notes'], ['followups'], ['customer'], ['today'], ['todayCount'], ['notifications'], ['reviews']],
   today: [['today'], ['todayCount'], ['week'], ['customer']],
   floor: [['sales', 'dashboard'], ['sales', 'visit'], ['arrivals'], ['week'], ['counterCard'], ['customer'], ['notifications']],
   merges: [['merges'], ['customers'], ['notifications']],
   reviews: [['reviews'], ['customer'], ['notifications']],
-  messages: [['messages'], ['week'], ['customer']],
+  messages: [['messages'], ['week'], ['customer'], ['today']],
   segments: [['segments'], ['segment'], ['segmentChoices']],
   settings: [['shop'], ['festivals'], ['staff'], ['door-qr']]
 };

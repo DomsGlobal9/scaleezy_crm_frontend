@@ -173,7 +173,7 @@ function StorePick({ stores, onPick, onLater }) {
   }, [later]);
   return createPortal(
     <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onLater(); }}>
-      <div className="cr-dialog cf" role="dialog" aria-modal="true" aria-labelledby="sp-title" data-testid="store-pick">
+      <div className="cr-dialog cfm" role="dialog" aria-modal="true" aria-labelledby="sp-title" data-testid="store-pick">
         <header className="cr-head">
           <div style={{ minWidth: 0 }}><h2 id="sp-title">Which store are you in?</h2><p>The pieces you show are the ones in stock there. This phone remembers it.</p></div>
           <button type="button" className="crm-iconbtn" onClick={onLater} aria-label="Close"><X size={18} /></button>

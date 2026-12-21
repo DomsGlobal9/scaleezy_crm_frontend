@@ -49,7 +49,7 @@ async function main() {
       check('desktop: no phone bar', !(await page.locator('.crm-mobilebar').isVisible()));
       const places = await side.locator('.crm-tab .crm-tab-label').allInnerTexts();
       // The menu under four headings (the owner's F1, 18 Dec): Work, Customers, Messages, Owner.
-      check('desktop (owner): Work (To do today, Shop floor, Leads), Customers (All customers, Lists, Reviews), Messages (Campaigns), Owner (This week, Settings)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads', 'All customers', 'Lists', 'Reviews', 'Campaigns', 'This week', 'Settings']), places);
+      check('desktop (owner): Work (To do today, Shop floor, Leads and replies), Customers (All customers, Lists, Money owed, Reviews, Festivals), Messages (Campaigns), Owner (This week, Settings)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads and replies', 'All customers', 'Lists', 'Money owed', 'Reviews', 'Festivals', 'Campaigns', 'This week', 'Settings']), places);
       check('desktop: the four headings', JSON.stringify(await side.locator('.crm-nav-head').allInnerTexts()) === JSON.stringify(['Work', 'Customers', 'Messages', 'Owner']), await side.locator('.crm-nav-head').allInnerTexts());
       check('desktop: Today is marked as where you are', /\bon\b/.test(await side.locator('.crm-tab', { hasText: 'Today' }).getAttribute('class')));
       const width = await side.evaluate(el => el.getBoundingClientRect().width);
@@ -121,7 +121,7 @@ async function main() {
       const side = page.locator('#crm-sidebar');
       await side.locator('.crm-tab', { hasText: 'Today' }).waitFor({ timeout: 20000 });
       const places = await side.locator('.crm-tab .crm-tab-label').allInnerTexts();
-      check('sales: Work and Customers only (no Campaigns: campaign:view is not theirs; no Owner)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads', 'All customers', 'Lists', 'Reviews']), places);
+      check('sales: Work and Customers only (no Campaigns: campaign:view is not theirs; no Owner; Festivals is for the owner)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads and replies', 'All customers', 'Lists', 'Money owed', 'Reviews']), places);
       await ctx.close();
     }
   } finally {

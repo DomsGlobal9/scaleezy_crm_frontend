@@ -5,6 +5,7 @@ import AppShell, { homeOf } from './components/AppShell';
 import { usePermission } from './hooks/usePermission';
 import SignIn from './pages/SignIn';
 import Customers from './pages/Customers';
+import MoneyOwed from './pages/MoneyOwed';
 import CustomerDetail from './pages/CustomerDetail';
 import ShopSettings from './pages/ShopSettings';
 import Messages from './pages/Messages';
@@ -79,6 +80,7 @@ export default function App() {
           <Route path="/duplicates" element={<Duplicates />} />
           <Route path="/customers/from/:source/:externalId" element={<CustomerFrom />} />
           <Route path="/customers/:id" element={<CustomerDetail />} />
+          <Route path="/money-owed" element={<MoneyOwed />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/reviews/rated-low" element={<RatedLow />} />
           <Route path="/festivals" element={<Festivals />} />

@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { Check, Gift, Loader2, Send, Star, Wallet, X, ShoppingBag } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
+import RemindOwed from './RemindOwed';
 import { formatDay } from '../utils/dates';
 import {
-  useLevel, useDues, useRemindDues, useStopDues, useReferral, useMakeCode, useUseCode, lookupCode,
+  useLevel, useDues, useStopDues, useReferral, useMakeCode, useUseCode, lookupCode,
   usePickChoices, usePicksSent, useSendPicks, useSavedPieces, rupees, rupeesFromPaise
 } from '../hooks/useNext';
 
@@ -52,17 +53,12 @@ function OwedBills({ items }) {
   );
 }
 
-export function MoneyOwedCard({ customerId }) {
+export function MoneyOwedCard({ customerId, name }) {
   const { can } = usePermission();
   const q = useDues(customerId);
-  const remind = useRemindDues(customerId);
   const stop = useStopDues(customerId);
   if (!q.data || (q.data.totalPaise <= 0 && !q.data.reminders.length)) return null;
   const d = q.data;
-  const doRemind = async () => {
-    try { const r = await remind.mutateAsync(); toast.success(r?.sent?.links ? 'Reminder sent on WhatsApp, with a link to pay online.' : 'Reminder sent on WhatsApp.'); }
-    catch (e) { toast.error(e?.message || 'It could not be sent.'); }
-  };
   return (
     <section className="crm-card wk-card nx-card nx-owed" aria-labelledby="nx-owed-h" data-testid="dues-card">
       <div className="wk-head"><h2 id="nx-owed-h"><Wallet size={15} aria-hidden="true" /> Owes the shop</h2></div>
@@ -74,7 +70,7 @@ export function MoneyOwedCard({ customerId }) {
       </p>
       {can('crm:customer:update') && d.totalPaise > 0 && (
         <div className="nx-acts">
-          <button type="button" className="btn-primary cp-btn" disabled={remind.isPending} onClick={doRemind} data-testid="dues-remind">{remind.isPending && <Loader2 size={14} className="animate-spin" />} Remind now</button>
+          <RemindOwed customerId={customerId} name={name} label="Remind now" />
           <button type="button" className="pe-chg" disabled={stop.isPending} onClick={() => stop.mutate(!d.stopped)} data-testid="dues-stop">{d.stopped ? 'Start reminders again' : 'Stop reminders'}</button>
         </div>
       )}

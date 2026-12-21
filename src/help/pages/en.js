@@ -59,13 +59,13 @@ export const PAGES = {
     title: 'How To do today works',
     lede: 'Who to talk to today, why, and what to say.',
     steps: [
-      ['See who to talk to', 'One list in order: promises and leads to follow up first (late ones on top), then pieces they saved or asked about that are back in stock, then regulars not seen lately.'],
+      ['See who to talk to', 'One list in order: birthdays someone has to wish by hand, then promises and leads to follow up (late ones on top), then pieces they saved or asked about that are back in stock, then regulars not seen lately.'],
       ['Reach them', 'WhatsApp opens a short message in their language on this phone. Change it if you like, then send. Or Call.'],
       ['Mark it', "Done when it's handled. Later moves it to another day."]
     ],
     good: [
       'Nothing is sent until you press send on your phone.',
-      "Birthday and anniversary wishes go by themselves when they're on in Campaigns, so they aren't on this list.",
+      'Birthday and anniversary wishes that go by themselves are one quiet line at the top. Someone is on the list only when their wish will not go by itself.',
       'A customer who buys within 14 days of a Done counts for you on This week.'
     ],
     who: 'all'
@@ -78,7 +78,7 @@ export const PAGES = {
       ['Credit by name', "Each person's results, in sentences."],
       ['This week or last', "Monday to Sunday, in your shop's own days."]
     ],
-    good: ['Walk-ins come from the counter in Inventory, by themselves.'],
+    good: ['Walk-ins come from the counter in Inventory, by themselves.', 'It also lists the week\'s birthdays and anniversaries, and whether each wish went.'],
     who: 'owner'
   },
   appointments: {
@@ -96,16 +96,30 @@ export const PAGES = {
     who: 'all'
   },
   leads: {
-    title: 'How Leads works',
-    lede: "Everyone who showed interest and hasn't bought yet.",
+    title: 'How Leads and replies works',
+    lede: 'People who asked about something, and customers who wrote back to the shop\'s WhatsApp.',
     steps: [
       ['They land here', "WhatsApp messages, and shop visits or door scans that ended without a bill, come by themselves. Add Instagram, calls or a friend's referral by hand."],
-      ['Pick a view', 'Waiting for a reply, follow up today, mine, not taken, or hot.'],
+      ['Pick a view', 'Replies (unread ones first), waiting for a reply, follow up today, mine, not taken, or hot.'],
       ['Move it on', 'Reply and set the next follow-up. When it ends: Became a customer, or Not now.']
     ],
     good: [
       'A reply goes from the shop\'s WhatsApp number and stays on their record.',
       { only: 'boutique', text: 'Enquiries from the Boutique app land here too.' }
+    ],
+    who: 'all'
+  },
+  owed: {
+    title: 'How Money owed works',
+    lede: 'Everyone who still has to pay the shop.',
+    steps: [
+      ['See who owes', 'The oldest is first, with the bill number the customer holds.'],
+      ['Remind them', 'A pop-up shows the exact words first. Nothing goes until you say yes.'],
+      ['Open the customer', 'See every bill, past reminders, or stop reminders for them.']
+    ],
+    good: [
+      'A paid bill leaves this list by itself.',
+      'The same person can be reminded again after 3 days.'
     ],
     who: 'all'
   },

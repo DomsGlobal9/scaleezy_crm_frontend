@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Loader2, ShieldOff, Phone, Check, Clock, MessageCircle, Undo2 } from 'lucide-react';
+import { Cake, Loader2, ShieldOff, Phone, Check, Clock, MessageCircle, Undo2 } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useFollowUpDone, useSetLanguage, useTalkList, useTodayAct } from '../hooks/useWork';
 import { formatPhone } from '../utils/phone';
@@ -15,7 +15,8 @@ import { TitleWithHelp } from '../components/common/PageHelp';
 /**
  * Today: who to talk to, why, and what to say -- one ranked list (the owner approved the mockup,
  * 28 Oct). Promises first (late ones first), then people who asked to be told about something, then
- * regulars not seen lately. Birthdays are not here: Inventory wishes customers by itself. Each person:
+ * regulars not seen lately. A birthday or anniversary is a row only when its wish will not go by itself; the ones that
+ * do are one quiet line (the owner's choice A, 21 Dec). Each person:
  * the reason in a sentence, WhatsApp (a short message in their language, opened on this phone, changed
  * before sending) where a message may go, Call, Done, Later.
  */
@@ -66,6 +67,7 @@ export default function Today() {
         <div className="crm-card"><LoadFailed what="today" error={list.error} onRetry={() => list.refetch()} /></div>
       ) : (
         <>
+          <WishLine wishes={d.wishes} />
           <WinbackToday winback={d.winback} />
           {(left > 0 || doneCount > 0) && (
             <div className="tk-progress" data-testid="progress">
@@ -85,6 +87,25 @@ export default function Today() {
   );
 }
 
+const clockOf = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+/** Wishes that need nobody: sent, or going by themselves, today and tomorrow. One line, never work to do. */
+function WishLine({ wishes }) {
+  const quiet = wishes?.quiet ?? [];
+  const more = wishes?.moreByHand ?? 0;
+  if (quiet.length === 0 && more === 0) return null;
+  const words = (w) => (w.tomorrow ? 'tomorrow, goes by itself' : w.state === 'sent' ? `today, wish sent${w.at ? ` at ${clockOf(w.at)}` : ''} ✓` : 'today, goes by itself');
+  return (
+    <p className="tk-wishes" data-testid="wish-line">
+      <Cake size={16} aria-hidden="true" />
+      <span>
+        {quiet.slice(0, 3).map((w, i) => <span key={`${w.customerId}-${w.what}`}>{i > 0 ? ' · ' : ''}<Link to={`/customers/${w.customerId}`}>{w.name}</Link>: {w.what} {words(w)}</span>)}
+        {quiet.length > 3 && ` · and ${quiet.length - 3} more go by themselves`}
+        {more > 0 && `${quiet.length ? ' · ' : ''}${more} more ${more === 1 ? 'person has' : 'people have'} a birthday or anniversary today`}
+      </span>
+    </p>
+  );
+}
+
 /** A day with nothing on it teaches the three things that fill it. */
 function FirstSteps() {
   return (
@@ -99,9 +120,18 @@ function FirstSteps() {
   );
 }
 
+/** Why this wish does not go by itself, so a person has to. */
+const WISH_WHY = {
+  off: 'automatic wishes are switched off, so wish them yourself.',
+  no_consent: 'automatic wishes go only to those who agreed to offers. They have not, so wish them yourself.',
+  stopped: 'they asked for no WhatsApp messages, so wish them yourself.',
+  not_reached: 'the automatic wish did not reach them, so wish them yourself.'
+};
 function reasonOf(item) {
   const f = item.facts;
   switch (item.kind) {
+    case 'wish':
+      return { label: f.what === 'birthday' ? 'Birthday today' : 'Anniversary today', text: <><Who item={item} />: {WISH_WHY[f.why] ?? WISH_WHY.off}</> };
     case 'promise':
       return { label: `${f.lateDays > 0 ? `You promised · ${f.lateDays} ${f.lateDays === 1 ? 'day' : 'days'} late` : 'You promised · due today'}${f.wasFor ? ` · was for ${f.wasFor}` : ''}`, late: f.lateDays > 0, text: <><Who item={item} />: {f.promise}</> };
     case 'lead': {
@@ -182,9 +212,9 @@ function Row({ item, rank, shopName, mayAct }) {
       <div className="tk-acts">
         {!item.whatsapp.allowed && <span className="tk-nowa" data-testid="no-whatsapp">{NO_WHATSAPP[item.whatsapp.why] ?? 'No WhatsApp'}</span>}
         {item.whatsapp.allowed && <button type="button" className="tk-btn wa" onClick={() => setComposing(v => !v)} aria-expanded={composing}><MessageCircle size={15} /> WhatsApp</button>}
-        {item.customer.phone && <a className="tk-btn call" href={`tel:${item.customer.phone}`} onClick={() => setHow('call')}><Phone size={14} /> Call</a>}
+        {item.customer.phone && <a className="tk-btn call" href={`tel:${item.customer.phone}`} onClick={() => setHow('call')}><Phone size={14} /> {item.kind === 'wish' ? 'Call to wish' : 'Call'}</a>}
         {mayAct && <button type="button" className={`tk-btn done${how ? ' ready' : ''}`} onClick={done} disabled={busy}><Check size={15} /> Done</button>}
-        {mayAct && (
+        {mayAct && item.kind !== 'wish' && (
           <span className="tk-later">
             <button type="button" className="tk-btn ghost" onClick={() => setLaterOpen(v => !v)} aria-expanded={laterOpen} disabled={busy}><Clock size={14} /> Later</button>
             {laterOpen && (
@@ -219,7 +249,7 @@ function Row({ item, rank, shopName, mayAct }) {
 }
 
 const HOW = { whatsapp: 'on WhatsApp', call: 'on a call', in_person: 'in person' };
-const DONE_WORDS = { promise: 'follow-up done', lead: 'followed up', stock: 'told', notseen: 'got in touch' };
+const DONE_WORDS = { wish: 'wished', promise: 'follow-up done', lead: 'followed up', stock: 'told', notseen: 'got in touch' };
 function DoneToday({ done, mayAct }) {
   const act = useTodayAct();
   const followUpDone = useFollowUpDone();

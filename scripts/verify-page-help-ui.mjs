@@ -3,7 +3,7 @@
  *
  *   1. The words: every language has every page, three steps each, the same Boutique and Logistics lines as English;
  *      Boutique and parcel lines are left out for a shop without them
- *   2. Every page (24): the button is beside the title; it opens that page's help (title, three steps, who can use
+ *   2. Every page (25): the button is beside the title; it opens that page's help (title, three steps, who can use
  *      it) in a popup in the middle of the screen ("no side opening", 16 Dec); Escape or a click outside closes it
  *      and puts the focus back on the button; nothing opens by itself
  *   3. Languages: हिन्दी shows Hindi, is remembered after a reload, and English comes back; a change glides the bead and
@@ -62,7 +62,7 @@ function words() {
   console.log('\n1. The words');
   const en = langs.en.PAGES;
   const ids = Object.keys(en);
-  check('1a 24 pages have help', ids.length === 24, ids.length);
+  check('1a 25 pages have help', ids.length === 25, ids.length);
   for (const [l, m] of Object.entries(langs)) {
     const bad = ids.filter(id => {
       const p = m.PAGES[id];
@@ -106,7 +106,7 @@ async function main() {
   const PAGES = [
     // At the door joined Shop floor, and groups and saved lists are one Lists page (the owner's flows, 18 Dec).
     ['sales', '/sales'], ['today', '/today'], ['week', '/week'], ['leads', '/leads'],
-    ['customers', '/customers'], ['reviews', '/reviews'], ['lists', '/lists'], ['campaigns', '/campaigns'],
+    ['customers', '/customers'], ['owed', '/money-owed'], ['reviews', '/reviews'], ['lists', '/lists'], ['campaigns', '/campaigns'],
     ['settings', '/settings'], ['customer', `/customers/${cust}`], ['duplicates', '/duplicates'], ['ratedlow', '/reviews/rated-low'],
     ['festivals', '/festivals'], ['doorqr', '/door-qr'], ['listedit', '/segments/new'], ['campaignedit', '/campaigns/new'],
     ...(groupKey ? [['group', `/groups/${groupKey}`]] : []), ...(segmentId ? [['list', `/segments/${segmentId}`]] : []),

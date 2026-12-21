@@ -69,3 +69,17 @@
 .nx-step > span > span { display: block; color: var(--text-secondary); font-size: 13px; }
 .nx-step em { font-style: normal; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 @media (max-width: 480px) { .nx-step > span > span { display: none; } }
+
+/* Money owed (21 Dec): everyone who owes the shop, and the words a reminder sends, shown before it goes. */
+.mo-table { padding: 0; overflow: hidden; }
+.mo-table .crm-table tbody tr { cursor: default; }
+.mo-bills { display: grid; gap: 2px; font-size: 14px; }
+.mo-acts { display: flex; gap: 8px; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.mo-cannot { font-size: 13px; white-space: normal; max-width: 150px; text-align: right; }
+.mo-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mo-card { display: grid; gap: 6px; }
+.mo-top { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
+.mo-top b:first-child { min-width: 0; overflow-wrap: anywhere; }
+.mo-card .mo-acts { justify-content: flex-start; flex-wrap: wrap; margin-top: 4px; }
+.mo-card .mo-cannot { text-align: left; max-width: none; }
+.cfm-body .mo-words { padding: 12px 14px; border-radius: 12px; background: var(--bg-input); color: var(--text-primary); margin-bottom: 10px; }

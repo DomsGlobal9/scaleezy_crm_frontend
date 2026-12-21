@@ -13,14 +13,15 @@ import LoadFailed from '../components/LoadFailed';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
 /**
- * Leads (the inbox mockup approved 25 Nov): one place for everyone who showed interest and has not bought, wherever
+ * Leads and replies (renamed 21 Dec, the owner: replies always landed here, and the name hid it). The inbox mockup
+ * approved 25 Nov: one place for everyone who showed interest and has not bought, wherever
  * they came from: WhatsApp messages, Shop floor visits and door check-ins that ended without a bill (all by
  * themselves), Instagram, calls, the website, a friend, a campaign, the Boutique app. Views for what needs the team now
  * (waiting for a reply, follow up today, mine, not taken, hot), each lead's source, and the open lead beside the list
  * on a laptop (on its own on a phone). Every shop; a boutique also sees its visits.
  */
 const VIEWS = [
-  { key: '', label: 'All open' }, { key: 'waiting', label: 'Waiting for a reply' }, { key: 'follow-up', label: 'Follow up today' },
+  { key: 'replies', label: 'Replies' }, { key: '', label: 'All open' }, { key: 'waiting', label: 'Waiting for a reply' }, { key: 'follow-up', label: 'Follow up today' },
   { key: 'mine', label: 'Mine' }, { key: 'unassigned', label: 'Not taken' }, { key: 'hot', label: 'Hot' }, { key: 'visits', label: 'Visits', boutique: true }
 ];
 const STAGES = [
@@ -117,20 +118,37 @@ export default function Leads() {
   const [filtering, setFiltering] = useState(false);
 
   const set = (next) => {
-    const merged = { view, show: stage === 'open' ? '' : stage, source, q, lead: open ?? '', ...next };
+    // From the address as it is NOW, not as this render saw it: two quick presses (All open, then a lead) used to put
+    // the first one back (found 21 Dec).
+    const now = Object.fromEntries(new URLSearchParams(window.location.search));
+    const old = now.show === 'visits' ? { view: 'visits', show: '' } : {};
+    const merged = { view: '', show: '', source: '', q: '', lead: '', ...now, ...old, ...next };
     if (merged.view) merged.show = '';
     setParams(Object.fromEntries(Object.entries(merged).filter(([, v]) => v)), { replace: true });
   };
   useEffect(() => { if (q !== (params.get('q') ?? '')) set({ q }); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Opened from the menu with something unread: Replies first (the owner's choice A, 21 Dec). Once a visit, and never
+  // over a view, a lead or a search the address asks for.
+  const arrived = useRef(params.toString() === '');
+  const unread = leads.data?.unread ?? 0;
   const items = leads.data?.items ?? [];
-  const views = leads.data?.views ?? {};
+  // Beside Replies: how many people wrote something nobody has read; the other views count everyone in them.
+  const views = { ...(leads.data?.views ?? {}), replies: unread };
   const sources = leads.data?.sources ?? {};
 
-  // A laptop opens the first lead by itself; a phone shows the list until one is tapped.
-  useEffect(() => { if (wide && !open && items[0]) set({ lead: items[0].id }); }, [wide, open, items[0]?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A laptop opens the first lead by itself; a phone shows the list until one is tapped. One effect with the switch to
+  // Replies: as two, opening the first lead put the old view back.
+  useEffect(() => {
+    if (!leads.isSuccess || leads.isPlaceholderData) return;
+    if (arrived.current) {
+      arrived.current = false;
+      if (unread > 0) { set({ view: 'replies', show: '', lead: '' }); return; }
+    }
+    if (wide && !open && items[0]) set({ lead: items[0].id });
+  }, [leads.isSuccess, leads.isPlaceholderData, wide, open, view, items[0]?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const empty = view === 'waiting' ? 'Nobody is waiting for a reply' : view === 'follow-up' ? 'No follow-ups today' : view === 'mine' ? 'No leads of yours'
+  const empty = view === 'replies' ? 'No replies' : view === 'waiting' ? 'Nobody is waiting for a reply' : view === 'follow-up' ? 'No follow-ups today' : view === 'mine' ? 'No leads of yours'
     : view === 'unassigned' ? 'Every lead is taken' : view === 'hot' ? 'No hot leads' : view === 'visits' ? 'No visits booked' : 'No leads here';
   // A shop that has never had a lead: one welcome, not two empty panes.
   const none = leads.isSuccess && Object.values(leads.data?.counts ?? {}).reduce((a, b) => a + b, 0) === 0 && !q && !source;
@@ -142,15 +160,15 @@ export default function Leads() {
         <div className="ld-views-pick">
           <Select value={view} onChange={(e) => set({ view: e.target.value, show: '', lead: '' })} aria-label="Show">
             {VIEWS.filter(v => !v.boutique || boutique).map(v => (
-              <option key={v.key || 'all'} value={v.key}>{v.label}{v.key && views[v.key] > 0 ? ` (${views[v.key]})` : ''}</option>
+              <option key={v.key || 'all'} value={v.key}>{v.label}{v.key && views[v.key] > 0 ? ` (${views[v.key]}${v.key === 'replies' ? ' unread' : ''})` : ''}</option>
             ))}
           </Select>
         </div>
       ) : (
       <div className="ld-tabs" role="group" aria-label="Show">
         {VIEWS.filter(v => !v.boutique || boutique).map(v => (
-          <button key={v.key || 'all'} type="button" aria-pressed={view === v.key} className={`ld-tab${view === v.key ? ' on' : ''}${v.key === 'waiting' && views.waiting ? ' warn' : ''}`} onClick={() => set({ view: v.key, show: '', lead: '' })} data-testid={`lead-view-${v.key || 'all'}`}>
-            {v.label}{v.key && views[v.key] > 0 && <i>{views[v.key]}</i>}
+          <button key={v.key || 'all'} type="button" aria-pressed={view === v.key} className={`ld-tab${view === v.key ? ' on' : ''}${(v.key === 'waiting' || v.key === 'replies') && views[v.key] ? ' warn' : ''}`} onClick={() => set({ view: v.key, show: '', lead: '' })} data-testid={`lead-view-${v.key || 'all'}`}>
+            {v.label}{v.key && views[v.key] > 0 && <i>{views[v.key]}{v.key === 'replies' ? ' unread' : ''}</i>}
           </button>
         ))}
       </div>
@@ -258,8 +276,8 @@ export default function Leads() {
       {!(open && !wide) && (
         <div className="crm-head">
           <div style={{ minWidth: 0 }}>
-            <TitleWithHelp id="leads"><h1><Inbox size={24} aria-hidden="true" /> Leads</h1></TitleWithHelp>
-            <p>Everyone who showed interest and has not bought yet, wherever they came from.</p>
+            <TitleWithHelp id="leads"><h1><Inbox size={24} aria-hidden="true" /> Leads and replies</h1></TitleWithHelp>
+            <p>People who asked about something, and customers who wrote back to the shop's WhatsApp.</p>
           </div>
           {!none && can('crm:customer:create') && <button type="button" className="btn-primary ap-book" onClick={() => setAdding(true)} data-testid="lead-add"><Plus size={16} /> Add lead</button>}
         </div>

@@ -195,7 +195,7 @@ export default function CustomerDetail() {
           {/* A phone or tablet: only what matters before saying hello sits above the tabs (the owner's flows, 18 Dec:
               at most two cards): money they owe. Their level, saved pieces, picks and bring a friend are in the
               "Follow-ups and more" tab, with their follow-ups, notes and groups. */}
-          {hasInventory && <div className="nx-phone"><MoneyOwedCard customerId={customer.data.profile.id} /></div>}
+          {hasInventory && <div className="nx-phone"><MoneyOwedCard customerId={customer.data.profile.id} name={customer.data.profile.name} /></div>}
           {reviews.data?.unhappy && <Unhappy unhappy={reviews.data.unhappy} profile={customer.data.profile} onFollowUp={askFollowUp} />}
           <section className={`cp-body${tab === 'work' ? ' on-work' : ''}`}>
             <div className="crm-card cp-main">
@@ -220,7 +220,7 @@ export default function CustomerDetail() {
             </div>
             <FollowUpsAndNotes customerId={customer.data.profile.id} after={<>
                 <LevelCard customerId={customer.data.profile.id} />
-              {hasInventory && <MoneyOwedCard customerId={customer.data.profile.id} />}
+              {hasInventory && <MoneyOwedCard customerId={customer.data.profile.id} name={customer.data.profile.name} />}
               <CustomerGroupsCard customerId={customer.data.profile.id} firstName={(customer.data.profile.name || '').trim().split(/\s+/)[0]} />
               {hasInventory && <SavedPiecesCard customerId={customer.data.profile.id} />}
               {hasInventory && <SendPicksCard customerId={customer.data.profile.id} name={customer.data.profile.name} phone={customer.data.profile.phone} consent={customer.data.profile.consent} />}

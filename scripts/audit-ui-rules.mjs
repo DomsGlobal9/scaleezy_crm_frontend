@@ -44,7 +44,7 @@ const SCREENS = [
   ['shop-floor', '/sales'], ['today', '/today'], ['week', '/week'], ['door', '/counter'], ['customers', '/customers'],
   ['customer', `/customers/${customer}`], ['customer-festivals', `/customers/${customer}?tab=festivals`],
   ['leads', '/leads'], ...(lead ? [['lead', `/leads?lead=${lead}`]] : []), ['appointments', '/appointments'],
-  ['duplicates', '/duplicates'], ['reviews', '/reviews'], ['rated-low', '/reviews/rated-low'],
+  ['duplicates', '/duplicates'], ['money-owed', '/money-owed'], ['reviews', '/reviews'], ['rated-low', '/reviews/rated-low'],
   ['festivals', '/festivals'], ['groups', '/groups'], ...(group ? [['group', `/groups/${encodeURIComponent(group)}`]] : []),
   ['segments', '/segments'], ['segment-new', '/segments/new'], ...(segment ? [['segment', `/segments/${segment}`]] : []),
   ['campaigns', '/campaigns'], ['campaigns-auto', '/campaigns?tab=automatic'], ['campaign-new', '/campaigns/new'], ...(message ? [['campaign', `/campaigns/${message}`]] : []),
@@ -63,6 +63,7 @@ const POPUPS = [
   ['book', `/customers/${customer}?tab=boutique`, async p => p.getByTestId('ca-book').click()],
   ['add-picture', '/campaigns/new', async p => p.getByRole('button', { name: /add a picture/i }).first().click()],
   ['settings-panel', '/settings?section=automatic&msg=feedback', async () => {}],
+  ['remind-owed', '/money-owed', async p => p.getByTestId('dues-remind').first().click()],
   ['review-hide', '/reviews', async p => p.getByTestId('hide-open').first().click()],
   // On a phone only: on a computer the draft's buttons sit in the row and there is no sheet.
   ...(draft ? [['more-draft', `/campaigns/${draft}`, async p => p.getByTestId('more-open').click()]] : [])
@@ -106,7 +107,7 @@ function measure(phone) {
   for (const [parent, items] of groups) {
     if (items.length < 2) continue;
     const isTabs = items.every(i => i.getAttribute('role') === 'tab') || /tab/i.test(parent.className) || parent.getAttribute('role') === 'tablist';
-    const isNav = !!parent.closest('nav, [role="navigation"], aside.crm-sidebar, .tb-drop, [role="dialog"], [role="listbox"], [role="menu"]');
+    const isNav = !!parent.closest('nav, [role="navigation"], aside.crm-sidebar, .tb-drop, [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]');
     const rows = new Map();
     for (const i of items) { const t = Math.round(i.getBoundingClientRect().top / 6); rows.set(t, (rows.get(t) ?? 0) + 1); }
     const counts = [...rows.entries()].sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -171,7 +172,7 @@ function measure(phone) {
 
 /** Runs in the page: the top-most popup, where it sits, and whether its main button is in view. */
 function dialogState() {
-  const ds = [...document.querySelectorAll('[role="dialog"]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; });
+  const ds = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; });
   if (!ds.length) return null;
   const d = ds[ds.length - 1];
   const r = d.getBoundingClientRect();
@@ -241,7 +242,7 @@ try {
           await open(route); await how(page); await page.waitForTimeout(500);
           const d2 = await page.evaluate(dialogState);
           if (d2 && d2.top > 12) {
-            const target = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el ? { tag: el.tagName, cls: String(el.className), inDialog: !!el.closest('[role="dialog"]'), control: !!el.closest('button, a, input, select, textarea') } : null; }, [Math.round(d2.vw / 2), 6]);
+            const target = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el ? { tag: el.tagName, cls: String(el.className), inDialog: !!el.closest('[role="dialog"], [role="alertdialog"]'), control: !!el.closest('button, a, input, select, textarea') } : null; }, [Math.round(d2.vw / 2), 6]);
             if (target && !target.inDialog && !target.control) {
               await page.mouse.click(Math.round(d2.vw / 2), 6);
               await page.waitForTimeout(350);

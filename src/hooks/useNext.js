@@ -13,9 +13,14 @@ export function useSaveLevels() {
 }
 
 export const useDues = (customerId) => useQuery({ queryKey: ['customer', customerId, 'dues'], queryFn: async () => (await api.get(`/loyalty/customers/${customerId}/dues`)).data, enabled: !!customerId, retry: false });
+/** Everyone who owes the shop (21 Dec), and how many for the menu. */
+export const useEveryoneOwes = (enabled = true) => useQuery({ queryKey: ['dues', 'everyone'], queryFn: async () => (await api.get('/loyalty/dues')).data, enabled, retry: false });
+export const useOwedCount = (enabled = true) => useQuery({ queryKey: ['dues', 'count'], queryFn: async () => (await api.get('/loyalty/dues/count')).data, enabled, retry: false, staleTime: 5 * 60_000 });
+/** The words a reminder would send, read afresh each time the pop-up opens. */
+export const useDuesPreview = (customerId, enabled) => useQuery({ queryKey: ['customer', customerId, 'dues-preview'], queryFn: async () => (await api.get(`/loyalty/customers/${customerId}/dues/preview`)).data, enabled: !!customerId && enabled, retry: false, staleTime: 0, gcTime: 0 });
 export function useRemindDues(customerId) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: async () => (await api.post(`/loyalty/customers/${customerId}/dues/remind`)).data, onSuccess: (d) => qc.setQueryData(['customer', customerId, 'dues'], d) });
+  return useMutation({ mutationFn: async () => (await api.post(`/loyalty/customers/${customerId}/dues/remind`)).data, onSuccess: (d) => { qc.setQueryData(['customer', customerId, 'dues'], d); qc.invalidateQueries({ queryKey: ['dues', 'everyone'] }); } });
 }
 export function useStopDues(customerId) {
   const qc = useQueryClient();

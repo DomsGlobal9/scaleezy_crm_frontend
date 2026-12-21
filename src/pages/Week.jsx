@@ -93,6 +93,8 @@ export default function Week() {
             )}
           </section>
 
+          {d.wishes?.length > 0 && <Wishes key={which} wishes={d.wishes} today={d.week.today} />}
+
           {d.people.length > 0 && (
             <section className="wk-sec" aria-labelledby="wk-back">
               <div className="td-sec-head"><h2 id="wk-back">Who came back</h2><span className="crm-muted">After a follow-up or a message</span></div>
@@ -150,12 +152,42 @@ export default function Week() {
   );
 }
 
+const WISH = { birthday: 'birthday', anniversary: 'anniversary' };
+/** What happened to one wish, in a few words. */
+function wishWords(w, today) {
+  const when = w.day === today ? 'Today' : new Date(`${w.day}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const what = w.state === 'sent' ? 'wish sent ✓' : w.state === 'wished' ? `wished by ${w.byName || 'the team'} ✓` : w.state === 'auto' ? 'goes by itself' : w.state === 'missed' ? 'not wished' : 'wish them yourself';
+  return `${when} · ${what}`;
+}
+/** This week's birthdays and anniversaries (the owner, 21 Dec): who, when, and whether the wish goes by itself. */
+function Wishes({ wishes, today }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? wishes : wishes.slice(0, 5);
+  return (
+    <section className="wk-sec" aria-labelledby="wk-wish">
+      <div className="td-sec-head"><h2 id="wk-wish">Birthdays and anniversaries</h2></div>
+      <ul className="wk-back crm-card" data-testid="wishes">
+        {shown.map(w => (
+          <li key={`${w.customerId}-${w.what}`} data-testid="wish" data-state={w.state}>
+            <div><Link to={`/customers/${w.customerId}`}><b>{w.name}</b></Link> <span>· {WISH[w.what]}</span></div>
+            <span>{wishWords(w, today)}</span>
+          </li>
+        ))}
+        {wishes.length > 5 && (
+          <li><span>{all ? '' : `and ${wishes.length - 5} more`}</span><button type="button" className="si-link" onClick={() => setAll(v => !v)}>{all ? 'Show fewer' : 'Show all'}</button></li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
 /** "looked after 22 walk-ins, kept 9 promises and got in touch with 6 regulars. 6 came back." */
 function personWords(p) {
   const did = [
     p.walkIns && `looked after ${plural(p.walkIns, 'walk-in', 'walk-ins')}`,
     p.promises && `kept ${plural(p.promises, 'promise', 'promises')}`,
     p.gotInTouch && `got in touch with ${plural(p.gotInTouch, 'regular', 'regulars')}`,
+    p.wished && `wished ${plural(p.wished, 'person', 'people')}`,
     p.told && `told ${plural(p.told, 'person', 'people')} what they asked about`
   ].filter(Boolean);
   const parts = [];
@@ -170,6 +202,7 @@ function howWords(c) {
   const by = c.byName || 'Someone';
   if (c.how === 'served') return `${by} served them in the shop`;
   if (c.how === 'promise') return `${by} kept a promise${c.what ? `: “${c.what}”` : ''}`;
+  if (c.what === 'wish') return `${by} wished them${HOW[c.how] ? ` ${HOW[c.how]}` : ''}`;
   if (c.what === 'stock') return `${by} told them a piece they wanted is back${HOW[c.how] ? ` ${HOW[c.how]}` : ''}`;
   return `${by} got in touch${HOW[c.how] ? ` ${HOW[c.how]}` : ''}`;
 }

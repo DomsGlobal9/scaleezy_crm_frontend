@@ -13,6 +13,21 @@ export const LANGUAGES = [
 const OUR_SHOP = { en: 'our shop', hi: 'हमारी दुकान', te: 'మా షాప్', ta: 'எங்கள் கடை', kn: 'ನಮ್ಮ ಅಂಗಡಿ' };
 
 const T = {
+  // A birthday or anniversary whose wish does not go by itself (21 Dec).
+  wishBirthday: {
+    en: 'Happy birthday, {name}! Wishing you a wonderful year from all of us at {shop}.',
+    hi: '{name} जी, जन्मदिन की हार्दिक शुभकामनाएँ! {shop} के हम सबकी ओर से आपका साल बहुत अच्छा रहे।',
+    te: '{name} గారు, పుట్టినరోజు శుభాకాంక్షలు! ఈ సంవత్సరం మీకు ఎంతో బాగుండాలని {shop}లోని మా అందరి కోరిక.',
+    ta: 'இனிய பிறந்தநாள் வாழ்த்துகள், {name}! இந்த ஆண்டு உங்களுக்கு மிகச் சிறப்பாக அமைய {shop}-இல் உள்ள எங்கள் அனைவரின் வாழ்த்துகள்.',
+    kn: '{name} ಅವರೇ, ಹುಟ್ಟುಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು! ಈ ವರ್ಷ ನಿಮಗೆ ತುಂಬಾ ಚೆನ್ನಾಗಿರಲಿ ಎಂದು {shop}ನ ನಮ್ಮೆಲ್ಲರ ಹಾರೈಕೆ.'
+  },
+  wishAnniversary: {
+    en: 'Happy anniversary, {name}! Warm wishes from all of us at {shop}.',
+    hi: '{name} जी, सालगिरह की हार्दिक शुभकामनाएँ! {shop} के हम सबकी ओर से।',
+    te: '{name} గారు, పెళ్లిరోజు శుభాకాంక్షలు! {shop}లోని మా అందరి తరఫున.',
+    ta: 'இனிய திருமண நாள் வாழ்த்துகள், {name}! {shop}-இல் உள்ள எங்கள் அனைவரிடமிருந்தும்.',
+    kn: '{name} ಅವರೇ, ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು! {shop}ನ ನಮ್ಮೆಲ್ಲರಿಂದ.'
+  },
   promise: {
     en: 'Hello {name}, this is {shop}. Following up as promised. When is a good time to talk, or would you like to drop in?',
     hi: 'नमस्ते {name} जी, {shop} से बात कर रहे हैं। वादे के मुताबिक़ आपसे संपर्क कर रहे हैं — बात करने का सही समय बताइए, या दुकान पर आइए।',
@@ -59,7 +74,7 @@ const T = {
 export const pieceWords = (f) => [f.colour ? f.colour.toLowerCase() : null, f.title].filter(Boolean).join(' ');
 
 export function messageFor(item, language, shopName) {
-  const key = item.kind === 'stock' && item.facts.how && item.facts.how !== 'asked' ? 'stockSaved' : item.kind;
+  const key = item.kind === 'wish' ? (item.facts.what === 'anniversary' ? 'wishAnniversary' : 'wishBirthday') : item.kind === 'stock' && item.facts.how && item.facts.how !== 'asked' ? 'stockSaved' : item.kind;
   const lang = T[key]?.[language] ? language : 'en';
   return (T[key]?.[lang] ?? T.promise[lang])
     .replaceAll('{name}', item.customer.firstName)
