@@ -139,7 +139,7 @@ async function main() {
       const b = await fits(page);
       await page.goto(`${APP}/settings?section=levels`); await settle(page);
       const c = await fits(page);
-      const small = await page.evaluate(() => [...document.querySelectorAll('.nx-card button, .pe-toggle, .nx-lv-name')].filter(el => { const r = el.getBoundingClientRect(); return r.height && r.height < 32; }).length);
+      const small = await page.evaluate(() => [...document.querySelectorAll('.nx-card button, .pe-toggle, .nx-lv-name')].filter(el => { const r = el.getBoundingClientRect(); const hit = el.matches('.pe-toggle') ? r.height - 2 * parseFloat(getComputedStyle(el, '::before').top || '0') : r.height; return r.height && hit < 32; }).length);
       check(`${label} (${width}): customer page, picks sheet, Settings fit; nothing too small to tap`, a && cardsOk && sheetOk && b && c && small === 0, { a, cardsOk, sheetOk, b, c, small });
       await ctx.close();
     }

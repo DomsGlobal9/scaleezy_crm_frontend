@@ -9,7 +9,7 @@
   .cp-tab { min-height: 44px; }
   /* Every button at least 36 px tall (40 for the main ones); a button that looks like a link keeps its look but
      gets the room around it, so the finger lands on it. */
-  button, a.btn-primary, a.btn-secondary, a[role="button"] { min-height: 36px; }
+  button:not(.pe-toggle), a.btn-primary, a.btn-secondary, a[role="button"] { min-height: 36px; }
   /* Tabs and chips in a sideways row keep their full words: they scroll, they never squeeze into each other. */
   .cp-tabs > *, .cp-chips > *, .ms-tabs > * { flex-shrink: 0; }
   /* Narrow ones get width too: a birthday's "Add", Settings' arrows, icon buttons. */
@@ -23,7 +23,7 @@
 /* Phones (the owner's rule 13, 9 Dec: "the 44 px phone rule"): everything a finger presses is at least 44 px tall,
    links that act like buttons included. Small corner buttons on photos keep their size (they opt out with .corner). */
 @media (max-width: 640px), (max-height: 500px) {
-  button:not(.corner):not(.cg-x):not(.nx-piece):not(.ld-row), a.btn-primary, a.btn-secondary, a[role="button"],
+  button:not(.corner):not(.cg-x):not(.nx-piece):not(.ld-row):not(.pe-toggle), a.btn-primary, a.btn-secondary, a[role="button"],
   .cp-chip, .ms-tab, [role="tab"], [role="radio"], .si-link, .pe-chg { min-height: 44px; }
   .si-link { display: inline-flex; align-items: center; }
   input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }

@@ -65,6 +65,10 @@
 .pe-toggle.on { background: var(--brand-solid); }
 .pe-toggle.on::after { left: 23px; }
 .pe-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+/* On/off switches stay a slim pill on every device (owner, 22 Dec: "bulged" on phones). The 44 px a finger needs is
+   an invisible area around it, so the phone rule for buttons in responsive.css leaves .pe-toggle out. */
+.pe-toggle { min-height: 26px; padding: 0; border: 0; cursor: pointer; }
+.pe-toggle::before { content: ""; position: absolute; inset: -9px -4px; }
 .pe-toggle:disabled { opacity: .6; }
 .pe-state { font-size: 13px; color: var(--text-muted); }
 .pe-auto { display: grid; gap: 12px; border-top: 1px solid var(--border-light); padding-top: 18px; margin-top: 6px; }
