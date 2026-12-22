@@ -95,7 +95,7 @@ async function main() {
     const { ctx, page } = await context(browser, null);
     await page.goto(`${APP}/customers`);
     await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });
-    check('signed out: the sign-in page, saying to use the Inventory email and password', /same email and password as Scaleezy Inventory/.test(await page.locator('body').innerText()));
+    check('signed out: the sign-in page, saying to use the same email and password as their other Scaleezy app', /same email and password as your other Scaleezy app/.test(await page.locator('body').innerText()));
     await page.screenshot({ path: path.join(shots, 'signin-desktop.png') });
 
     // The page itself (the owner approved the mockup, 28 Oct).

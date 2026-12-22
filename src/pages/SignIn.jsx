@@ -6,7 +6,8 @@ import CrmLogo from '../components/CrmLogo';
 import SignInStory from '../components/SignInStory';
 
 /**
- * Sign in to CRM with the same email and password as Scaleezy Inventory.
+ * Sign in to CRM with the same email and password as Scaleezy Inventory, or (22 Dec) a boutique-only client's Boutique app.
+ * The page names neither app over the other: it is shown before CRM knows the shop, and Boutique words are for Boutique clients only.
  *
  * The service passes them to Inventory, which decides: CRM keeps no passwords and holds no secret.
  * When one email is used in more than one shop, Inventory asks which -- so this asks too, and signs
@@ -79,7 +80,7 @@ export default function SignIn() {
           ) : (
             <form className="sn-form" onSubmit={submit} noValidate>
               <h1>Sign in</h1>
-              <p className="sn-sub">Use the same email and password as Scaleezy Inventory.</p>
+              <p className="sn-sub">Use the same email and password as your other Scaleezy app.</p>
               <label className="sn-label" htmlFor="si-email">Email</label>
               <input id="si-email" className="input-field sn-input" type="email" autoComplete="username" inputMode="email"
                 value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
@@ -98,11 +99,11 @@ export default function SignIn() {
               {/* No self-service reset, as in Inventory: saying so beats trying passwords until locked out. */}
               <details className="sn-forgot">
                 <summary>Forgot your password?</summary>
-                <p>Ask your shop owner or manager. They can set a new one for you in Inventory, in <strong>Settings → Team members</strong>.</p>
+                <p>Ask your shop owner or manager. They can set a new one for you where your team is kept: in Inventory, <strong>Settings → Team members</strong>.</p>
               </details>
             </form>
           )}
-          <p className="sn-one">One sign-in for Inventory and CRM.</p>
+          <p className="sn-one">One sign-in for your Scaleezy apps.</p>
         </div>
       </main>
     </div>
