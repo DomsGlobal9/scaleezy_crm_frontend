@@ -56,7 +56,8 @@ async function main() {
     console.log('\n1. Settings: the owner\'s switches');
     let { ctx, page } = await signedIn(browser, { width: 1280, height: 900 });
     await page.goto(`${APP}/settings?section=automatic`); await settle(page);
-    for (const id of ['dues', 'referral']) check(`"${id}" is a row in Automatic messages`, await vis(page, `auto-open-${id}`).isVisible());
+    // Waited for (up to 15 s), not looked at once: the list fills in after the shop's modules are known.
+    for (const id of ['dues', 'referral']) check(`"${id}" is a row in Automatic messages`, await vis(page, `auto-open-${id}`).waitFor({ timeout: 15000 }).then(() => true, () => false));
     await page.goto(`${APP}/settings?section=automatic&msg=referral`); await settle(page);
     if (!before.referral.on) {
       await vis(page, 'referral-switch').click();
