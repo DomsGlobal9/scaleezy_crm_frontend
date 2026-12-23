@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Loader2, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -61,7 +61,8 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
             </div>
           )}
         </section>
-        {after}
+        {/* The same key in both layouts: the cards below move, they are not built again (an open menu closed by itself). */}
+        <Fragment key="after">{after}</Fragment>
       </aside>
     );
   }
@@ -135,7 +136,7 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
           {notes.data && notes.data.length === 0 && !writing && <p className="crm-muted wk-none">No notes yet.</p>}
         </div>
       </section>
-      {after}
+      <Fragment key="after">{after}</Fragment>
       {asking && (
         <ConfirmDialog title={asking.kind === 'note' ? 'Delete this note?' : 'Delete this follow-up?'} yes="Yes, delete it" no="Keep it" danger busy={remove.isPending} testid="work-delete"
           onYes={() => remove.mutate(asking.id, { onSettled: () => setAsking(null) })} onClose={() => setAsking(null)}>
