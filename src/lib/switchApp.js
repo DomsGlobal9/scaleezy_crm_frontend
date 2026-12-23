@@ -1,4 +1,5 @@
 import { INVENTORY_URL } from './config';
+import { showSplash } from './splash';
 
 /**
  * Going from one Scaleezy app to another without typing the password again (23 Dec, Inventory's PLAN-one-login.md; the
@@ -42,6 +43,22 @@ const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-'
 export async function whoIs(user) {
   if (!user?.clientId || !user?.id) return null;
   return [...await sha256(`${user.clientId}:${user.id}`)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/*
+ * The quick way into Inventory: it was already opened (or opened CRM) in this browser BY THIS SIGN-IN, so it opens straight
+ * away with no ticket. The two then share one sign-in and "Sign out" ends both. Forgotten at every sign-in and sign-out: an
+ * Inventory left open from an earlier sign-in must be replaced, never reused, or it would stay open on a shared counter.
+ */
+const JOINED = 'scaleezy:inventory-joined';
+export const joinedInventory = (userId) => { try { if (userId) localStorage.setItem(JOINED, userId); } catch { /* private window: always the long way */ } };
+export const forgetInventory = () => { try { localStorage.removeItem(JOINED); } catch { /* the same */ } };
+const isJoined = (userId) => { try { return !!userId && localStorage.getItem(JOINED) === userId; } catch { return false; } };
+/** Open Inventory, under the moving screen. */
+export async function openInventory(user) {
+  showSplash('inventory');
+  const who = isJoined(user?.id) ? await whoIs(user).catch(() => null) : null;
+  window.location.assign(`${INVENTORY_APP}/open${who ? `?soft=1&who=${who}` : ''}`);
 }
 
 /** CRM's /open: make the secret and go to ask Inventory, where the person is signed in. */

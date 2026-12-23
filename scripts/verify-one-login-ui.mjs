@@ -57,7 +57,7 @@ async function main() {
   const browser = await chromium.launch();
   const [owner, sales, warehouse] = ['owner', 'sales', 'warehouse'].map(tokenFor);
   const only = process.argv[2];
-  const part = async (name, run) => { if (only && !name.startsWith(only)) return; console.log(`\n${name}`); try { await run(); } catch (e) { check(`${name}: finished`, false, e.message.split('\n')[0]); } };
+  const part = async (name, run) => { if (only && !name.startsWith(`${only}.`)) return; console.log(`\n${name}`); try { await run(); } catch (e) { check(`${name}: finished`, false, e.message.split('\n')[0]); } };
 
   await part('1. Switch app, made for each device', async () => {
     for (const [name, device, place] of [['computer', PC, 'side'], ['tablet', TABLET, 'bar'], ['phone', PHONE, 'bar'], ['phone sideways', { ...PHONE, viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }, 'bar'], ['small phone', { ...PHONE, viewport: { width: 360, height: 640 }, screen: { width: 360, height: 640 } }, 'bar']]) {
@@ -78,7 +78,8 @@ async function main() {
       const sheet = device.viewport.width <= 640 || device.viewport.height <= 500;
       check(`${name}: ${sheet ? 'a sheet across the bottom' : 'a menu by the button'}, inside the screen`, p.x >= 0 && p.y >= 0 && p.x + p.width <= device.viewport.width + 1 && p.y + p.height <= device.viewport.height + 1 && (sheet ? Math.abs(p.y + p.height - device.viewport.height) < 2 && Math.abs(p.width - device.viewport.width) < 2 : p.width < 360 && p.y >= b.y + b.height), p);
       const rows = await panel.locator('.sa-row').evaluateAll(els => els.map(e => ({ h: e.getBoundingClientRect().height, text: e.innerText.replace(/\s+/g, ' ') })));
-      check(`${name}: Inventory and CRM, tall enough to tap, CRM marked "You are here"`, rows.every(r => r.h >= 56) && rows.some(r => /Inventory/.test(r.text)) && rows.some(r => /CRM You are here/.test(r.text)), rows);
+      check(`${name}: only the other apps, tall enough to tap; CRM, where you are, is not listed`, rows.length > 0 && rows.every(r => r.h >= 56 && !/CRM|You are here/.test(r.text)) && rows.some(r => /Inventory/.test(r.text)), rows);
+      check(`${name}: every picture loaded`, await page.locator('.sa-chip img').evaluateAll(els => els.length > 0 && els.every(e => e.complete && e.naturalWidth > 0)));
       await page.screenshot({ path: path.join(shots, `${name.replace(' ', '-')}-open.png`) });
       await page.keyboard.press('Escape');
       check(`${name}: Escape closes it, back on the button`, (await panel.count()) === 0 && await button.evaluate(e => e === document.activeElement));
@@ -243,6 +244,116 @@ async function main() {
     check('...and Try again works', true);
     check('no page errors on the way', page.errors.length === 0, page.errors);
     await ctx.close();
+  });
+
+  await part('9. One moving screen all the way', async () => {
+    // Every drawn frame, on both sites: is the moving screen on top, for which app, and where in its movement.
+    const watch = () => {
+      const frame = () => {
+        const s = document.getElementById('app-splash');
+        const app = document.documentElement.getAttribute('data-opening');
+        const top = s && app && !document.documentElement.classList.contains('opening-done') ? document.elementFromPoint(innerWidth / 2, innerHeight / 2) : null;
+        const words = document.body?.innerText ?? '';
+        window.sawFrame?.({ at: Date.now(), page: location.port + location.pathname, app: top && s.contains(top) ? app : null, shell: !!document.querySelector('.crm-shell, .sidebar'), words: /Checking your sign-in|VERIFYING|Opening (CRM|Inventory)…/.exec(top ? '' : words)?.[0] ?? null, since: document.documentElement.style.getPropertyValue('--since') });
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    };
+    for (const [name, device, place] of [['computer', PC, 'side'], ['tablet', TABLET, 'bar'], ['phone', PHONE, 'bar']]) {
+      const { ctx, page } = await fresh(browser, device, { crm: tokenFor('owner') });
+      let frames = [], loads = 0, tickets = 0;
+      await ctx.exposeFunction('sawFrame', f => { frames.push(f); });
+      await ctx.addInitScript(watch);
+      page.on('request', r => { if (r.isNavigationRequest()) loads += 1; if (/\/auth\/ticket$/.test(r.url())) tickets += 1; });
+      const journey = async (label, app, start, arrived, maxLoads, wantTickets) => {
+        await page.waitForTimeout(400); frames = []; loads = 0; tickets = 0;
+        await start(); await arrived(); await page.waitForTimeout(500);
+        const from = frames.findIndex(f => f.app); const to = frames.findLastIndex(f => f.app);
+        const way = frames.slice(from, to + 1); const bare = way.filter(f => f.app !== app);
+        check(`${name}, ${label}: one screen for ${app}, never broken (${way.length} frames, ${way.length ? ((way.at(-1).at - way[0].at) / 1000).toFixed(1) : '?'} s, ${loads} page loads)`, way.length > 2 && bare.length === 0, bare.slice(0, 3));
+        check(`${name}, ${label}: no "Checking" or "Opening…" words on the way in`, !frames.some(f => f.words), frames.find(f => f.words));
+        check(`${name}, ${label}: ends in the app, the screen gone`, frames.at(-1).shell && !frames.at(-1).app, frames.at(-1));
+        check(`${name}, ${label}: ${wantTickets ? 'with a ticket' : 'straight in, no ticket'}, at most ${maxLoads} page loads`, tickets === wantTickets && loads <= maxLoads, { tickets, loads });
+      };
+      const intoInventory = async () => { await page.getByTestId(`switch-app-${place}`).click(); await page.getByTestId('switch-to-inventory').click(); };
+      await page.goto(`${CRM}/customers`); await crmReady(page);
+      await journey('CRM to Inventory, first time', 'inventory', intoInventory, () => atInventory(page), 4, 1);
+      await journey('Inventory to CRM', 'crm', () => page.goto(`${CRM}/open`), async () => { await atCrm(page); await crmReady(page); }, 4, 1);
+      if (place === 'side') await page.screenshot({ path: path.join(shots, 'arrived.png') });
+      await journey('CRM to Inventory again', 'inventory', intoInventory, () => atInventory(page), 1, 0);
+      const me = await who(ctx, CRM_API);
+      const id = await page.evaluate(async ([c, u]) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${c}:${u}`)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''), [me.clientId, me.id]);
+      await journey('Inventory to CRM again', 'crm', () => page.goto(`${CRM}/open?soft=1&who=${id}&next=/lists`), async () => { await atCrm(page); await crmReady(page); }, 1, 0);
+      check(`${name}: at the page asked for`, new URL(page.url()).pathname === '/lists', page.url());
+      // Back, from the other app: the page as it was left, not the moving screen.
+      await intoInventory(); await atInventory(page); await page.goBack(); await crmReady(page).catch(() => {}); await page.waitForTimeout(600);
+      check(`${name}: Back shows CRM, not a screen left up`, !(await page.getByTestId('app-opening').isVisible()) && page.url().startsWith(CRM), page.url());
+      check(`${name}: no page errors`, page.errors.length === 0, page.errors);
+      await ctx.close();
+    }
+    // A shared counter: the straight way is forgotten at sign-out and at a new sign-in.
+    const { ctx, page } = await fresh(browser, PC, { crm: tokenFor('owner') });
+    const joined = () => page.evaluate(() => localStorage.getItem('scaleezy:inventory-joined'));
+    await page.goto(`${CRM}/customers`); await crmReady(page);
+    check('before Inventory was ever opened: the long way', (await joined()) === null);
+    await page.getByTestId('switch-app-side').click(); await page.getByTestId('switch-to-inventory').click(); await atInventory(page);
+    await page.goto(`${CRM}/customers`); await crmReady(page);
+    check('after: known for this person', !!(await joined()));
+    await page.getByRole('button', { name: 'Sign out' }).click(); await page.getByTestId('sign-out-yes').click();
+    await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });
+    check('signed out: forgotten, and Inventory is closed too', (await joined()) === null && (await who(ctx, INV_API)) === null);
+    // A sign-in that ended by itself (another tab, 24 hours): forgotten as well.
+    await page.evaluate(() => localStorage.setItem('scaleezy:inventory-joined', 'somebody'));
+    await page.goto(`${CRM}/customers`); await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });
+    check('a sign-in that has ended: forgotten', (await joined()) === null);
+    await ctx.close();
+    // Less movement asked for: a still screen.
+    const { ctx: c2, page: p2 } = await fresh(browser, { ...PHONE, reducedMotion: 'reduce' }, {});
+    await p2.route('**/api/v1/**', () => {}); await p2.goto(`${CRM}/open?soft=1&who=x`);
+    check('less movement asked for: the picture stands still', await p2.locator('#app-splash i').evaluate(e => getComputedStyle(e).animationName === 'none'));
+    await p2.screenshot({ path: path.join(shots, 'opening-crm-phone.png') });
+    await c2.close();
+  });
+
+  await part('10. A sign-in that ended, another tab, and signing in twice', async () => {
+    // Asked to go straight in, but CRM's own sign-in is over: through Inventory, never a flash of customers.
+    const { ctx, page } = await fresh(browser, PC, { inv: tokenFor('owner') });
+    let shell = false;
+    await page.exposeFunction('sawShell', () => { shell = true; });
+    await page.addInitScript(() => { const f = () => { if (document.querySelector('.crm-shell') && location.pathname === '/open') window.sawShell(); requestAnimationFrame(f); }; f(); });
+    await page.goto(`${CRM}/open?soft=1&who=0123456789abcdef&next=/lists`); await atCrm(page); await crmReady(page);
+    check('CRM\'s sign-in had ended: signed in through Inventory, nothing shown before', !shell && !!(await who(ctx, CRM_API)));
+    await ctx.close();
+    // A tab left on the sign-in page notices who signed in in another tab.
+    const { ctx: c2, page: p2 } = await fresh(browser, PC, { inv: tokenFor('owner') });
+    const left = await c2.newPage();
+    await left.goto(`${CRM}/customers`); await left.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });
+    await p2.goto(`${CRM}/open`); await atCrm(p2); await crmReady(p2);
+    check('a tab left on the sign-in page opens too', await crmReady(left).then(() => true, () => false), left.url());
+    await c2.close();
+    // Signed in to both, then again at Inventory's sign-in page as the same person, then out of CRM: Inventory may not stay open.
+    const { ctx: c3, page: p3 } = await fresh(browser, PC, { crm: tokenFor('owner') });
+    const go = async () => { await p3.getByTestId('switch-app-side').click(); await p3.getByTestId('switch-to-inventory').click(); await atInventory(p3); };
+    await p3.goto(`${CRM}/customers`); await crmReady(p3); await go();
+    await p3.goto(`${INV}/login`); await p3.waitForTimeout(1500);
+    if (await p3.locator('input[type="password"]').count()) {
+      await p3.locator('input[type="email"], input[name="email"], input[autocomplete="username"]').first().fill('verify-suites@example.com');
+      await p3.locator('input[type="password"]').fill(PASSWORD); await p3.keyboard.press('Enter');
+      await p3.waitForURL(u => u.pathname !== '/login', { timeout: 20000 });
+      console.log('      (signed in a second time at Inventory)');
+    } else console.log(`      (Inventory's sign-in page sent a signed-in person on: ${new URL(p3.url()).pathname})`);
+    // The second sign-in ended the first in every app. CRM asks Inventory again at most 30 seconds later (AUTH_CACHE_SECONDS).
+    await p3.waitForTimeout(31_000);
+    await p3.goto(`${CRM}/customers`);
+    check('signed in twice: CRM\'s older sign-in is over, so it cannot be the one signed out of', await p3.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 }).then(() => true, () => false));
+    check('...and the straight way into Inventory is forgotten', (await p3.evaluate(() => localStorage.getItem('scaleezy:inventory-joined'))) === null);
+    // Back in through Inventory: the two are on one sign-in again, and signing out of CRM closes both.
+    await p3.goto(`${CRM}/open`); await atCrm(p3); await crmReady(p3); await go();
+    await p3.goto(`${CRM}/customers`); await crmReady(p3);
+    await p3.getByRole('button', { name: 'Sign out' }).click(); await p3.getByTestId('sign-out-yes').click();
+    await p3.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });
+    check('...then out of CRM: Inventory is closed too', (await who(c3, INV_API)) === null);
+    await c3.close();
   });
 
   await browser.close();

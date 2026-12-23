@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Loader2, CloudOff, RotateCw } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
@@ -6,6 +7,7 @@ import { usePermission } from './hooks/usePermission';
 import SignIn from './pages/SignIn';
 import { ConnectPage, OpenPage } from './pages/AppDoor';
 import NotTheirs from './pages/NotTheirs';
+import Arrived from './components/Arrived';
 import Customers from './pages/Customers';
 import MoneyOwed from './pages/MoneyOwed';
 import CustomerDetail from './pages/CustomerDetail';
@@ -41,8 +43,10 @@ function OldMessagesAddress() {
 export default function App() {
   const { status, refresh } = useAuth();
 
-  // Between the apps (23 Dec): these two work signed in or not.
-  if (window.location.pathname === '/open') return <OpenPage />;
+  // Between the apps (23 Dec): these two work signed in or not. Already here as the same person: on into CRM with no new load.
+  const [door, setDoor] = useState(window.location.pathname);
+  const arrive = useCallback((path) => { window.history.replaceState(null, '', path); setDoor(path); }, []);
+  if (door === '/open') return <OpenPage onArrive={arrive} />;
   if (status === 'checking') {
     return (
       <div className="crm-notice" aria-busy="true">
@@ -50,12 +54,13 @@ export default function App() {
       </div>
     );
   }
-  if (window.location.pathname === '/connect') return <ConnectPage />;
+  if (door === '/connect') return <ConnectPage />;
   if (status === 'out') return <SignIn />;
   if (status === 'not_theirs') return <NotTheirs />;
   if (status === 'unavailable') {
     return (
       <div className="crm-notice">
+        <Arrived />
         <div className="crm-card">
           <CloudOff size={28} style={{ color: 'var(--accent-warning)' }} />
           <h2>We could not check your sign-in</h2>
@@ -70,6 +75,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <Arrived />
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/today" element={<Today />} />

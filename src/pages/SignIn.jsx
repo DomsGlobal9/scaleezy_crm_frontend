@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Loader2, Store, ArrowLeft } from 'lucide-react';
 import { api } from '../lib/api';
+import Arrived from '../components/Arrived';
 import { useAuth } from '../context/AuthContext';
 import CrmLogo from '../components/CrmLogo';
 import SignInStory from '../components/SignInStory';
@@ -56,6 +57,7 @@ export default function SignIn() {
 
   return (
     <div className="sn-page">
+      <Arrived />
       <SignInStory />
       <main className="sn-side">
         <div className="sn-form-wrap" data-testid="signin-card">

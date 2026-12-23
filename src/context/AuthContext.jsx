@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
-import { appsOf } from '../lib/switchApp';
+import { appsOf, forgetInventory } from '../lib/switchApp';
+import { hideSplash } from '../lib/splash';
 
 const AuthContext = createContext(null);
 
@@ -44,6 +45,7 @@ export function AuthProvider({ children }) {
       // No connection, a busy server (429), CRM waking up (502) or Inventory not answering (503) is not that:
       // saying "sign in" would be untrue and would not help, so it waits and asks again by itself.
       const signedOut = error?.statusCode === 401 || error?.statusCode === 403;
+      if (signedOut) forgetInventory();
       setStatus(signedOut ? 'out' : 'unavailable');
       if (!signedOut) {
         const wait = Math.min(30_000, 5_000 * 2 ** retry.current.tries);
@@ -61,7 +63,7 @@ export function AuthProvider({ children }) {
 
   // A 401 from any request means the sign-in ended while the page was open.
   useEffect(() => {
-    const out = () => { setUser(null); setStatus('out'); };
+    const out = () => { forgetInventory(); setUser(null); setStatus('out'); };
     window.addEventListener('scaleezy:signed-out', out);
     return () => window.removeEventListener('scaleezy:signed-out', out);
   }, []);
@@ -79,11 +81,18 @@ export function AuthProvider({ children }) {
     window.addEventListener('scaleezy:not-theirs', checkSession);
     return () => window.removeEventListener('scaleezy:not-theirs', checkSession);
   }, [checkSession]);
+  // Come back with the browser's Back button: the page is shown as it was left, so the moving screen may not still be up.
+  useEffect(() => {
+    const back = (e) => { if (e.persisted) hideSplash(); };
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
   const tellOtherTabs = useCallback(() => { try { others.current?.postMessage('changed'); } catch { /* closing */ } }, []);
-  const signedIn = useCallback(async () => { queryClient.clear(); await checkSession(); tellOtherTabs(); }, [checkSession, queryClient, tellOtherTabs]);
+  const signedIn = useCallback(async () => { forgetInventory(); queryClient.clear(); await checkSession(); tellOtherTabs(); }, [checkSession, queryClient, tellOtherTabs]);
 
   /** Sign out on this device, of Inventory too (23 Dec): the cookie goes, and so does everything this person's screens had loaded. */
   const signOut = useCallback(async () => {
+    forgetInventory();
     let told = null;
     try { told = (await api.post('/auth/logout')).everywhere; } catch { /* already signed out, or offline: the screen still clears */ }
     // Only when there is something to do about it.

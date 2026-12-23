@@ -4,13 +4,15 @@ import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import CrmLogo from '../components/CrmLogo';
 import SignIn from './SignIn';
-import { askForCrm, INVENTORY_APP, keptSecret, ownPath, SECRET, whoIs } from '../lib/switchApp';
+import { askForCrm, INVENTORY_APP, joinedInventory, keptSecret, ownPath, SECRET, whoIs } from '../lib/switchApp';
+import { hideSplash, keepSplash, showSplash } from '../lib/splash';
 
 /**
- * The two pages between the apps (23 Dec; lib/switchApp.js says how it works). Nobody stops here: they show what is
- * happening for a moment, or say plainly what to do when it did not work.
+ * The two pages between the apps (23 Dec; lib/switchApp.js says how it works). Nobody stops here: the moving screen
+ * (lib/splash.js) covers them, and only when it did not work do they show, saying plainly what to do.
  */
 function Door({ title, error, children }) {
+  useEffect(() => { if (error) hideSplash(); }, [error]);
   return (
     <div className="ad-page">
       <main className="ad-card" aria-busy={!error}>
@@ -35,7 +37,7 @@ const openWith = (ticket, verifier) => {
 };
 
 /** /open: CRM opened from Inventory. Without a ticket it goes to fetch one; with one, the person is signed in here. */
-export function OpenPage() {
+export function OpenPage({ onArrive }) {
   const { status, user } = useAuth();
   const [said, setSaid] = useState(null);
   const began = useRef(false);
@@ -55,7 +57,7 @@ export function OpenPage() {
     (async () => {
       if (!from.ticket) {
         // Already signed in as the very person asking: straight there. Anyone else's sign-in is replaced, never used.
-        if (from.soft && from.who && status === 'in' && from.who === await whoIs(user)) { window.location.replace(from.next ?? '/'); return; }
+        if (from.soft && from.who && status === 'in' && from.who === await whoIs(user)) { onArrive(from.next ?? '/'); return; }
         await askForCrm(from.next);
         return;
       }
@@ -66,18 +68,20 @@ export function OpenPage() {
         await askForCrm(null);
         return;
       }
-      await openWith(from.ticket, from.kept.verifier);
+      const here = await openWith(from.ticket, from.kept.verifier);
+      joinedInventory(here?.user?.id);
       sessionStorage.removeItem('scaleezy:again');
       try { new BroadcastChannel('scaleezy-crm-signin').postMessage('changed'); } catch { /* an old browser: its other tabs ask again by themselves */ }
       // A fresh page: nothing the person before had on this screen stays.
+      keepSplash('crm');
       window.location.replace(ownPath(from.kept.next) ?? '/');
     })().catch(fail);
-  }, [from, status, user]);
+  }, [from, status, user, onArrive]);
 
   if (!said) return <Door title="Opening CRM…" />;
   return (
     <Door title={said.notTheirs ? 'CRM is not switched on for you' : 'CRM did not open'} error={said.message}>
-      {!said.notTheirs && <button type="button" className="btn-primary" onClick={() => { setSaid(null); askForCrm(from.kept?.next ?? from.next).catch(() => setSaid({ message: LATER })); }} data-testid="door-again">Try again</button>}
+      {!said.notTheirs && <button type="button" className="btn-primary" onClick={() => { setSaid(null); showSplash('crm'); askForCrm(from.kept?.next ?? from.next).catch(() => setSaid({ message: LATER })); }} data-testid="door-again">Try again</button>}
       <a className="btn-secondary" href={INVENTORY_APP}>Back to Inventory</a>
     </Door>
   );
@@ -86,7 +90,7 @@ export function OpenPage() {
 const asking = new Map();
 /** /connect: another app asks for a ticket for the person signed in here. Not signed in: CRM's own sign-in first, then on. */
 export function ConnectPage() {
-  const { status, refresh } = useAuth();
+  const { status, user, refresh } = useAuth();
   const [error, setError] = useState(null);
   const [to] = useState(() => { const q = new URLSearchParams(window.location.search); return { app: q.get('app'), challenge: q.get('c') }; });
   const good = to.app === 'inventory' && SECRET.test(to.challenge ?? '');
@@ -94,12 +98,13 @@ export function ConnectPage() {
 
   useEffect(() => {
     if (!good || !signedIn || error) return;
+    showSplash('inventory'); // after CRM's own sign-in page, or Try again
     if (!asking.has(to.challenge)) asking.set(to.challenge, api.post('/auth/ticket', { challenge: to.challenge }));
     asking.get(to.challenge).then(
-      ({ ticket }) => window.location.replace(`${INVENTORY_APP}/open#t=${ticket}`),
+      ({ ticket }) => { joinedInventory(user?.id); window.location.replace(`${INVENTORY_APP}/open#t=${ticket}`); },
       (e) => { asking.delete(to.challenge); if (e?.statusCode !== 401) setError(e?.message || 'Inventory could not be opened just now. Please try again.'); }
     );
-  }, [good, signedIn, error, to]);
+  }, [good, signedIn, error, to, user?.id]);
 
   if (!good) return <Door title="This page could not be opened" error="Please go back to the app you came from and try again."><a className="btn-primary" href="/">Open CRM</a></Door>;
   if (status === 'out') return <SignIn />;
