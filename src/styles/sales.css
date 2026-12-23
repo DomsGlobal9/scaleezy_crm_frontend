@@ -87,7 +87,7 @@ body.sv-her-open { overflow: hidden; }
 .sv-piece-name { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .sv-piece-sub { font-size: 12px; color: var(--text-secondary); }
 .sv-piece-price { font-size: 14px; font-weight: 700; }
-.sv-piece-price .sv-was { color: var(--text-secondary); font-weight: 500; font-size: 12.5px; margin-left: 4px; }
+.sv-piece-price .sv-was, .sv-list .sv-was { color: var(--text-secondary); font-weight: 500; font-size: 12.5px; margin-left: 4px; }
 .sv-piece-offer { font-size: 12px; font-weight: 600; color: var(--accent-primary); }
 .sv-piece-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .sv-piece-tags span { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--brand-solid) 18%, transparent); }

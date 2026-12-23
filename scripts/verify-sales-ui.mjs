@@ -61,6 +61,21 @@ async function main() {
     check('the page fits a phone', await noOverflow(page));
     await page.screenshot({ path: path.join(shots, 'sales-dashboard.png'), fullPage: true });
 
+    // Pressed before the stores have arrived (sphl, 23 Dec): asked which store, never a visit in none.
+    {
+      const slow = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await slow.addCookies([{ name: 'token', value: tokenFor('owner'), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
+      const sp = await slow.newPage();
+      await sp.route('**/counter/stores*', async (route) => { await new Promise(r => setTimeout(r, 4000)); await route.continue().catch(() => {}); });
+      const visitsNow = () => sql(`select count(*) from crm.sales_visits where client_id = '${SHOP}'`);
+      const had = visitsNow();
+      await sp.goto(`${APP}/sales`);
+      await sp.getByTestId('sd-no-phone').click();
+      check('"Continue without one" pressed before the stores have loaded: it waits, then asks which store', await sp.getByTestId('store-pick-one').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false));
+      check('...and nothing was started in no store', visitsNow() === had && /\/sales$/.test(sp.url()), { had, now: visitsNow(), url: sp.url() });
+      await slow.close();
+    }
+
     // A customer who did not scan: typed, not known, added.
     await page.getByTestId('sd-find').fill(NEW_PHONE);
     await page.getByTestId('sd-add').waitFor({ timeout: 15000 });
@@ -107,6 +122,24 @@ async function main() {
     await page.getByTestId('sv-bring').waitFor({ timeout: 15000 });
     const bring = await page.getByTestId('sv-bring').innerText();
     check('bring these: 2, found by photo and price tag', /Bring 2 for Sowmya/.test(bring) && /price tag/.test(bring) && !/Shelf|Rack/.test(bring), bring.slice(0, 200));
+    // An offer running today shows here as it did to the customer (sphl, 23 Dec). The visit's answer gets one, as Inventory's would.
+    {
+      const off = await ctx.newPage();
+      await off.route(`**/sales/visits/${visitId}`, async (route) => {
+        const res = await route.fetch().catch(() => null);
+        if (!res) return;
+        const body = await res.json();
+        for (const i of body.data.items) if (i.price) { i.priceToday = Math.round(i.price * 0.9); i.offerName = 'Wedding Week'; }
+        await route.fulfill({ response: res, json: body }).catch(() => {});
+      });
+      await off.goto(`${APP}/sales/visit/${visitId}`);
+      await off.getByTestId('sv-bring').waitFor({ timeout: 15000 });
+      const pairs = await off.getByTestId('sv-bring').locator('li').evaluateAll(ls => ls.map(l => [l.querySelector('.sv-now')?.textContent, l.querySelector('s.sv-was')?.textContent]));
+      check('Bring these: the offer price, with the full one crossed out', pairs.length === 2 && pairs.every(([now, was]) => /₹/.test(now ?? '') && /₹/.test(was ?? '') && now !== was), pairs);
+      check('...and it still fits a phone', await noOverflow(off));
+      await off.screenshot({ path: path.join(shots, 'sales-bring-offer.png') });
+      await off.close();
+    }
     const boxes = page.getByTestId('sv-brought');
     await boxes.nth(0).click();
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="sv-brought"][aria-checked="true"]').length === 1, null, { timeout: 15000 });

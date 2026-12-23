@@ -96,13 +96,24 @@ export default function SalesVisit() {
   );
 }
 
+/** A price: today's after its running offer with the full one crossed out, the same on every step of a visit. */
+function Price({ p }) {
+  if (p.price === null) return null;
+  const per = p.per ? ` / ${p.per}` : '';
+  if (p.priceToday == null) return <>{formatRupees(p.price)}{per}</>;
+  return <><span className="sv-now">{formatRupees(p.priceToday)}{per}</span> <s className="sv-was" aria-label={`was ${formatRupees(p.price)}`}>{formatRupees(p.price)}</s></>;
+}
+
+/** The same word, whatever its capitals: "saree" remembered from a customer lights the "Saree" chip. */
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+
 function Chips({ label, values, chosen, onToggle, word = (x) => x, swatch = false, testid }) {
   if (!values?.length) return null;
   return (
     <div className="sd-field"><span>{label}</span>
       <div className="sd-chips" data-testid={testid}>
         {values.map(x => {
-          const on = chosen.includes(x);
+          const on = chosen.some(c => same(c, x));
           return (
             <button key={x} type="button" aria-pressed={on} className={`sd-chip${on ? ' on' : ''}`} onClick={() => onToggle(x)}>
               {swatch && <i className="sv-sw" style={{ background: SWATCH[x] ?? '#ccc' }} aria-hidden="true" />}{word(x)}
@@ -117,7 +128,7 @@ function Chips({ label, values, chosen, onToggle, word = (x) => x, swatch = fals
 /** What she is looking for: filled in from what she buys, changed as she speaks; the count updates as you tap. */
 function Ask({ ask, setAsk, pieces, onShow }) {
   const o = pieces.data?.options;
-  const toggle = (key) => (x) => setAsk(a => { const cur = a[key] ?? []; return { ...a, [key]: cur.includes(x) ? cur.filter(y => y !== x) : [...cur, x] }; });
+  const toggle = (key) => (x) => setAsk(a => { const cur = a[key] ?? []; return { ...a, [key]: cur.some(y => same(y, x)) ? cur.filter(y => !same(y, x)) : [...cur, x] }; });
   const bands = rangesOf(o?.bands ?? []);
   return (
     <section className="crm-card sv-ask" data-testid="sv-ask">
@@ -184,9 +195,7 @@ function ShowHer({ v, pieces, onDone, onBack }) {
                 <div className="sv-piece-name">{p.title}</div>
                 <div className="sv-piece-sub">{[p.colour, p.size].filter(Boolean).join(' · ')}</div>
                 {/* The price in the shop today, after its running offer (owner's test, 18 Dec), the full price crossed out. */}
-                <div className="sv-piece-price" data-testid="sv-price">{p.price === null ? '' : p.priceToday != null
-                  ? <><span className="sv-now">{formatRupees(p.priceToday)}{p.per ? ` / ${p.per}` : ''}</span> <s className="sv-was" aria-label={`was ${formatRupees(p.price)}`}>{formatRupees(p.price)}</s></>
-                  : `${formatRupees(p.price)}${p.per ? ` / ${p.per}` : ''}`}</div>
+                <div className="sv-piece-price" data-testid="sv-price"><Price p={p} /></div>
                 {p.priceToday != null && p.offerName && <div className="sv-piece-offer" data-testid="sv-offer">{p.offerName}</div>}
                 {(p.hearted || p.newIn) && <div className="sv-piece-tags">{p.hearted && <span>You liked this online</span>}{p.newIn && <span>New in</span>}</div>}
               </button>
@@ -217,7 +226,7 @@ function Bring({ v, onAdd, onNext }) {
           <li key={i.id} className={i.brought ? 'done' : ''}>
             <button type="button" className={`sv-box${i.brought ? ' on' : ''}`} role="checkbox" aria-checked={i.brought} aria-label={`Brought ${i.title}`} onClick={() => tick(i)} data-testid="sv-brought">{i.brought && <Check size={14} />}</button>
             <div className="sv-thumb" style={i.photo ? { backgroundImage: `url(${i.photo})` } : undefined} />
-            <div style={{ minWidth: 0 }}><strong>{i.title}</strong>{i.price !== null && <> · {formatRupees(i.price)}{i.per ? ` / ${i.per}` : ''}</>}<div className="crm-muted sd-small">{[i.colour, i.size, i.sku ? `Tag ${i.sku}` : null].filter(Boolean).join(' · ')}</div></div>
+            <div style={{ minWidth: 0 }}><strong>{i.title}</strong>{i.price !== null && <> · <Price p={i} /></>}<div className="crm-muted sd-small">{[i.colour, i.size, i.sku ? `Tag ${i.sku}` : null].filter(Boolean).join(' · ')}</div></div>
           </li>
         ))}
       </ul>
@@ -244,7 +253,7 @@ function How({ v, onFinish, finishing }) {
           <li key={i.id} className="sv-how-row">
             <div className="sv-thumb" style={i.photo ? { backgroundImage: `url(${i.photo})` } : undefined} />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <strong>{i.title}</strong>{i.price !== null && <> · {formatRupees(i.price)}{i.per ? ` / ${i.per}` : ''}</>}
+              <strong>{i.title}</strong>{i.price !== null && <> · <Price p={i} /></>}
               <div className="sd-chips" role="radiogroup" aria-label={`How ${i.title} went`}>
                 {[['bought', 'Bought'], ['not_for_her', 'Tried, not for them'], ['not_tried', "Didn't try"]].map(([k, l]) => (
                   <button key={k} type="button" role="radio" aria-checked={i.outcome === k} className={`sd-chip${i.outcome === k ? ' on' : ''}`} onClick={() => put(i, { outcome: k })} data-testid={`sv-${k}`}>{l}</button>

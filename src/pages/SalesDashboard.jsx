@@ -49,9 +49,22 @@ export default function SalesDashboard() {
     else if (!storeId && storeList.length === 1) setStoreId(storeList[0].id);
   }, [storeList, storeId]);
 
-  const serve = async (body, chosen = store) => {
+  const [finding, setFinding] = useState(false);
+  const serve = async (body, picked = store) => {
+    let chosen = picked;
+    let list = storeList;
+    // Pressed before the stores have arrived (sphl, 23 Dec): "not known yet" is not "no stores". Wait for them, or the
+    // visit would start in no store and never show below.
+    if (!chosen && !stores.data) {
+      setFinding(true);
+      const got = await stores.refetch();
+      setFinding(false);
+      if (!got.data) { toast.error('Your stores could not be loaded just now. Please try again.'); return; }
+      list = got.data;
+      chosen = list.find(s => s.id === storeId) ?? (list.length === 1 ? list[0] : null);
+    }
     // Someone who came in by a store's door QR is already in that store: nothing to ask.
-    if (!chosen && storeList.length > 1 && !body.arrivalId) { setAsking({ then: body }); return; }
+    if (!chosen && list.length > 1 && !body.arrivalId) { setAsking({ then: body }); return; }
     try {
       const v = await start.mutateAsync({ ...body, storeName: chosen?.name ?? null, locationId: chosen?.id ?? null });
       navigate(`/sales/visit/${v.id}`);
@@ -106,7 +119,7 @@ export default function SalesDashboard() {
 
       {asking && <StorePick stores={storeList} onLater={() => setAsking(null)}
         onPick={(id) => { const s = storeList.find(x => x.id === id); setStoreId(id); const then = asking.then; setAsking(null); if (then && s) serve(then, s); }} />}
-      <FindCustomer onServe={(body) => serve(body)} busy={start.isPending} mayAdd={can('crm:customer:create')} needsStore={needsStore} onChooseStore={() => setAsking({ then: null })} />
+      <FindCustomer onServe={(body) => serve(body)} busy={start.isPending || finding} mayAdd={can('crm:customer:create')} needsStore={needsStore} onChooseStore={() => setAsking({ then: null })} />
 
       <section aria-labelledby="sd-in-h">
         <div className="td-sec-head"><h2 id="sd-in-h"><DoorOpen size={17} aria-hidden="true" /> In the shop now</h2><span className="crm-muted">From the door QR, and customers started here</span></div>
@@ -132,7 +145,7 @@ export default function SalesDashboard() {
                 {p.customerId ? <SalesCues cues={p.cues} max={4} /> : <p className="crm-muted sd-small">Not a customer yet. Add their name when you take them.</p>}
                 <div className="sd-actions">
                   {p.taken?.byMe && p.taken.visitId && <Link className="btn-primary" to={`/sales/visit/${p.taken.visitId}`}>Continue</Link>}
-                  {!p.taken && <button type="button" className="btn-primary" disabled={start.isPending} onClick={() => serve({ arrivalId: p.arrivalId, customerId: p.customerId })} data-testid="sd-take">I'll take this</button>}
+                  {!p.taken && <button type="button" className="btn-primary" disabled={start.isPending || finding} onClick={() => serve({ arrivalId: p.arrivalId, customerId: p.customerId })} data-testid="sd-take">I'll take this</button>}
                   {p.customerId && <Link className="btn-secondary" to={`/customers/${p.customerId}`}>Full story</Link>}
                   <CloseCard person={p} isOwner={isOwner} />
                 </div>
