@@ -1,6 +1,6 @@
 /* The top bar (the mockup approved 29 Oct: mockups/top-bar.html): customer search in the middle, the
    bell and light/dark on the right. Laptops get a bar across the top of the page; phones and tablets
-   keep their one bar, with the logo moved to the left. */
+   keep their one bar: menu, search and bell on a phone (23 Dec), the logo and the rest as well on a tablet. */
 
 .crm-topbar {
   position: sticky; top: 0; z-index: 30;
@@ -56,12 +56,25 @@
 .tb-mfield, .tb-msearch { display: none; }
 @media (max-width: 1024px) {
   .crm-topbar { display: none; }
-  .crm-mobilebar { display: grid !important; grid-template-columns: 36px auto minmax(0, 1fr) 36px 36px; gap: 6px; }
-  .crm-mobilebar .tb-ib { width: 36px; height: 36px; border-radius: 9px; }
-  .tb-mfield { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; min-width: 0; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 9px; color: var(--text-muted); font-size: 13px; }
-  .tb-msearch { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-  .tb-cancel { font-size: 14px; font-weight: 600; color: var(--brand-ink); padding: 6px 4px; }
-  .crm-mobilebar .tb-notes { right: -42px; }
+  /* Only the search grows; everything else is a 44px finger's size and keeps it. */
+  .crm-mobilebar > * { flex: none; }
+  .crm-mobilebar .crm-iconbtn { width: 44px; height: 44px; }
+  .crm-mobilebar > .tb-mfield, .crm-mobilebar > .tb-gap { flex: 1 1 0; }
+  .tb-mfield { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; min-width: 0; background: var(--bg-input); border: 1px solid var(--border-light); border-radius: 10px; color: var(--text-muted); font-size: 15px; white-space: nowrap; overflow: hidden; }
+  .tb-mfield svg { flex: none; }
+  .crm-mobilebar > .tb-msearch { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .crm-mobilebar .tb-field { height: 44px; }
+  .tb-cancel { min-height: 44px; font-size: 14px; font-weight: 600; color: var(--brand-ink); padding: 6px 4px; }
+  .crm-mobilebar .tb-notes { right: -52px; }
+}
+/* Phone: menu, search, bell. No boxes around the two icons, and the count sits on the bell itself, inside the screen.
+   A phone held sideways is a phone too (its short side is under 500px). */
+@media (max-width: 640px), (max-width: 1024px) and (max-height: 500px) {
+  .crm-mobilebar { gap: 4px; padding: 0 6px; }
+  .crm-mobilebar > .tb-ib, .crm-mobilebar:not(.no-search) > .crm-brand { display: none; }
+  .crm-mobilebar .crm-iconbtn { border-color: transparent; color: var(--text-primary); }
+  .crm-mobilebar .tb-dot { top: 2px; right: 1px; box-shadow: 0 0 0 2px var(--bg-card); }
+  .tb-mfield { border-radius: 22px; }
 }
 
 /* The bell's sheet says what it is and closes with a button too (18 Dec). */

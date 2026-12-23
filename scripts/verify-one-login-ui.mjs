@@ -51,6 +51,12 @@ const who = async (ctx, api) => { const r = await ctx.request.get(`${api}/api/v1
 const crmReady = (page) => page.locator('.crm-shell').waitFor({ timeout: 30000 });
 const atInventory = (page) => page.waitForURL(u => u.origin === INV && !/^\/(open|connect)/.test(u.pathname), { timeout: 30000 });
 const atCrm = (page) => page.waitForURL(u => u.origin === CRM && !/^\/(open|connect)/.test(u.pathname), { timeout: 30000 });
+const openMenu = async (page) => { await page.getByRole('button', { name: 'Open menu' }).click(); await page.waitForTimeout(320); };
+/** Into Inventory the way this device does it: a phone from the menu's picture, the others from the button's list. */
+const toInventory = async (page, place) => {
+  if (place === 'menu') { await openMenu(page); await page.getByTestId('menu-to-inventory').click(); return; }
+  await page.getByTestId(`switch-app-${place}`).click(); await page.getByTestId('switch-to-inventory').click();
+};
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 async function main() {
@@ -60,7 +66,7 @@ async function main() {
   const part = async (name, run) => { if (only && !name.startsWith(`${only}.`)) return; console.log(`\n${name}`); try { await run(); } catch (e) { check(`${name}: finished`, false, e.message.split('\n')[0]); } };
 
   await part('1. Switch app, made for each device', async () => {
-    for (const [name, device, place] of [['computer', PC, 'side'], ['tablet', TABLET, 'bar'], ['phone', PHONE, 'bar'], ['phone sideways', { ...PHONE, viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }, 'bar'], ['small phone', { ...PHONE, viewport: { width: 360, height: 640 }, screen: { width: 360, height: 640 } }, 'bar']]) {
+    for (const [name, device, place] of [['computer', PC, 'side'], ['tablet', TABLET, 'bar']]) {
       const { ctx, page } = await fresh(browser, device, { crm: owner });
       await page.goto(`${CRM}/customers`); await crmReady(page);
       const button = page.getByTestId(`switch-app-${place}`);
@@ -75,7 +81,7 @@ async function main() {
       await panel.waitFor();
       await page.waitForTimeout(260);
       const p = await panel.boundingBox();
-      const sheet = device.viewport.width <= 640 || device.viewport.height <= 500;
+      const sheet = device.viewport.height <= 500;
       check(`${name}: ${sheet ? 'a sheet across the bottom' : 'a menu by the button'}, inside the screen`, p.x >= 0 && p.y >= 0 && p.x + p.width <= device.viewport.width + 1 && p.y + p.height <= device.viewport.height + 1 && (sheet ? Math.abs(p.y + p.height - device.viewport.height) < 2 && Math.abs(p.width - device.viewport.width) < 2 : p.width < 360 && p.y >= b.y + b.height), p);
       const rows = await panel.locator('.sa-row').evaluateAll(els => els.map(e => ({ h: e.getBoundingClientRect().height, text: e.innerText.replace(/\s+/g, ' ') })));
       check(`${name}: only the other apps, tall enough to tap; CRM, where you are, is not listed`, rows.length > 0 && rows.every(r => r.h >= 56 && !/CRM|You are here/.test(r.text)) && rows.some(r => /Inventory/.test(r.text)), rows);
@@ -87,6 +93,58 @@ async function main() {
       await page.mouse.click(device.viewport.width - 4, 4);
       check(`${name}: so does a tap outside`, (await panel.count()) === 0);
       check(`${name}: no page errors`, page.errors.length === 0, page.errors);
+      await ctx.close();
+    }
+    // Phones, narrow to wide and sideways, and a tablet: the other apps are pictures at the top of the menu (23 Dec).
+    for (const [w, h] of [[320, 568], [360, 640], [390, 844], [430, 932], [667, 375], [844, 390], [820, 1180]]) {
+      const name = `${w}x${h}`;
+      const { ctx, page } = await fresh(browser, { ...PHONE, viewport: { width: w, height: h }, screen: { width: w, height: h } }, { crm: owner });
+      // The narrowest and a usual phone as somebody with POS as well: two pictures side by side. The rest with one other app.
+      const two = w === 320 || w === 390 || w === 844;
+      if (two) await page.route('**/api/v1/auth/session', async r => { const res = await r.fetch(); const body = await res.json(); body.apps = ['inventory', 'crm', 'pos']; await r.fulfill({ response: res, json: body }); });
+      await page.goto(`${CRM}/customers`); await crmReady(page); await page.getByTestId('bell').first().waitFor();
+      await page.waitForTimeout(500);
+      const phone = w <= 640 || h <= 500, flat = h <= 500;
+      const bar = await page.locator('.crm-mobilebar > *').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { is: e.getAttribute('data-testid') ?? e.className, x: r.x, r: r.right, w: r.width, h: r.height }; }).filter(e => e.w > 0));
+      if (phone) check(`${name}: the bar is the menu, the search and the bell; no logo, no Switch app`, bar.length === 3 && /crm-iconbtn/.test(bar[0].is) && bar[1].is === 'top-search-open' && bar[2].is === 'tb-bell', bar.map(b => b.is));
+      else check(`${name}: the bar has the logo and "Switch app" in words too`, bar.length === 6 && await page.getByTestId('switch-app-bar').innerText() === 'Switch app', bar.map(b => b.is));
+      check(`${name}: nothing touches, nothing is cut, each 44 px or more`, bar.every((b, i) => b.x >= 0 && b.r <= w && (i === 0 || b.x >= bar[i - 1].r) && (/crm-brand/.test(b.is) || (b.w >= 44 && b.h >= 44))) && (await sideways(page)) <= 0, bar);
+      const cut = await page.getByTestId('top-search-open').evaluate(e => e.scrollWidth > e.clientWidth);
+      check(`${name}: the search says all its words`, !cut);
+      const dot = await page.locator('.crm-mobilebar .tb-dot').boundingBox();
+      check(`${name}: the bell's count is inside the screen`, !dot || (dot.x + dot.width <= w && dot.y >= 0), dot);
+      await page.screenshot({ path: path.join(shots, `bar-${name}.png`) });
+      await openMenu(page);
+      const menu = page.getByTestId('switch-app-menu');
+      const m = await menu.boundingBox(); const side = await page.locator('#crm-sidebar').boundingBox();
+      const first = await page.locator('#crm-sidebar .crm-tab').first().boundingBox();
+      check(`${name}: "Switch app" is at the top of the menu, under the logo and above the places`, m && m.y >= 60 && m.y < 80 && m.y + m.height <= first.y && m.x >= side.x && m.x + m.width <= side.x + side.width + 1, { m, first });
+      const tiles = await menu.getByRole('button').evaluateAll(els => els.map(e => ({ name: e.getAttribute('aria-label'), w: e.offsetWidth, h: e.offsetHeight, img: e.querySelector('img').naturalWidth, spills: e.querySelector('b').getBoundingClientRect().right > e.getBoundingClientRect().right - 4, above: e.querySelector('.sa-chip').getBoundingClientRect().bottom <= e.querySelector('b').getBoundingClientRect().top })));
+      check(`${name}: only the other apps, as pictures big enough to tap`, tiles.some(t => t.name === 'Open Inventory') && tiles.every(t => t.name !== 'Open CRM' && t.w >= 110 && t.h >= (flat ? 44 : 56) && t.img > 0 && !t.spills && t.above === (two && !flat)) && tiles.length === (two ? 2 : 1), tiles);
+      const small = await page.locator('#crm-sidebar').locator('a.crm-tab, button').evaluateAll(els => els.map(e => ({ is: e.innerText || e.getAttribute('aria-label'), w: e.offsetWidth, h: e.offsetHeight })).filter(e => e.w && (e.h < 44 || e.w < 44)));
+      check(`${name}: every row and button in the menu is 44 px or more`, small.length === 0, small);
+      const out = page.getByRole('button', { name: 'Sign out' });
+      await page.screenshot({ path: path.join(shots, `menu-${name}.png`) });
+      await out.scrollIntoViewIfNeeded(); await page.locator('#crm-sidebar .crm-tab').last().scrollIntoViewIfNeeded();
+      check(`${name}: the last place and Sign out can be reached`, await page.locator('#crm-sidebar .crm-tab').last().isVisible() && await out.isVisible());
+      check(`${name}: light/dark is in ${phone ? 'the menu' : 'the bar'}, once`, await page.locator('#crm-sidebar').getByTestId('theme').isVisible() === phone && await page.locator('.crm-mobilebar').getByTestId('theme').isVisible() === !phone);
+      const pos = page.getByTestId('menu-to-pos');
+      if (two) {
+        await pos.click(); await page.waitForTimeout(260);
+        await page.screenshot({ path: path.join(shots, `menu-pos-${name}.png`) });
+        const box = await page.locator('.cr-dialog').boundingBox();
+        check(`${name}: POS answers in a box over the whole screen, not inside the menu`, box && box.x >= 0 && box.x + box.width <= w + 1 && (w > 640 && h > 500 || Math.abs(box.width - w) < 2), box);
+      }
+      check(`${name}: no page errors`, page.errors.length === 0, page.errors);
+      await ctx.close();
+    }
+    // Somebody with CRM alone: no Switch app anywhere, on a phone or a computer.
+    for (const [name, device] of [['phone', PHONE], ['computer', PC]]) {
+      const { ctx, page } = await fresh(browser, device, { crm: owner });
+      await page.route('**/api/v1/auth/session', async r => { const res = await r.fetch(); await r.fulfill({ response: res, json: { ...await res.json(), apps: ['crm'] } }); });
+      await page.goto(`${CRM}/customers`); await crmReady(page);
+      if (name === 'phone') await openMenu(page);
+      check(`${name}, CRM alone: no Switch app`, (await page.locator('[data-testid^="switch-app"]').count()) === 0 && await page.locator('#crm-sidebar .crm-tab').first().isVisible());
       await ctx.close();
     }
   });
@@ -104,13 +162,12 @@ async function main() {
   });
 
   await part('3. CRM -> Inventory -> CRM, no password', async () => {
-    for (const [name, device, place] of [['computer', PC, 'side'], ['phone', PHONE, 'bar']]) {
+    for (const [name, device, place] of [['computer', PC, 'side'], ['phone', PHONE, 'menu']]) {
       const { ctx, page } = await fresh(browser, device, { crm: owner });
       await page.goto(`${CRM}/customers`); await crmReady(page);
       const me = await who(ctx, CRM_API);
-      await page.getByTestId(`switch-app-${place}`).click();
       const at = Date.now();
-      await page.getByTestId('switch-to-inventory').click();
+      await toInventory(page, place);
       await atInventory(page);
       const there = await who(ctx, INV_API);
       check(`${name}: Inventory opens as the same person (${((Date.now() - at) / 1000).toFixed(1)} s)`, there?.id === me.id, there?.id);
@@ -118,6 +175,21 @@ async function main() {
       await page.goto(`${CRM}/open?next=${encodeURIComponent('/customers?sort=name')}`);
       await atCrm(page); await crmReady(page);
       check(`${name}: back into CRM, at the page asked for`, page.url() === `${CRM}/customers?sort=name`, page.url());
+      await ctx.close();
+    }
+    // The other way, by Inventory's own buttons: its menu's picture on a phone (held either way), its top bar on a tablet.
+    for (const [name, device, how] of [['phone', PHONE, 'menu'], ['phone sideways', { ...PHONE, viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 } }, 'menu'], ['tablet', TABLET, 'menu'], ['tablet', TABLET, 'bar']]) {
+      const { ctx, page } = await fresh(browser, device, { crm: owner });
+      await page.goto(`${CRM}/customers`); await crmReady(page);
+      const me = await who(ctx, CRM_API);
+      await toInventory(page, 'menu'); await atInventory(page);
+      // The test shop never finished Inventory's "Store setup", which covers the page until it is put off.
+      await page.getByRole('button', { name: 'Complete later' }).click({ timeout: 6000 }).catch(() => {});
+      if (how === 'menu') { await page.getByRole('button', { name: /open menu/i }).first().click(); await page.waitForTimeout(400); await page.locator('.pka-tile.pka-crm').click(); }
+      else { await page.locator('.pka-bar').click(); await page.locator('.pka-item.pka-crm').click(); }
+      await atCrm(page); await crmReady(page); await page.waitForTimeout(600);
+      check(`${name}: Inventory's ${how} opens CRM as the same person, with no screen left up`, (await who(ctx, CRM_API))?.id === me.id && !(await page.getByTestId('app-opening').isVisible()) && !(await page.locator('#crm-sidebar.open').count()), page.url());
+      check(`${name}, ${how}: no page errors`, page.errors.length === 0, page.errors);
       await ctx.close();
     }
   });
@@ -259,7 +331,7 @@ async function main() {
       };
       requestAnimationFrame(frame);
     };
-    for (const [name, device, place] of [['computer', PC, 'side'], ['tablet', TABLET, 'bar'], ['phone', PHONE, 'bar']]) {
+    for (const [name, device, place] of [['computer', PC, 'side'], ['tablet', TABLET, 'bar'], ['phone', PHONE, 'menu']]) {
       const { ctx, page } = await fresh(browser, device, { crm: tokenFor('owner') });
       let frames = [], loads = 0, tickets = 0;
       await ctx.exposeFunction('sawFrame', f => { frames.push(f); });
@@ -275,7 +347,7 @@ async function main() {
         check(`${name}, ${label}: ends in the app, the screen gone`, frames.at(-1).shell && !frames.at(-1).app, frames.at(-1));
         check(`${name}, ${label}: ${wantTickets ? 'with a ticket' : 'straight in, no ticket'}, at most ${maxLoads} page loads`, tickets === wantTickets && loads <= maxLoads, { tickets, loads });
       };
-      const intoInventory = async () => { await page.getByTestId(`switch-app-${place}`).click(); await page.getByTestId('switch-to-inventory').click(); };
+      const intoInventory = () => toInventory(page, place);
       await page.goto(`${CRM}/customers`); await crmReady(page);
       await journey('CRM to Inventory, first time', 'inventory', intoInventory, () => atInventory(page), 4, 1);
       await journey('Inventory to CRM', 'crm', () => page.goto(`${CRM}/open`), async () => { await atCrm(page); await crmReady(page); }, 4, 1);
@@ -288,6 +360,7 @@ async function main() {
       // Back, from the other app: the page as it was left, not the moving screen.
       await intoInventory(); await atInventory(page); await page.goBack(); await crmReady(page).catch(() => {}); await page.waitForTimeout(600);
       check(`${name}: Back shows CRM, not a screen left up`, !(await page.getByTestId('app-opening').isVisible()) && page.url().startsWith(CRM), page.url());
+      if (place === 'menu') check(`${name}: ...with the menu closed`, !(await page.locator('#crm-sidebar').isVisible()));
       check(`${name}: no page errors`, page.errors.length === 0, page.errors);
       await ctx.close();
     }

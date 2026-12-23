@@ -124,14 +124,15 @@ async function main() {
     await pp.goto(`${APP}/today`);
     const bar = pp.locator('.crm-mobilebar');
     await bar.getByTestId('top-search-open').waitFor({ timeout: 20000 });
-    const xs = await Promise.all([bar.getByRole('button', { name: 'Open menu' }), bar.locator('.crm-brand'), bar.getByTestId('top-search-open'), bar.getByTestId('switch-app-bar'), bar.getByTestId('bell')].map(async l => (await l.boundingBox())?.x ?? -1));
-    check('menu, logo, search, Switch app, bell, left to right', xs.every((x, i) => x >= 0 && (i === 0 || x > xs[i - 1])), xs);
+    const xs = await Promise.all([bar.getByRole('button', { name: 'Open menu' }), bar.getByTestId('top-search-open'), bar.getByTestId('bell')].map(async l => (await l.boundingBox())?.x ?? -1));
+    check('menu, search, bell, left to right', xs.every((x, i) => x >= 0 && (i === 0 || x > xs[i - 1])), xs);
+    check('...and nothing else: the logo and Switch app are in the menu (23 Dec)', !(await bar.locator('.crm-brand').isVisible()) && !(await bar.getByTestId('switch-app-bar').isVisible()));
     await bar.getByRole('button', { name: 'Open menu' }).click();
     await pp.waitForTimeout(350);
     const inMenu = pp.locator('.crm-sidebar').getByTestId('theme');
     const was = await pp.evaluate(() => document.documentElement.getAttribute('data-theme'));
     await inMenu.click();
-    check('light/dark is in the menu there (23 Dec: Switch app took its place), and works', !(await bar.getByTestId('theme').isVisible()) && (await pp.evaluate(() => document.documentElement.getAttribute('data-theme'))) !== was, was);
+    check('light/dark is in the menu there, and works', !(await bar.getByTestId('theme').isVisible()) && (await pp.evaluate(() => document.documentElement.getAttribute('data-theme'))) !== was, was);
     await inMenu.click();
     await pp.keyboard.press('Escape');
     await pp.waitForTimeout(350);

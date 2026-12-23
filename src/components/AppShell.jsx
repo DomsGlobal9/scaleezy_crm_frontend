@@ -43,8 +43,6 @@ export default function AppShell() {
   const [open, setOpen] = useState(false);
   // The phone's search, opened across the bar.
   const [searching, setSearching] = useState(false);
-  // Two or more apps (23 Dec): Switch app shows, and signing out says it signs out of both.
-  const switching = appsOf(user).length > 1;
   const [leaving, setLeaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const firstLink = useRef(null);
@@ -123,9 +121,9 @@ export default function AppShell() {
 
   return (
     <div className="crm-shell">
-      {/* Phones and tablets: menu and logo on the left, the search in the middle, the bell and light/dark
-          on the right (the mockup approved 29 Oct); the sidebar slides in over the page. */}
-      <header className={`crm-mobilebar${switching ? ' has-apps' : ''}`}>
+      {/* Phones, held either way: the menu, a wide search and the bell, nothing else (the owner, 23 Dec: with the logo it was clumsy); the
+          logo, Switch app and light/dark are in the menu. Tablets have the room, and keep them in the bar too. */}
+      <header className={`crm-mobilebar${seesCustomers ? '' : ' no-search'}`}>
         {searching ? (
           <div className="tb-msearch">
             <CustomerSearch autoFocus onDone={() => setSearching(false)} />
@@ -134,16 +132,16 @@ export default function AppShell() {
         ) : (
           <>
             <button ref={menuButton} type="button" className="crm-iconbtn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="crm-sidebar">
-              <Menu size={20} />
+              <Menu size={22} />
             </button>
             <Link className="crm-brand" to={home} aria-label={`Scaleezy CRM, go to ${home === '/sales' ? 'Shop floor' : 'Today'}`}>
               <CrmLogo height={22} />
             </Link>
             {seesCustomers ? (
-              <button type="button" className="tb-mfield" onClick={() => setSearching(true)} data-testid="top-search-open"><Search size={15} aria-hidden="true" /> Search</button>
-            ) : <span />}
+              <button type="button" className="tb-mfield" onClick={() => setSearching(true)} data-testid="top-search-open"><Search size={17} aria-hidden="true" /> Search customers</button>
+            ) : <span className="tb-gap" />}
             <SwitchApp place="bar" />
-            {seesCustomers ? <NotificationsBell /> : <span />}
+            {seesCustomers && <NotificationsBell />}
             {themeButton}
           </>
         )}
@@ -162,6 +160,7 @@ export default function AppShell() {
         </div>
 
         <SwitchApp place="side" />
+        <SwitchApp place="menu" shown={open} onGo={() => setOpen(false)} />
 
         <nav className="crm-nav" aria-label="CRM places">
           {groups.map((g, gi) => (
@@ -202,7 +201,7 @@ export default function AppShell() {
             </div>
           )}
           <div className="crm-me-actions">
-            {switching && <span className="crm-foot-theme">{themeButton}</span>}
+            <span className="crm-foot-theme">{themeButton}</span>
             <button type="button" className="crm-signout" onClick={() => setLeaving(true)} title="Sign out">
               <LogOut size={17} aria-hidden="true" /> Sign out
             </button>

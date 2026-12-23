@@ -67,7 +67,7 @@ export const PAGES = {
       'Nothing is sent until you press send on your phone.',
       'Birthday and anniversary wishes that go by themselves are one quiet line at the top. Someone is on the list only when their wish will not go by itself.',
       'A customer who buys within 14 days of a Done counts for you on This week.',
-      { only: 'inventory', text: '"Switch app" opens Inventory without typing your password again. Signing out signs you out of both on this device.' }
+      { only: 'inventory', text: '"Switch app" opens Inventory without typing your password again. On a phone, open the menu: your other apps are at the top. On a tablet it is at the top of the page, on a computer under the logo. Signing out signs you out of both on this device.' }
     ],
     who: 'all'
   },
