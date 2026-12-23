@@ -4,6 +4,8 @@ import { useAuth } from './context/AuthContext';
 import AppShell, { homeOf } from './components/AppShell';
 import { usePermission } from './hooks/usePermission';
 import SignIn from './pages/SignIn';
+import { ConnectPage, OpenPage } from './pages/AppDoor';
+import NotTheirs from './pages/NotTheirs';
 import Customers from './pages/Customers';
 import MoneyOwed from './pages/MoneyOwed';
 import CustomerDetail from './pages/CustomerDetail';
@@ -39,6 +41,8 @@ function OldMessagesAddress() {
 export default function App() {
   const { status, refresh } = useAuth();
 
+  // Between the apps (23 Dec): these two work signed in or not.
+  if (window.location.pathname === '/open') return <OpenPage />;
   if (status === 'checking') {
     return (
       <div className="crm-notice" aria-busy="true">
@@ -46,7 +50,9 @@ export default function App() {
       </div>
     );
   }
+  if (window.location.pathname === '/connect') return <ConnectPage />;
   if (status === 'out') return <SignIn />;
+  if (status === 'not_theirs') return <NotTheirs />;
   if (status === 'unavailable') {
     return (
       <div className="crm-notice">

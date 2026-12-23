@@ -20,7 +20,7 @@ import SignInStory from '../components/SignInStory';
  * so a wrong password says so and points there.
  */
 export default function SignIn() {
-  const { refresh } = useAuth();
+  const { signedIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,7 +38,7 @@ export default function SignIn() {
         return;
       }
       setPassword('');
-      await refresh();
+      await signedIn();
     } catch (e) {
       const said = e?.message || 'Signing in is not possible just now. Please try again in a moment.';
       // A wrong email or password: say what to do next, since there is no reset by email.

@@ -227,7 +227,7 @@ async function main() {
   {
     const { context, page } = await signedIn(browser, tokenFor('warehouse'), { width: 1280, height: 800 });
     await page.goto(`${APP}/customers/${busiest.id}`);
-    await page.getByRole('heading', { name: 'You cannot see customers' }).waitFor({ timeout: 15000 });
+    await page.getByTestId('crm-not-theirs').waitFor({ timeout: 15000 }); // since 23 Dec: CRM is not one of their apps
     check('a role without customer access sees the plain refusal, not the page', (await page.getByTestId('profile').count()) === 0);
     await context.close();
   }

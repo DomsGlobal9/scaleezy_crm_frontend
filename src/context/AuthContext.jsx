@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { api } from '../lib/api';
+import { appsOf } from '../lib/switchApp';
 
 const AuthContext = createContext(null);
 
@@ -9,7 +11,7 @@ const AuthContext = createContext(null);
  *
  * `status` is one of: 'checking' (first load), 'in' (a person), 'unavailable' (the sign-in could
  * not be checked just now -- Inventory did not answer; NOT the same as signed out), 'out' (nobody, or the sign-in
- * ended). Signing in is pages/SignIn, through Inventory.
+ * ended), 'not_theirs' (signed in, but CRM is off for the shop or this person: 23 Dec). Signing in is pages/SignIn, through Inventory.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -24,13 +26,19 @@ export function AuthProvider({ children }) {
       const res = await api.get('/auth/session');
       retry.current.tries = 0;
       if (res?.authenticated && res.user) {
-        setUser({ ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, inventory: res.client?.inventory !== false, logistics: res.client?.logistics === true });
+        setUser({ ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, inventory: res.client?.inventory !== false, logistics: res.client?.logistics === true, apps: res.apps ?? null, shopName: res.client?.name ?? null });
         setStatus('in');
       } else {
         setUser(null);
         setStatus('out');
       }
     } catch (error) {
+      if (error?.reason === 'app_not_allowed') {
+        retry.current.tries = 0;
+        setUser({ apps: error.apps ?? null, permissions: [], roles: [] });
+        setStatus('not_theirs');
+        return;
+      }
       setUser(null);
       // Only a real "not signed in" (401) or "not allowed" (403) signs someone out (the owner's rule 14, 9 Dec).
       // No connection, a busy server (429), CRM waking up (502) or Inventory not answering (503) is not that:
@@ -58,18 +66,39 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('scaleezy:signed-out', out);
   }, []);
 
-  /** Sign out of CRM: the cookie goes, and so does everything this person's screens had loaded. */
+  // Somebody signed in or out in another tab of this browser (23 Dec: Switch app, a shared counter): this tab drops what it
+  // had loaded and asks who is here now, so nothing is ever saved under the name of the person before.
+  const others = useRef(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return undefined;
+    others.current = new BroadcastChannel('scaleezy-crm-signin');
+    others.current.onmessage = () => { queryClient.clear(); checkSession(); };
+    return () => others.current?.close();
+  }, [checkSession, queryClient]);
+  useEffect(() => {
+    window.addEventListener('scaleezy:not-theirs', checkSession);
+    return () => window.removeEventListener('scaleezy:not-theirs', checkSession);
+  }, [checkSession]);
+  const tellOtherTabs = useCallback(() => { try { others.current?.postMessage('changed'); } catch { /* closing */ } }, []);
+  const signedIn = useCallback(async () => { queryClient.clear(); await checkSession(); tellOtherTabs(); }, [checkSession, queryClient, tellOtherTabs]);
+
+  /** Sign out on this device, of Inventory too (23 Dec): the cookie goes, and so does everything this person's screens had loaded. */
   const signOut = useCallback(async () => {
-    try { await api.post('/auth/logout'); } catch { /* already signed out, or offline: the screen still clears */ }
+    let told = null;
+    try { told = (await api.post('/auth/logout')).everywhere; } catch { /* already signed out, or offline: the screen still clears */ }
+    // Only when there is something to do about it.
+    if (told === false && appsOf(user).includes('inventory')) toast.error('You are signed out of CRM, but Inventory could not be reached. Please sign out there too.', { duration: 10_000 });
+    tellOtherTabs();
     queryClient.clear();
     setUser(null);
     setStatus('out');
-  }, [queryClient]);
+  }, [queryClient, tellOtherTabs, user]);
 
   const value = {
     user,
     status,
     signOut,
+    signedIn,
     clientId: user?.clientId || null,
     permissions: user?.permissions || [],
     roles: user?.roles || [],

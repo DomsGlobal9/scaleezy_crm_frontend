@@ -79,7 +79,7 @@ async function main() {
     await invCard.waitFor({ timeout: 30000 });
     check('Inventory\'s customer page: groups read only, "In no groups"', /In no groups/.test(await invCard.innerText()) && /made and changed in ScaleEzy CRM/.test(await invCard.innerText()));
     const link = invCard.getByRole('link', { name: 'Change groups in CRM' });
-    check('..."Change groups in CRM" opens this customer in CRM', (await link.getAttribute('href')) === `${CRM}/customers/from/inventory/${A}`, await link.getAttribute('href'));
+    check('..."Change groups in CRM" opens this customer in CRM', (await link.getAttribute('href')) === `${CRM}/open?next=${encodeURIComponent(`/customers/from/inventory/${A}`)}`, await link.getAttribute('href'));
     await inv.screenshot({ path: path.join(shots, 'xapp-inventory-groups.png') });
     // It opens in a new tab (target=_blank): the same address, in a tab of its own.
     const crmTab = await ctx.newPage();

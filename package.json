@@ -12,6 +12,7 @@
     "check:loops": "node scripts/check-import-loops.mjs",
     "verify:ui": "node scripts/verify-customers-ui.mjs",
     "verify:customer-page-ui": "node scripts/verify-customer-page-ui.mjs",
+    "verify:one-login-ui": "node scripts/verify-one-login-ui.mjs",
     "verify:signin-ui": "node scripts/verify-signin-ui.mjs",
     "verify:shops-ui": "node scripts/verify-shops-ui.mjs",
     "verify:work-ui": "node scripts/verify-work-ui.mjs"

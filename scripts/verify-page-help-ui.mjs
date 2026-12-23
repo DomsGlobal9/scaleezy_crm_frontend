@@ -80,6 +80,10 @@ function words() {
   const plain = ['leads', 'customers', 'customer'].flatMap(id => help.pageHelp(id, langs.en, { boutique: false }).good);
   check('1e a shop without Boutique: no line about Boutique', !plain.some(g => /Boutique/.test(g)), plain);
   check('1f a Boutique shop: the Boutique lines are there', help.pageHelp('leads', langs.en, { boutique: true }).good.some(g => /Boutique/.test(g)));
+  for (const l of Object.keys(langs)) {
+    const [one, two] = [false, true].map(inventory => help.pageHelp('today', langs[l], { inventory }).good.filter(g => /Switch app/.test(g)).length);
+    check(`1g ${l}: Switch app is explained only to people who have it`, one === 0 && two === 1, [one, two]);
+  }
   const hi = help.pageHelp('today', langs.hi);
   check('1g Hindi words in Hindi, the page name as the menu says it', /To do today/.test(hi.title) && /[ऀ-ॿ]/.test(hi.title) && /[ऀ-ॿ]/.test(hi.ui.button));
   check('1h a language without the page: the page in English', help.pageHelp('today', { UI: {}, WHO: {}, PAGES: {} }).title === langs.en.PAGES.today.title);

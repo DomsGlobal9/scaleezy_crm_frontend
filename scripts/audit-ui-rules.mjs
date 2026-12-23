@@ -75,7 +75,9 @@ const POPUPS = [
   // On a phone only: on a computer the draft's buttons sit in the row and there is no sheet.
   ...(draft ? [['more-draft', `/campaigns/${draft}`, async p => p.getByTestId('more-open').click()]] : [])
 ];
-const SIZES = [['phone-s', 360, 740], ['phone', 390, 844], ['phone-side', 844, 390], ['tablet', 768, 1024], ['laptop', 1366, 900]];
+const SIZES = [['phone-s', 360, 740], ['phone', 390, 844], ['phone-side', 844, 390], ['tablet', 768, 1024], ['laptop', 1366, 900]]
+  // AUDIT_SIZES=tablet,laptop: some sizes only, so two runs can share the work.
+  .filter(([n]) => !process.env.AUDIT_SIZES || process.env.AUDIT_SIZES.split(',').includes(n));
 const only = process.argv.slice(2);
 
 /** Runs in the page: each rule's findings, as [rule, words]. */

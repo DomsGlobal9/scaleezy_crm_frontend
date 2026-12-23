@@ -3,7 +3,7 @@
  * languages (hi, te, ta, kn) have the same keys in the same order; index.js falls back to English for anything missing.
  *
  *   title  the panel's heading       lede  one line: what the page is for
- *   steps  three [bold, rest] pairs    good  things good to know: a string, or { only: 'boutique' | 'logistics', text }
+ *   steps  three [bold, rest] pairs    good  things good to know: a string, or { only: 'boutique' | 'logistics' | 'inventory', text }
  *   who    a key of WHO below
  *
  * Page names stay as the menu shows them ("To do today"), in every language, so staff can find them.
@@ -66,7 +66,8 @@ export const PAGES = {
     good: [
       'Nothing is sent until you press send on your phone.',
       'Birthday and anniversary wishes that go by themselves are one quiet line at the top. Someone is on the list only when their wish will not go by itself.',
-      'A customer who buys within 14 days of a Done counts for you on This week.'
+      'A customer who buys within 14 days of a Done counts for you on This week.',
+      { only: 'inventory', text: '"Switch app" opens Inventory without typing your password again. Signing out signs you out of both on this device.' }
     ],
     who: 'all'
   },

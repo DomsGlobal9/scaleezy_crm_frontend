@@ -33,7 +33,7 @@ export default function ConfirmDialog({ title, children, yes, no = 'Not now', da
           <button ref={yesRef} type="button" className={danger ? 'pe-danger' : 'btn-primary'} disabled={busy || yesDisabled} onClick={onYes} data-testid={testid ? `${testid}-yes` : undefined}>
             {busy && <Loader2 size={14} className="animate-spin" />} {yes}
           </button>
-          <button ref={noRef} type="button" className="btn-secondary" disabled={busy} onClick={onClose}>{no}</button>
+          {no && <button ref={noRef} type="button" className="btn-secondary" disabled={busy} onClick={onClose}>{no}</button>}
         </div>
       </div>
     </div>,

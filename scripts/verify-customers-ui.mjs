@@ -69,9 +69,9 @@ async function main() {
   {
     const { context, page } = await signedIn(browser, warehouse, { width: 1280, height: 800 });
     await page.goto(`${APP}/customers`);
-    await page.getByRole('heading', { name: 'You cannot see customers' }).waitFor({ timeout: 15000 });
+    await page.getByTestId('crm-not-theirs').waitFor({ timeout: 15000 }); // since 23 Dec: CRM is not one of their apps
     const text = await page.locator('body').innerText();
-    check('no permission: one plain sentence, nothing technical', /Your role does not include seeing customers/.test(text) && !/403|Forbidden|permission \[/.test(text), text.slice(0, 200));
+    check('no permission: one plain sentence, nothing technical', /CRM is not switched on for you/.test(text) && /ask your shop owner/.test(text) && !/403|Forbidden|permission \[/.test(text), text.slice(0, 200));
     await page.screenshot({ path: path.join(shots, 'no-permission.png') });
     await context.close();
   }

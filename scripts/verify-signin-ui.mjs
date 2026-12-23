@@ -131,6 +131,7 @@ async function main() {
     check('...which the page itself cannot read', !(await page.evaluate(() => document.cookie)).includes('token='));
 
     await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByTestId('sign-out-yes').click(); // it asks first (23 Dec)
     await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });
     check('Sign out: back to the sign-in page, no customers left on screen', (await page.getByTestId('customer-row').count()) === 0);
     check('...and the cookie is gone', !(await ctx.cookies('http://localhost:4008')).some(k => k.name === 'token'));

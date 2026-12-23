@@ -12,6 +12,9 @@ import { useLiveUpdates } from '../hooks/useLiveUpdates';
 import { notePage } from '../utils/backTo';
 import { useReviewStats } from '../hooks/useReviews';
 import { useOwedCount } from '../hooks/useNext';
+import SwitchApp from './SwitchApp';
+import ConfirmDialog from './common/ConfirmDialog';
+import { appsOf } from '../lib/switchApp';
 import CrmLogo from './CrmLogo';
 
 const THEME_KEY = 'scale_easy_theme'; // Inventory's key, so the two apps share one setting
@@ -40,6 +43,10 @@ export default function AppShell() {
   const [open, setOpen] = useState(false);
   // The phone's search, opened across the bar.
   const [searching, setSearching] = useState(false);
+  // Two or more apps (23 Dec): Switch app shows, and signing out says it signs out of both.
+  const switching = appsOf(user).length > 1;
+  const [leaving, setLeaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const firstLink = useRef(null);
   const menuButton = useRef(null);
   const seesCustomers = can('crm:customer:view');
@@ -118,7 +125,7 @@ export default function AppShell() {
     <div className="crm-shell">
       {/* Phones and tablets: menu and logo on the left, the search in the middle, the bell and light/dark
           on the right (the mockup approved 29 Oct); the sidebar slides in over the page. */}
-      <header className="crm-mobilebar">
+      <header className={`crm-mobilebar${switching ? ' has-apps' : ''}`}>
         {searching ? (
           <div className="tb-msearch">
             <CustomerSearch autoFocus onDone={() => setSearching(false)} />
@@ -135,6 +142,7 @@ export default function AppShell() {
             {seesCustomers ? (
               <button type="button" className="tb-mfield" onClick={() => setSearching(true)} data-testid="top-search-open"><Search size={15} aria-hidden="true" /> Search</button>
             ) : <span />}
+            <SwitchApp place="bar" />
             {seesCustomers ? <NotificationsBell /> : <span />}
             {themeButton}
           </>
@@ -152,6 +160,8 @@ export default function AppShell() {
             <X size={20} />
           </button>
         </div>
+
+        <SwitchApp place="side" />
 
         <nav className="crm-nav" aria-label="CRM places">
           {groups.map((g, gi) => (
@@ -192,12 +202,20 @@ export default function AppShell() {
             </div>
           )}
           <div className="crm-me-actions">
-            <button type="button" className="crm-signout" onClick={signOut} title="Sign out">
+            {switching && <span className="crm-foot-theme">{themeButton}</span>}
+            <button type="button" className="crm-signout" onClick={() => setLeaving(true)} title="Sign out">
               <LogOut size={17} aria-hidden="true" /> Sign out
             </button>
           </div>
         </div>
       </aside>
+
+      {leaving && (
+        <ConfirmDialog title="Sign out?" yes="Sign out" no="Stay" busy={signingOut} onClose={() => setLeaving(false)} testid="sign-out"
+          onYes={async () => { setSigningOut(true); await signOut(); }}>
+          <p>{appsOf(user).includes('inventory') ? 'This signs you out of Inventory and CRM on this device. An open POS till stays open.' : 'You will need your email and password to sign in again.'}</p>
+        </ConfirmDialog>
+      )}
 
       <div className="crm-main">
         {/* Laptops: customer search in the middle; the bell and light/dark on the right. */}

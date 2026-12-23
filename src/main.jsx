@@ -30,7 +30,8 @@ import './styles/record-header.css'; // the record header (9 Dec)
 import './styles/page-help.css'; // "How it works" on every page (16 Dec)
 import './styles/responsive.css'; // every device (19 Nov)
 import './styles/sheets.css'; // popups as sheets on phones (9 Dec)
-import './styles/phone-rows.css'; // last: rows and tabs on phones (9 Dec)
+import './styles/phone-rows.css'; // rows and tabs on phones (9 Dec)
+import './styles/switch-app.css'; // last: Switch app, over the top bar's columns (23 Dec)
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 

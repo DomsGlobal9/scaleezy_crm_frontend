@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { appsOf } from '../../lib/switchApp';
 import { useUsesServices } from '../../hooks/useBoutique';
 import { useLatest } from '../../hooks/useLatest';
 import { pageHelp, useHelpLanguage } from '../../help/pages';
@@ -22,9 +23,10 @@ import HelpLanguages, { centreOf, useInk, usePop } from './HelpLanguages';
 export default function PageHelp({ id }) {
   const [open, setOpen] = useState(null);
   const [lang, words, setLang] = useHelpLanguage();
-  const { hasLogistics } = useAuth();
+  const { hasLogistics, user } = useAuth();
+  const apps = appsOf(user);
   const boutique = useUsesServices();
-  const h = pageHelp(id, words, { boutique, logistics: hasLogistics });
+  const h = pageHelp(id, words, { boutique, logistics: hasLogistics, inventory: apps.length > 1 && apps.includes('inventory') });
   if (!h) return null;
   return (
     <>

@@ -27,6 +27,8 @@ api.interceptors.response.use(
     // A 401 is "not signed in", which the app draws as a screen rather than a toast; AuthContext
     // listens for it and takes the person to the sign-in notice.
     if (status === 401) window.dispatchEvent(new Event('scaleezy:signed-out'));
+    // CRM was switched off for the shop or this person while it was open (23 Dec): one plain page, not an error per card.
+    if (status === 403 && body?.reason === 'app_not_allowed' && !error.config?.url?.startsWith('/auth/')) window.dispatchEvent(new Event('scaleezy:not-theirs'));
     if (body && typeof body === 'object' && !Array.isArray(body)) {
       return Promise.reject(Object.assign(body, { statusCode: body.statusCode ?? status }));
     }
