@@ -59,6 +59,7 @@ const POPUPS = [
   ['download', '/customers', p => behindMore(p, 'download-open')],
   ['add-festival', '/festivals', async p => p.getByTestId('festival-add').click()],
   ['templates', '/campaigns/new', async p => { await p.getByTestId('start-from-template').click(); await p.getByTestId('template-edit').first().click(); }],
+  ['save-template', '/campaigns/new', async p => { await p.locator('textarea').first().fill('Hi {name}'); await p.getByTestId('save-as-template').click(); }],
   ...(lead ? [['lead-remove', `/leads?view=&lead=${lead}`, p => behindMore(p, 'lead-remove')]] : []),
   ['filters', '/customers', async p => p.getByTestId('filters-open').click()],
   ['message-one', `/customers/${agreed}`, async p => p.getByTestId('message-one').click()],
