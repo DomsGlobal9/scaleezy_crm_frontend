@@ -160,7 +160,7 @@ export default function AppShell() {
         </div>
 
         <SwitchApp place="side" />
-        <SwitchApp place="menu" shown={open} onGo={() => setOpen(false)} />
+        <SwitchApp place="menu" onGo={() => setOpen(false)} />
 
         <nav className="crm-nav" aria-label="CRM places">
           {groups.map((g, gi) => (

@@ -75,7 +75,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Arrived />
+      <Arrived settle />
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/today" element={<Today />} />

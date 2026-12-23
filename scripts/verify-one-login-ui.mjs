@@ -57,6 +57,8 @@ const toInventory = async (page, place) => {
   if (place === 'menu') { await openMenu(page); await page.getByTestId('menu-to-inventory').click(); return; }
   await page.getByTestId(`switch-app-${place}`).click(); await page.getByTestId('switch-to-inventory').click();
 };
+/** The moving screen waits for a finished page (never over 3.5 s, and 0.2 s to fade). */
+const lifted = (page) => page.waitForFunction(() => !document.documentElement.hasAttribute('data-opening'), null, { timeout: 5000 }).catch(() => {});
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 async function main() {
@@ -187,7 +189,7 @@ async function main() {
       await page.getByRole('button', { name: 'Complete later' }).click({ timeout: 6000 }).catch(() => {});
       if (how === 'menu') { await page.getByRole('button', { name: /open menu/i }).first().click(); await page.waitForTimeout(400); await page.locator('.pka-tile.pka-crm').click(); }
       else { await page.locator('.pka-bar').click(); await page.locator('.pka-item.pka-crm').click(); }
-      await atCrm(page); await crmReady(page); await page.waitForTimeout(600);
+      await atCrm(page); await crmReady(page); await lifted(page);
       check(`${name}: Inventory's ${how} opens CRM as the same person, with no screen left up`, (await who(ctx, CRM_API))?.id === me.id && !(await page.getByTestId('app-opening').isVisible()) && !(await page.locator('#crm-sidebar.open').count()), page.url());
       check(`${name}, ${how}: no page errors`, page.errors.length === 0, page.errors);
       await ctx.close();
@@ -339,7 +341,7 @@ async function main() {
       page.on('request', r => { if (r.isNavigationRequest()) loads += 1; if (/\/auth\/ticket$/.test(r.url())) tickets += 1; });
       const journey = async (label, app, start, arrived, maxLoads, wantTickets) => {
         await page.waitForTimeout(400); frames = []; loads = 0; tickets = 0;
-        await start(); await arrived(); await page.waitForTimeout(500);
+        await start(); await arrived(); await lifted(page); await page.waitForTimeout(100);
         const from = frames.findIndex(f => f.app); const to = frames.findLastIndex(f => f.app);
         const way = frames.slice(from, to + 1); const bare = way.filter(f => f.app !== app);
         check(`${name}, ${label}: one screen for ${app}, never broken (${way.length} frames, ${way.length ? ((way.at(-1).at - way[0].at) / 1000).toFixed(1) : '?'} s, ${loads} page loads)`, way.length > 2 && bare.length === 0, bare.slice(0, 3));
@@ -427,6 +429,56 @@ async function main() {
     await p3.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });
     check('...then out of CRM: Inventory is closed too', (await who(c3, INV_API)) === null);
     await c3.close();
+  });
+
+  await part('11. No flicker: slow answers, as on a phone', async () => {
+    // What a person sees change once the moving screen lifts: the words on the page and the loading marks, frame by frame.
+    const film = () => {
+      if (window.top !== window) return;
+      addEventListener('DOMContentLoaded', () => {
+        const h = document.documentElement; const f = window.film = { lifted: null, seen: [], shift: 0, loading: 0 }; let last;
+        new PerformanceObserver(l => l.getEntries().forEach(e => { if (f.lifted && e.startTime >= f.lifted) f.shift += e.value; })).observe({ type: 'layout-shift', buffered: true });
+        const look = () => {
+          const root = document.getElementById('root');
+          if (f.lifted === null && h.classList.contains('opening-done')) f.lifted = performance.now();
+          if (f.lifted !== null) {
+            const marks = root.querySelectorAll('.animate-spin, [aria-busy="true"]').length; const x = `${root.innerText.replace(/\s+/g, ' ')}|${marks}`;
+            if (x !== last) { last = x; f.seen.push(Math.round(performance.now() - f.lifted)); f.loading = Math.max(f.loading, marks); }
+          }
+          requestAnimationFrame(look);
+        };
+        look();
+      });
+    };
+    for (const [name, device] of [['phone', PHONE], ['computer', PC]]) {
+      const { ctx, page } = await fresh(browser, device, { crm: tokenFor('owner'), inv: tokenFor('owner') });
+      await ctx.addInitScript(film);
+      const pictures = [];
+      page.on('request', r => { if (/\/apps\/(crm|inventory)\.webp/.test(r.url())) pictures.push(r.url()); });
+      const me = await who(ctx, CRM_API);
+      await page.goto(`${CRM}/customers`); await crmReady(page);
+      const id = await page.evaluate(async ([c, u]) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${c}:${u}`)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''), [me.clientId, me.id]);
+      await ctx.route(`${CRM_API}/**`, async r => { await new Promise(z => setTimeout(z, 250 + Math.random() * 150)); await r.continue().catch(() => {}); });
+      for (const [way, from] of [['straight in', `soft=1&who=${id}&`], ['with a ticket', '']]) {
+        for (const at of ['/today', '/sales', '/customers', '/leads', '/week', '/campaigns']) {
+          pictures.length = 0;
+          await page.goto(`${CRM}/open?${from}next=${at}`); await atCrm(page); await crmReady(page);
+          await page.waitForFunction(() => window.film?.lifted, null, { timeout: 16000 }); await page.waitForTimeout(2200);
+          const f = await page.evaluate(() => window.film);
+          // The first is the page itself appearing.
+          check(`${name}, ${way}, ${at}: whole when the screen lifts (${Math.round(f.lifted)} ms, ${f.seen.length - 1} changes after, ${f.loading} loading marks, moved ${f.shift.toFixed(3)})`, f.seen.length <= 2 && f.loading === 0 && f.shift < 0.01 && f.lifted < 5000, f.seen);
+          check(`${name}, ${way}, ${at}: the picture is in the page, never fetched on the way`, pictures.length === 0, pictures.length);
+        }
+      }
+      // One answer that never comes must not keep the page from the person.
+      await ctx.route(`${CRM_API}/api/v1/reviews/**`, () => {});
+      await page.goto(`${CRM}/open?soft=1&who=${id}&next=/customers`); await crmReady(page);
+      await page.waitForFunction(() => window.film?.lifted, null, { timeout: 16000 });
+      const stuck = await page.evaluate(() => window.film.lifted);
+      check(`${name}: with one answer that never comes, the screen lifts all the same, within 5 s (${Math.round(stuck)} ms)`, stuck > 3000 && stuck < 5000 && await page.getByTestId('customer-row').first().isVisible(), stuck);
+      check(`${name}: no page errors`, page.errors.length === 0, page.errors);
+      await ctx.close();
+    }
   });
 
   await browser.close();

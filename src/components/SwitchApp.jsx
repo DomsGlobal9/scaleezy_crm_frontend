@@ -15,9 +15,9 @@ const Picture = ({ app }) => <span className={`sa-chip sa-app-${app}`} aria-hidd
  *   menu  phone and tablet: the other apps as pictures at the top of the slide-out menu, one tap to open. The owner looked
  *         for it there; four squares without words in a phone's top bar were not found
  *   bar   tablet as well: a button with its words in the top bar
- * `shown`: the slide-out menu is open. `onGo`: another app is opening, so the menu closes behind it.
+ * `onGo`: another app is opening, so the menu closes behind it.
  */
-export default function SwitchApp({ place, shown = false, onGo }) {
+export default function SwitchApp({ place, onGo }) {
   const { user } = useAuth();
   const apps = appsOf(user);
   const [at, setAt] = useState(null);
@@ -44,10 +44,7 @@ export default function SwitchApp({ place, shown = false, onGo }) {
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', away); };
   }, [open]);
 
-  const some = apps.length > 1;
-  // The big picture, ready for the moving screen.
-  useEffect(() => { if (some && (open || shown)) new Image().src = '/apps/inventory.webp'; }, [some, open, shown]);
-  if (!some) return null;
+  if (apps.length < 2) return null;
 
   const show = () => { const r = trigger.current.getBoundingClientRect(); setAt({ '--sa-top': `${Math.round(r.bottom + 6)}px`, '--sa-left': `${Math.round(r.left)}px`, '--sa-right': `${Math.round(window.innerWidth - r.right)}px` }); };
   const go = (app) => {

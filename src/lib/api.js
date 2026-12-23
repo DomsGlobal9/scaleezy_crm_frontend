@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from './config';
+import { callBegan, callEnded } from './splash';
 
 /**
  * The one client every screen talks through. The same contract as Inventory's lib/api.ts:
@@ -13,9 +14,12 @@ const api = axios.create({
   timeout: 90000
 });
 
+// Counted, so the screen between the apps lifts from a finished page (lib/splash.js).
+api.interceptors.request.use((config) => { callBegan(); return config; });
 api.interceptors.response.use(
-  (response) => response.data,
+  (response) => { callEnded(); return response.data; },
   (error) => {
+    callEnded();
     if (error.code === 'ECONNABORTED') {
       return Promise.reject({ message: 'The server took too long to respond. Check your connection and try again.', statusCode: 0 });
     }
