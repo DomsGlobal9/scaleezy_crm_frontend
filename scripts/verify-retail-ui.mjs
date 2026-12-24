@@ -36,7 +36,7 @@ const SCREENS = [
   '/leads', '/leads?view=visits', '/leads?show=booked', '/sales', '/counter', '/duplicates', '/money-owed', '/reviews', '/reviews/rated-low', '/festivals',
   '/groups', ...(group ? [`/groups/${encodeURIComponent(group)}`] : []), '/segments', '/segments/new', ...(segment ? [`/segments/${segment}`] : []),
   '/campaigns', '/campaigns?tab=automatic', '/campaigns/new',
-  '/settings', ...['shop', 'automatic', 'team', 'prices', 'levels', 'festivals', 'changes'].map(s => `/settings?section=${s}`),
+  '/settings', ...['shop', 'automatic', 'team', 'prices', 'levels', 'festivals', 'notes', 'changes'].map(s => `/settings?section=${s}`),
   ...['feedback', 'review-ask', 'arrivals', 'winback', 'parcel', 'dues', 'referral', 'bags', 'kept'].map(m => `/settings?section=automatic&msg=${m}`)
 ];
 /** Every fold opened, so "How it works" is read too; then CRM's own words on the page, the shop's name left out. */
