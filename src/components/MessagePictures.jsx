@@ -5,6 +5,7 @@ import { Loader2, X, Upload, Search, Trash2 } from 'lucide-react';
 import LoadFailed from './LoadFailed';
 import { FilledWords } from './MessageBubble';
 import { useAddPicture, useChangeTemplate, useDeleteTemplate, usePictures, useProductPhotos, useSaveTemplate, useTemplates } from '../hooks/useMessages';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { shrinkPhoto } from '../utils/shrinkPhoto';
 
 /**
@@ -68,6 +69,7 @@ export function PicturePicker({ onPick, onClose }) {
 
 function UploadTab({ onFile, onError }) {
   const input = useRef(null);
+  const touch = useMediaQuery('(pointer: coarse), (max-width: 1024px)');
   const [over, setOver] = useState(false);
   const [shrinking, setShrinking] = useState(false);
   // Big photos are made smaller here first, never refused (the owner's rule 12, 9 Dec): utils/shrinkPhoto.
@@ -82,7 +84,8 @@ function UploadTab({ onFile, onError }) {
     <div className={`mp-drop${over ? ' over' : ''}`} data-testid="pp-drop"
       onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}>
-      <b>Drop a picture here</b>
+      {/* A finger cannot drop a file: phones and tablets are asked for a picture instead (25 Dec). */}
+      <b>{touch ? 'Add a picture' : 'Drop a picture here'}</b>
       <button type="button" className="btn-primary" disabled={shrinking} onClick={() => input.current?.click()}>{shrinking ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />} {shrinking ? 'Making it smaller…' : 'Choose a picture'}</button>
       <input ref={input} type="file" accept="image/*,.heic,.heif" hidden onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} data-testid="pp-file" />
       <small>A photo from your phone or computer, any size: a big one is made smaller first. CRM makes it ready for WhatsApp: the right size, turned the right way, and with no location or camera details inside.</small>

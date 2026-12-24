@@ -11,14 +11,13 @@ const APP = process.env.CRM_APP_URL || 'http://localhost:5176', SHOP = 'verify-s
 const backend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'backend');
 const sql = q => execFileSync('docker', ['exec', 'inventory-local-db', 'psql', '-U', 'postgres', '-d', 'inventory', '-tAc', q], { encoding: 'utf8' }).trim();
 const token = execFileSync('npm', ['run', '--silent', 'login:test', '--', 'owner'], { cwd: backend, encoding: 'utf8', shell: true }).trim();
-const list = sql(`select id from crm.segments where client_id='${SHOP}' and archived_at is null order by created_at desc limit 1`);
 const closed = sql(`select id from crm.leads where client_id='${SHOP}' order by asked_at desc limit 1`);
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  -- ${JSON.stringify(detail)}`}`); if (!ok) failed += 1; };
 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
-const at = async (width, height, run) => {
-  const c = await browser.newContext({ viewport: { width, height }, isMobile: width < 700, hasTouch: true, reducedMotion: 'reduce' });
+const at = async (width, height, run, mouse = false) => {
+  const c = await browser.newContext({ viewport: { width, height }, isMobile: width < 700, hasTouch: !mouse, reducedMotion: 'reduce' });
   await c.addCookies([{ name: 'token', value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
   await c.route('**/api/**', r => (['GET', 'HEAD', 'OPTIONS'].includes(r.request().method()) ? r.continue() : r.abort()));
   const p = await c.newPage(); p.setDefaultTimeout(15000);
@@ -40,14 +39,14 @@ for (const [width, height] of [[768, 1024], [820, 1180], [1024, 768]]) {
     await p.goto(`${APP}/today`); await p.locator('.tk-row').first().waitFor();
     const row = await p.locator('.tk-row').first().evaluate(e => { const b = s => e.querySelector(s).getBoundingClientRect(), why = b('.tk-why'), acts = b('.tk-acts'), all = e.getBoundingClientRect(); return { share: why.width / all.width, under: acts.top >= why.bottom - 1, buttons: [...e.querySelectorAll('.tk-acts button, .tk-acts a')].map(x => Math.round(x.getBoundingClientRect().height)) }; });
     check(`${width}: To do today: what to say has the full width, the buttons under it, 44px each`, row.share > 0.85 && row.under && row.buttons.every(h => h >= 44), row);
-    await p.goto(`${APP}/segments/${list}`); await p.getByTestId('customer-row').first().waitFor(); await p.waitForTimeout(300);
+    await p.goto(`${APP}/customers?sort=spend`); await p.getByTestId('customer-row').first().waitFor(); await p.waitForTimeout(300);
     const people = await p.evaluate(() => {
       const box = document.querySelector('.crm-cards, [data-testid=customer-table]'), rows = [...document.querySelectorAll('[data-testid=customer-row]')], a = rows[0].getBoundingClientRect(), b = rows[1].getBoundingClientRect();
       const mails = [...document.querySelectorAll('.cu-email, .crm-cust-line span')].filter(e => /@/.test(e.innerText)).map(e => ({ is: e.innerText, lines: Math.round(e.getBoundingClientRect().height / (parseFloat(getComputedStyle(e).lineHeight) || 18)) }));
       const past = [...box.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > (box.closest('.crm-card') ?? box).getBoundingClientRect().right + 1 && !e.closest('.vt-dots')).length;
       return { cards: box.classList.contains('crm-cards'), beside: Math.abs(a.top - b.top) < 2 && b.left > a.right, mails, past };
     });
-    check(`${width}: a saved list: ${width < 961 ? 'two customers side by side' : 'the table'}, nothing past its edge, every email on one line`, people.cards === width < 961 && (width > 960 || people.beside) && people.past === 0 && people.mails.length > 0 && people.mails.every(m => m.lines <= 1), people);
+    check(`${width}: the list of customers: ${width < 961 ? 'two customers side by side' : 'the table'}, nothing past its edge, every email on one line`, people.cards === width < 961 && (width > 960 || people.beside) && people.past === 0 && people.mails.length > 0 && people.mails.every(m => m.lines <= 1), people);
     await p.goto(`${APP}/customers`); await p.locator('.cf-overview > *').first().waitFor(); await p.waitForTimeout(300);
     const cards = await p.locator('.cf-overview > *').evaluateAll(els => { const w = els[0].parentElement.getBoundingClientRect().right; return { n: els.length, end: Math.round(w - els.at(-1).getBoundingClientRect().right) }; });
     check(`${width}: the overview cards fill their rows, no hole`, cards.end <= 1, cards);
@@ -59,6 +58,12 @@ if (closed) await at(1366, 768, async p => {
   await p.locator('.ld-open-pane').getByRole('button', { name: 'Edit', exact: true }).or(p.locator('.ld-open-pane h2')).first().waitFor();
   check('a computer: a link to a finished lead opens that lead, even when the list beside it is empty', new URL(p.url()).searchParams.get('lead') === closed);
 }); else check('a finished lead to open', false, 'none in the test shop');
+
+for (const [width, words] of [[390, 'Add a picture'], [820, 'Add a picture'], [1366, 'Drop a picture here']]) await at(width, 900, async p => {
+  await p.goto(`${APP}/campaigns/new`); await p.getByRole('button', { name: 'Add a picture', exact: true }).click();
+  const said = await p.getByTestId('pp-drop').locator('b').innerText();
+  check(`${width}: the picture box says "${words}"`, said === words, said);
+}, width === 1366);
 
 await browser.close();
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed');

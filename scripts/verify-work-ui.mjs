@@ -103,6 +103,8 @@ async function main() {
   const anithaId = (await (await fetch(`${API}/api/v1/customers?search=9848022301`, { headers: ownerHeaders })).json()).data.customers[0].id;
   const salesId = SALES.id;
   const shopDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  // A run stopped halfway leaves her messages in Telugu: start in English.
+  await fetch(`${API}/api/v1/customers/${anithaId}/language`, { method: 'PUT', headers: ownerHeaders, body: JSON.stringify({ language: 'en' }) });
   await fetch(`${API}/api/v1/customers/${anithaId}/followups`, { method: 'POST', headers: ownerHeaders, body: JSON.stringify({ body: `${STAMP} tell her the kurti is in`, dueOn: shopDay, assigneeId: salesId }) });
 
   // ── Today, for Sales ──

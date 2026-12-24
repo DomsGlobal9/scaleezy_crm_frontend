@@ -38,6 +38,8 @@ async function signedIn(browser, viewport) {
 
 async function main() {
   TOKEN = tokenFor('owner');
+  // A run stopped halfway leaves its 300 points saved, and then there is nothing to Save: start from the shop's usual.
+  if ((await api('GET', '/shop/referral')).body.data.points === 300) await api('PUT', '/shop/referral', { on: false, points: 500 });
   const before = { referral: (await api('GET', '/shop/referral')).body.data, parcel: (await api('GET', '/shop/parcel')).body.data, dues: (await api('GET', '/shop/dues')).body.data };
   const levelsBefore = (await api('GET', '/groups/levels')).body.data.groups.filter(g => g.isLevel).map(g => ({ key: g.key, pointsPer100: g.pointsPer100, perk: g.perk }));
   const GOLD = `UIGold ${N}`, PLAT = `UIPlat ${N}`;
