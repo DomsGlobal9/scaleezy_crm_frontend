@@ -118,6 +118,30 @@ async function main() {
     await p.page.getByTestId('team-access').waitFor({ timeout: 15000 });
     check('phone: picking a section opens it', p.page.url().endsWith('?section=team'));
     await p.ctx.close();
+
+    // A finger on a small phone, and one held sideways: the list used to jump back to the top on every swipe (24 Dec).
+    for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small phone', { width: 320, height: 568 }], ['phone held sideways', { width: 844, height: 390 }]]) {
+      const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+      await ctx.addCookies([{ name: 'token', value: tokenFor('owner'), domain: 'localhost', path: '/' }]);
+      const page = await ctx.newPage(); await page.goto(`${APP}/settings`);
+      await page.getByTestId('st-overview').waitFor({ timeout: 20000 });
+      await page.getByRole('combobox', { name: 'Settings section' }).tap();
+      const list = page.getByRole('listbox'), r = await list.boundingBox(), touch = await ctx.newCDPSession(page);
+      const swipe = async () => {
+        const x = r.x + 80, y = r.y + r.height - 24, by = (r.height - 48) / 10;
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        for (let i = 1; i <= 10; i++) { await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * by }] }); await page.waitForTimeout(25); }
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(500);
+      };
+      for (let i = 0; i < 4; i++) await swipe();
+      const last = page.getByRole('option', { name: /Team and access/ });
+      const o = await list.count() ? await list.evaluate(l => { const q = l.getBoundingClientRect(), e = l.lastElementChild.getBoundingClientRect(); return { seen: e.top >= q.top - 1 && e.bottom <= q.bottom + 1, row: Math.round(e.height), inside: q.bottom <= innerHeight && q.right <= innerWidth }; }) : null;
+      check(`${name}: swiping reaches the last choice and stays there, rows big enough for a finger`, !!o?.seen && o.row >= 44 && o.inside, o);
+      const at = await last.boundingBox(); await page.touchscreen.tap(at.x + 40, at.y + at.height / 2);
+      await page.getByTestId('team-access').waitFor({ timeout: 15000 });
+      check(`${name}: ...and a tap opens it`, page.url().endsWith('?section=team'));
+      await ctx.close();
+    }
   } finally { await browser.close(); }
   console.log(failures ? `\n${failures} failed` : '\nAll passed');
   process.exitCode = failures ? 1 : 0;

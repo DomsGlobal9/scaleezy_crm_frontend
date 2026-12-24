@@ -122,6 +122,10 @@ const styles = `
     color: var(--accent-gold, #e2c171);
     background: rgba(226, 193, 113, 0.1);
   }
+  @media (pointer: coarse) {
+    .custom-select-option { min-height: 44px; }
+    .custom-select-dropdown { overscroll-behavior: contain; }
+  }
 `;
 
 /** The words of an option, for type-to-jump. Labels can be arrays like ["Main Store", " (", "MS", ")"]. */
@@ -186,7 +190,8 @@ export default function Select({
     const r = trigger.getBoundingClientRect();
     const GAP = 4;
     const MARGIN = 8;   // never touch the very edge of the window
-    const IDEAL = 250;
+    // Under a finger: as tall as fits, so most lists need no scrolling (the rows are taller too).
+    const IDEAL = window.matchMedia?.('(pointer: coarse)').matches ? 520 : 250;
 
     const spaceBelow = window.innerHeight - r.bottom - GAP - MARGIN;
     const spaceAbove = r.top - GAP - MARGIN;
@@ -222,7 +227,9 @@ export default function Select({
     // The field can move out from under the menu: a modal body scrolls, the window resizes,
     // the page behind scrolls. Capture phase, so scrolls inside any container are caught and
     // not just those on window.
-    const onMove = () => positionMenu();
+    // Not the list's own scrolling: that moved the menu again on every swipe, and it jumped back to
+    // the highlighted option, so on a phone the end of a long list could not be reached (24 Dec).
+    const onMove = (e) => { if (!(e?.target instanceof Node && dropdownRef.current?.contains(e.target))) positionMenu(); };
     window.addEventListener('scroll', onMove, true);
     window.addEventListener('resize', onMove);
     return () => {
@@ -231,11 +238,13 @@ export default function Select({
     };
   }, [isOpen, positionMenu]);
 
-  // Keep the highlighted option in sight in a long list (a store's variants, say).
+  // Keep the highlighted option in sight in a long list (a store's variants, say): when the list
+  // appears and when the highlight moves, never because the page moved.
+  const shown = !!menuBox;
   useEffect(() => {
-    if (!isOpen || active < 0) return;
+    if (!isOpen || !shown || active < 0) return;
     document.getElementById(optionId(active))?.scrollIntoView?.({ block: 'nearest' });
-  }, [isOpen, active, menuBox]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, active, shown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /*
    * A <label htmlFor> names a real form field, but the field here is a div, so the label would name
