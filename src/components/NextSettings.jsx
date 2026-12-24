@@ -157,7 +157,7 @@ export function EmailBackup() {
         <ul className="pe-email-list" data-testid="email-messages">{d.messages.map(m => <li key={m}>{m}</li>)}</ul>
         <HowItWorks testid="how-email" help="email" vars={{ sentAs: d.sentAs ?? 'your shop' }} />
       </Switch>
-      {!d.available && <p className="pe-note" data-testid="email-not-set-up">Email sending isn't set up on this server yet, so this can't be turned on.</p>}
+      {!d.available && <p className="pe-note" data-testid="email-not-set-up">Email is not set up yet, so this can't be turned on.</p>}
       <label className="pe-field">
         <span>Replies go to</span>
         <div className="pe-link-row">
@@ -277,7 +277,7 @@ export function LevelsSettings() {
       <Lede help="levels" />
       <HowSteps testid="levels-steps" help="levels-steps" flags={{ boutique }} />
       <p className="pe-hint">A level is one of your groups with a spending rule ("spent ₹25,000 in a year"). Customers in it earn its points at the till and online, never less than your usual {q.data.normalPointsPer100 ?? 1} per ₹100, and see its perk on their page.{q.data.loyaltyOn === false ? ' Points are off in Inventory, so levels earn nothing until you switch points on there.' : ''}</p>
-      {rows.length === 0 ? <p className="sh-none" data-testid="levels-none"><b>You have no levels yet.</b> None of your groups has a spending rule. Give a group one (Customer groups, Rules) and it can be a level. <Link to="/groups">Open Customer groups</Link></p> : (
+      {rows.length === 0 ? <p className="sh-none" data-testid="levels-none"><b>You have no levels yet.</b> None of your groups has a spending rule. Open a group in Lists, give it one under Rules, and it can be a level. <Link to="/lists?kind=hand">Open Lists</Link></p> : (
         <ul className="nx-lv-list">
           {rows.map(r => (
             <li key={r.key} className={r.isLevel ? 'on' : ''}>

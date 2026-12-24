@@ -108,7 +108,7 @@ function essentials(st) {
   return [
     { key: 'logo', section: 'shop', done: st.logo, note: st.qrNote, title: 'Shop logo', yes: 'On the door QR and in the online shop', no: 'Not set: the door QR shows your first letter', action: { label: 'Add in Inventory', href: `${INVENTORY_URL}/settings?section=GENERAL` } },
     { key: 'whatsapp', section: 'shop', done: st.whatsapp, note: st.qrNote, title: 'WhatsApp linked', yes: 'Door QR and messages reach customers', no: 'Not linked: no door QR and no messages', action: { label: 'Link in Inventory', href: `${INVENTORY_URL}/settings?section=WHATSAPP` } },
-    { key: 'prices', section: 'prices', done: st.bandsSet, note: st.bandsNote, title: 'Price ranges', yes: 'Budgets read in your own price bands', no: 'Not set: budgets cannot be shown', action: { label: 'Set price ranges', to: '?section=prices' } },
+    { key: 'prices', section: 'prices', done: st.bandsSet, note: st.bandsNote, title: 'Price ranges', yes: 'Budgets read in your own price ranges', no: 'Not set: budgets cannot be shown', action: { label: 'Set price ranges', to: '?section=prices' } },
     { key: 'team', section: 'team', done: st.staff === null ? null : st.staff > 0, note: st.teamNote, title: 'Your team', yes: `${st.staff} ${st.staff === 1 ? 'person' : 'people'} using CRM with you`, no: 'Only you so far: give your staff CRM access in Team members', action: { label: 'Open Team members', href: `${INVENTORY_URL}/settings?section=USERS` } }
   ];
 }
@@ -218,7 +218,7 @@ function ShopSection({ st }) {
             </a>
           </div>
         </div>
-        <p className="st-note">The logo and your shop's name are kept in Inventory (Settings, Shop details), so every ScaleEzy module shows the same. Add it there once; the door QR picks it up by itself.</p>
+        <p className="st-note">The logo and your shop's name are kept in Inventory (Settings, Shop details), so every ScaleEzy app shows the same. Add it there once; the door QR picks it up by itself.</p>
       </section>
 
       <section className="crm-card">

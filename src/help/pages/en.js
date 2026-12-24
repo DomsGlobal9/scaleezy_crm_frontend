@@ -241,7 +241,7 @@ export const PAGES = {
     who: 'seeAllChangeOwner'
   },
   groups: {
-    title: 'How Customer groups works',
+    title: 'How groups work',
     lede: 'VIP, Wholesale, Staff and your own groups.',
     steps: [
       ['Make a group', 'Add people by hand, or let them join by what they spend.'],

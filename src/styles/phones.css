@@ -163,3 +163,29 @@
   .dq-chrome h1 { margin: 0; }
   .dq-steps { margin: 10px 0 14px; gap: 10px; }
 }
+
+/* ── The second look, 25 Dec: tablets have their own layout too, not a squeezed computer page ── */
+.crm-head p { text-wrap: pretty; }
+.cu-email { overflow-wrap: anywhere; min-width: 168px; max-width: 240px; }
+@media (min-width: 641px) and (max-width: 960px) {
+  /* Two customers side by side. */
+  .crm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+}
+@media (min-width: 641px) and (max-width: 911px) {
+  /* Three overview cards: two and a wide one, never a hole. */
+  .cf-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cf-overview > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.wk-two > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 761px) and (max-width: 1024px) {
+  /* To do today: what to say gets the full width, the buttons sit under it. */
+  .tk-row { grid-template-columns: 30px minmax(0, 1fr); }
+  .tk-acts { grid-column: 2; justify-content: flex-start; }
+  .tk-acts .tk-btn { min-width: 116px; justify-content: center; }
+  .tk-nowa { order: 1; max-width: none; }
+}
+@media (max-width: 1024px) {
+  /* Every box to type in is 44px to tap; so are the logo and the name in the menu. */
+  .input-field, .cr-dialog input:not([type="checkbox"], [type="radio"], [type="file"]), .cf-panel input:not([type="checkbox"], [type="radio"]), .sh-panel input:not([type="checkbox"], [type="radio"]) { min-height: 44px; }
+  #crm-sidebar .crm-brand, #crm-sidebar .crm-me-link { min-height: 44px; }
+}

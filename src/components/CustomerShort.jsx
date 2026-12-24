@@ -130,7 +130,7 @@ function Row({ item: t, main, profile: p, onWork, onDone }) {
     catch (e) { toast.error(e?.message || 'That could not be saved. Try again.'); }
   };
   const act = {
-    followup: ['Add follow-up', followUp], picks: ['Send picks', () => setBox(true)], message: ['Message', () => setBox(true)], work: ['See the work', onWork]
+    followup: ['Add follow-up', followUp], picks: ['Send pieces', () => setBox(true)], message: ['Message', () => setBox(true)], work: ['See the work', onWork]
   }[t.action];
   return (
     <li className={`gl-row${may && (act || t.action === 'remind') ? '' : ' no-do'}`} data-testid={`short-${t.key}`}>
@@ -138,7 +138,7 @@ function Row({ item: t, main, profile: p, onWork, onDone }) {
       {may && t.action === 'remind' && <RemindOwed customerId={p.id} name={p.name} className={look} testid="short-remind" onSent={() => onDone({ words: 'Reminder sent on WhatsApp' })} />}
       {may && act && <button type="button" className={look} disabled={add.isPending} onClick={act[1]} aria-label={`${act[0]}: ${t.what}`} data-testid="short-do">{add.isPending ? 'Saving…' : act[0]}</button>}
       {may && <button type="button" className="gl-x" disabled={later.isPending} onClick={away} aria-label={`Not now: ${t.what}`} title="Not now" data-testid="short-later"><X size={16} aria-hidden="true" /></button>}
-      {box && t.action === 'picks' && <PicksSheet customerId={p.id} name={p.name} first={t.variantIds} onSent={() => onDone({ words: 'Picks sent on WhatsApp' })} onClose={() => setBox(false)} />}
+      {box && t.action === 'picks' && <PicksSheet customerId={p.id} name={p.name} first={t.variantIds} onSent={() => onDone({ words: 'Pieces sent on WhatsApp' })} onClose={() => setBox(false)} />}
       {box && t.action === 'message' && <SendOne customerId={p.id} name={p.name} start={`Happy ${t.key}, ${first}! Warm wishes from all of us.`} onSent={() => onDone({ words: 'Message sent on WhatsApp' })} onClose={() => setBox(false)} />}
     </li>
   );

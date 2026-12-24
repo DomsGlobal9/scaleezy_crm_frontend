@@ -40,7 +40,7 @@ try {
     await page.goto(`${APP}/customers/${customer}`); await settle(page);
     const cards = {
       owed: await page.getByText(/money owed|owes/i).count(),
-      picks: await page.getByText(/send picks|picks for/i).count(),
+      picks: await page.getByText(/send pieces|picks for/i).count(),
       friend: await page.getByText(/bring a friend/i).count()
     };
     let own = { more: -1, change: -1 };

@@ -40,23 +40,23 @@ export default function ConsentRecord({ customerId, name, inventoryHref, editabl
       <div className="cr-dialog" role="dialog" aria-modal="true" aria-labelledby="cr-title" data-testid="consent-record">
         <header className="cr-head">
           <div style={{ minWidth: 0 }}>
-            <h2 id="cr-title">{editable ? 'WhatsApp offers' : 'WhatsApp offers: consent record'}</h2>
+            <h2 id="cr-title">{editable ? 'WhatsApp offers' : 'WhatsApp offers: their answers'}</h2>
             <p>{name}</p>
           </div>
           <button ref={closeRef} type="button" className="crm-iconbtn" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </header>
 
         {consent.isLoading ? (
-          <div className="crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading the record…</div>
+          <div className="crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading their answers…</div>
         ) : consent.isError ? (
-          <LoadFailed what="the consent record" error={consent.error} onRetry={() => consent.refetch()} />
+          <LoadFailed what="their answers" error={consent.error} onRetry={() => consent.refetch()} />
         ) : (
           <>
             {editable ? <Answer customerId={customerId} hasPhone={hasPhone} /> : <Standing now={d.now} first={d.records[0]} />}
             {d.records.length === 0 ? (
               <p className="crm-muted" data-testid="consent-none">Nothing recorded yet: nobody has asked them, or the answer was not written down. Offers on WhatsApp are not sent without a yes.</p>
             ) : (
-              <ol className="cr-list" aria-label="Every record, newest first">
+              <ol className="cr-list" aria-label="Every answer, newest first">
                 {d.records.map(r => (
                   <li key={r.id} className={`cr-entry${r.granted ? '' : ' no'}`} data-testid="consent-entry">
                     <span className="cr-mark" aria-hidden="true">{r.granted ? <ShieldCheck size={15} /> : <ShieldOff size={15} />}</span>
@@ -70,10 +70,10 @@ export default function ConsentRecord({ customerId, name, inventoryHref, editabl
               </ol>
             )}
             {editable ? (
-              <p className="cr-foot">Records are kept as they were made and never changed. {hasInventory ? 'A change made here is saved in Inventory too, which sends the messages.' : 'A change made here is a new record, with your name.'}</p>
+              <p className="cr-foot">Every answer is kept as it was given. {hasInventory ? 'A change made here is saved in Inventory too, which sends the messages.' : 'A change made here is added as a new answer, with your name.'}</p>
             ) : (
               <p className="cr-foot">
-                Records are kept as they were made and never changed. To change this customer's consent, do it where messages are sent: Inventory's customer card, or the till. It comes here by itself.
+                Every answer is kept as it was given. To change this customer's answer, do it where messages are sent: Inventory's customer card, or the till. It comes here by itself.
                 {inventoryHref && <> <a href={inventoryHref} target="_blank" rel="noreferrer">Open in Inventory <ExternalLink size={12} /></a></>}
               </p>
             )}

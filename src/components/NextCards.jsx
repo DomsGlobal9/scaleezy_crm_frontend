@@ -159,7 +159,7 @@ export function PicksSheet({ customerId, name, onClose, asReply = false, first =
     <div className="cr-backdrop bk-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget && !send.isPending) onClose(); }}>
       <div className="cr-dialog bk-sheet nx-picks" role="dialog" aria-modal="true" aria-labelledby="pk-title" data-testid="picks-sheet">
         <header className="cr-head">
-          <div style={{ minWidth: 0 }}><h2 id="pk-title">Send picks to {firstOf(name)}</h2><p>{chosen.length} of 6 chosen · in stock, with a photo</p></div>
+          <div style={{ minWidth: 0 }}><h2 id="pk-title">Send pieces to {firstOf(name)}</h2><p>{chosen.length} of 6 chosen · in stock, with a photo</p></div>
           <button type="button" className="crm-iconbtn" onClick={onClose} aria-label="Close"><X size={18} /></button>
         </header>
         <div className="bk-two">
@@ -201,12 +201,12 @@ export function SendPicksCard({ customerId, name, phone, consent }) {
   const last = sent.data?.[0];
   return (
     <section className="crm-card wk-card nx-card" aria-labelledby="nx-picks-h" data-testid="picks-card">
-      <div className="wk-head"><h2 id="nx-picks-h"><Send size={15} aria-hidden="true" /> Send picks</h2></div>
+      <div className="wk-head"><h2 id="nx-picks-h"><Send size={15} aria-hidden="true" /> Send pieces</h2></div>
       {consent?.whatsappOffers && !consent?.stoppedAt && <p className="nx-line crm-muted">A few pieces they would like, with one link to see and try them on.</p>}
       {last && <p className="nx-line">Last sent {formatDay(last.sentAt)}{last.by ? ` by ${last.by}` : ''}{last.credited ? ' · bought from it' : ''}</p>}
       {consent?.whatsappOffers && !consent?.stoppedAt
         ? <button type="button" className="btn-secondary cp-btn" onClick={() => setOpen(true)} data-testid="picks-open">Choose pieces</button>
-        : <p className="nx-line crm-muted" data-testid="picks-no-consent">{consent?.stoppedAt ? 'They replied STOP, so picks cannot be sent.' : `${firstOf(name)} has not agreed to offers on WhatsApp, so picks cannot be sent yet.`}</p>}
+        : <p className="nx-line crm-muted" data-testid="picks-no-consent">{consent?.stoppedAt ? 'They replied STOP, so pieces cannot be sent.' : `${firstOf(name)} has not agreed to offers on WhatsApp, so pieces cannot be sent yet.`}</p>}
       {open && <PicksSheet customerId={customerId} name={name} onClose={() => setOpen(false)} />}
     </section>
   );

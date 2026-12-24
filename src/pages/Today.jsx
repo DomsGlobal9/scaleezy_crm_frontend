@@ -24,7 +24,7 @@ import { TitleWithHelp } from '../components/common/PageHelp';
 const SWATCH = { Pink: '#e0569b', Orange: '#ee8a3c', Red: '#c62f3a', Gold: '#c9a227', Yellow: '#e8c93b', Green: '#3f9d4e', Blue: '#2f6fd0', Purple: '#7d4bc4', Brown: '#8a5a3b', White: '#f4f1ea', Grey: '#8b8f96', Black: '#1b1b1b' };
 const NO_WHATSAPP = {
   stopped: 'Replied STOP: call or talk in person',
-  no_consent: 'No WhatsApp consent: a call is best',
+  no_consent: 'Has not agreed to WhatsApp offers: a call is best',
   no_phone: 'No phone number'
 };
 

@@ -92,7 +92,7 @@ async function main() {
       }
 
       await chip.click();
-      const dialog = page.getByRole('dialog', { name: /consent record/ });
+      const dialog = page.getByRole('dialog', { name: /WhatsApp offers: their answers/ });
       await dialog.getByTestId('consent-entry').first().waitFor({ timeout: 15000 });
       check(`${label}: the record opens, as a dialog named for what it is`, await dialog.isVisible());
       const entries = await dialog.getByTestId('consent-entry').allInnerTexts();

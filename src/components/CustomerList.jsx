@@ -8,14 +8,14 @@ import { formatDay, since } from '../utils/dates';
 import { isRepeat, VisitTrail, visitsNote, awayWord } from './Visits';
 
 /**
- * A list of customers as the Customers screen shows them: a table on a laptop, a card each on a
- * phone (the table needs about 760px for every column). Segments show their people with it too,
+ * A list of customers as the Customers screen shows them: a table on a laptop, a card each on a phone, and two cards
+ * side by side on a tablet held upright (25 Dec: the table broke an email letter by letter there). Segments show their people with it too,
  * so a person reads the same wherever they are listed.
  */
 const bandWords = (b) => (!b ? null : b.from === b.to ? `About ${formatRupees(b.from)}` : `Usually ${formatRupees(b.from)} to ${formatRupees(b.to)}`);
 
 export default function CustomerList({ rows, onOpen }) {
-  const narrow = useMediaQuery('(max-width: 760px)');
+  const narrow = useMediaQuery('(max-width: 960px)');
   const anyBuys = rows.some(c => c.topKind);
   const open = onOpen;
   return narrow ? (
@@ -28,8 +28,7 @@ export default function CustomerList({ rows, onOpen }) {
         <thead>
           <tr>
             <th>Customer</th>
-            <th>Phone</th>
-            <th>Email</th>
+            <th>{rows.some(c => c.email) ? 'Phone and email' : 'Phone'}</th>
             <th>Groups</th>
             {anyBuys && <th>Buys</th>}
             <th className="num">Total spent</th>
@@ -43,8 +42,7 @@ export default function CustomerList({ rows, onOpen }) {
                 <div className="crm-name">{c.name}</div>
                 <div className="crm-sub">{[c.matched, c.code, c.companyName, c.customerType === 'WALK_IN' ? 'Walk-in' : null].filter(Boolean).join(' · ')}</div>
               </td>
-              <td style={{ whiteSpace: 'nowrap' }}><PhoneOf c={c} /></td>
-              <td style={{ wordBreak: 'break-all' }}>{c.email || <span className="crm-muted">—</span>}</td>
+              <td><div style={{ whiteSpace: 'nowrap' }}><PhoneOf c={c} /></div>{c.email && <div className="crm-sub cu-email">{c.email}</div>}</td>
               <td><Tags tags={c.tags} /></td>
               {anyBuys && <td data-testid="customer-buys">{c.topKind ? <><div>{c.topKind}</div>{c.band && <div className="crm-sub">{bandWords(c.band)}</div>}</> : <span className="crm-muted">—</span>}</td>}
               <td className="num">

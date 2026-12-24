@@ -68,7 +68,7 @@ export const BLOCKS = {
   ],
   email: [
     ['Who gets it', "Customers with an email and no WhatsApp number, or whose WhatsApp didn't go. Never both ways."],
-    ['What never goes by email', 'Offers, wishes, new arrivals, win-back, bag reminders, picks and rating asks. They stay WhatsApp only.'],
+    ['What never goes by email', 'Offers, wishes, new arrivals, win-back, bag reminders, pieces they would like and rating asks. They stay WhatsApp only.'],
     ['Who never does', 'Anyone who replied STOP on WhatsApp, pressed "Stop these emails", or whose email came back.'],
     ['How it looks', "Sent as {sentAs}, from ScaleEzy's email address. Replies come to the address below."]
   ],
@@ -88,24 +88,24 @@ export const BLOCKS = {
   ],
   levels: 'Reward customers who spend more: a level like Silver or Gold gives them more points on every bill.',
   'levels-steps': [
-    ['Make a group with a spending rule', 'In Customer groups, for example "spent ₹25,000 in a year".'],
+    ['Make a group with a spending rule', 'In Lists, for example "spent ₹25,000 in a year".'],
     { only: 'boutique', row: ['Customers join by themselves', 'Their bills in the shop and online, and boutique work, count. They leave if they stop spending.'] },
     { only: '!boutique', row: ['Customers join by themselves', 'Their bills in the shop and online count. They leave if they stop spending.'] },
     ['They earn more points', 'At the till and online. Staff see the level and its perk on their page.']
   ],
-  prices: "The price bands your shop thinks in, so a customer's budget reads in your own words.",
+  prices: "The price ranges your shop thinks in, so a customer's budget reads in your own words.",
   'prices-steps': [
     ['Set where your ranges change', 'For example ₹3,000, ₹8,000 and ₹20,000.'],
     ['CRM sorts every customer', 'By what they usually spend on one piece.'],
     ['Staff filter by budget', 'In All customers and Saved lists, with "Budget for one piece".']
   ],
   'team-steps': [
-    ['Give access in Inventory', 'In Team members: one place for every ScaleEzy module.'],
+    ['Give access in Inventory', 'In Team members: one place for every ScaleEzy app.'],
     ['They sign in to CRM', 'With the same sign-in they use for Inventory.'],
     ['They see only what you allow', 'Their role decides what they can do in CRM, and in which stores.']
   ],
   'shop-steps': [
-    ['Your logo and WhatsApp', 'Both are kept in Inventory, so every ScaleEzy module shows the same.'],
+    ['Your logo and WhatsApp', 'Both are kept in Inventory, so every ScaleEzy app shows the same.'],
     ['Print a standee for each store', 'Each store gets its own QR code to put by the door.'],
     ['Customers scan it as they walk in', 'They appear on Shop floor under "In the shop now" in seconds, with their sizes and picks.']
   ],
@@ -122,6 +122,6 @@ export const BLOCKS = {
   'summary-steps': [
     ['Open a customer', 'The card is at the top of their page, under the name.'],
     ['Read it before you speak', 'What they buy, how often they come, and what they asked for. One tap shows the notes and bills it came from.'],
-    ['Do the next thing', 'Up to three things, each with one button: add a follow-up, remind, or send picks. Nothing is sent or added until somebody presses.']
+    ['Do the next thing', 'Up to three things, each with one button: add a follow-up, remind, or send pieces. Nothing is sent or added until somebody presses.']
   ]
 };

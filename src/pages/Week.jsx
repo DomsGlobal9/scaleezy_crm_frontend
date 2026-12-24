@@ -76,10 +76,10 @@ export default function Week() {
           </section>
 
           <section className="wk-sec" aria-labelledby="wk-team">
-            <div className="td-sec-head"><h2 id="wk-team">Credit where it's due</h2><span className="crm-muted">Most brought back first</span></div>
+            <div className="td-sec-head"><h2 id="wk-team">Who brought them back</h2><span className="crm-muted">Most brought back first</span></div>
             {d.team.length === 0 ? (
               <div className="crm-card wk-empty" data-testid="team-empty">
-                Nothing to credit yet. It fills in as staff mark promises and calls Done on <Link to="/today">To do today</Link>, and as walk-ins are served on Shop floor.
+                Nobody yet. It fills in as staff mark promises and calls Done on <Link to="/today">To do today</Link>, and as walk-ins are served on Shop floor.
               </div>
             ) : (
               <ul className="wk-team crm-card">
@@ -115,7 +115,7 @@ export default function Week() {
 
           <div className="wk-two">
             <section className="crm-card wk-mini" data-testid="slipping">
-              <h3>Slipping away</h3>
+              <h3>Not seen lately</h3>
               <p>{d.slipping.count === 0 ? `Every regular has been in within ${d.slipping.days} days.` : `${plural(d.slipping.count, 'regular hasn\'t', 'regulars haven\'t')} been in for ${d.slipping.days} days or more — together they spent ${formatRupees(d.slipping.spent)} with you.${d.slipping.biggest.length ? ` The biggest: ${d.slipping.biggest.map(b => b.name).join(', ')}.` : ''}`}</p>
               {d.slipping.count > 0 && <Link to="/today">On To do today <ArrowRight size={13} /></Link>}
             </section>

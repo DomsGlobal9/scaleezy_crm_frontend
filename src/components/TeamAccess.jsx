@@ -24,7 +24,7 @@ export default function TeamAccess() {
     <section className="crm-card pe-auto" data-testid="team-access" aria-labelledby="ta-h">
       <h2 id="ta-h"><ShieldCheck size={18} aria-hidden="true" /> Team and access</h2>
       <p className="crm-muted" style={{ marginTop: 0 }}>
-        Who can do what in CRM, and in which stores, as of each person's last sign-in. To change it, use Team members in Inventory: one place for every ScaleEzy module.{' '}
+        Who can do what in CRM, and in which stores, as of each person's last sign-in. To change it, use Team members in Inventory: one place for every ScaleEzy app.{' '}
         <a href={`${INVENTORY_URL}/settings?section=USERS`} target="_blank" rel="noreferrer" className="si-link" data-testid="team-change">Change in Team members <ExternalLink size={12} aria-hidden="true" /></a>
       </p>
       <HowSteps testid="team-steps" help="team-steps" />

@@ -266,7 +266,10 @@ export default function Leads() {
     </div>
   );
 
-  const body = leads.isLoading ? <p className="crm-muted ld-pad" aria-busy="true"><Loader2 size={14} className="animate-spin" /> Loading the leads…</p>
+  // A link straight to a lead that this list does not hold (a finished one): it still opens, beside the empty list, as it
+  // does on a phone (25 Dec: a wide screen said "No leads here" and showed nothing).
+  const opened = wide && !!open && !q && leads.isSuccess && items.length === 0;
+  const body = opened ? null : leads.isLoading ? <p className="crm-muted ld-pad" aria-busy="true"><Loader2 size={14} className="animate-spin" /> Loading the leads…</p>
     : leads.isError ? <div className="ld-pad"><LoadFailed what="the leads" error={leads.error} onRetry={() => leads.refetch()} /></div>
       : items.length === 0 ? nothing
         : null;
@@ -289,7 +292,7 @@ export default function Leads() {
               {bar}{sheet}
               {body ?? (wide ? (
                 <div className="ld-split">
-                  <section className="ld-list-pane" aria-label="Leads">{rows}</section>
+                  <section className="ld-list-pane" aria-label="Leads">{opened ? nothing : rows}</section>
                   <section className="ld-open-pane" aria-label="The open lead">{open ? <LeadPanel key={open} id={open} boutique={boutique} /> : null}</section>
                 </div>
               ) : rows)}

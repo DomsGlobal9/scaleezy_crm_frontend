@@ -235,7 +235,7 @@ export const PAGES = {
     who: 'seeAllChangeOwner'
   },
   groups: {
-    title: '"Customer groups" ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
+    title: 'ಗುಂಪುಗಳು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತವೆ',
     lede: 'VIP, Wholesale, Staff ಮತ್ತು ನಿಮ್ಮದೇ ಗುಂಪುಗಳು.',
     steps: [
       ['ಗುಂಪು ಮಾಡಿ', 'ಜನರನ್ನು ಕೈಯಿಂದ ಸೇರಿಸಿ, ಅಥವಾ ಖರ್ಚಿನ ಆಧಾರದಲ್ಲಿ ತಾವಾಗಿಯೇ ಸೇರಲಿ.'],

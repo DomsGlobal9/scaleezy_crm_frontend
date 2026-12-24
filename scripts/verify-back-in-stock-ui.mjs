@@ -94,7 +94,7 @@ async function main() {
     check('2c in Telugu: "మీరు సేవ్ చేసుకున్న … మళ్ళీ స్టాక్‌లోకి వచ్చింది"', /మీరు సేవ్ చేసుకున్న maroon Kanchi silk saree మళ్ళీ స్టాక్‌లోకి వచ్చింది/.test(await row.getByRole('textbox', { name: 'The message' }).inputValue()));
     const other = rows.filter({ hasText: nName }).filter({ has: page.getByTestId('back-piece') }).first();
     const otherText = await other.innerText();
-    check('2d without their yes: no WhatsApp button, "No WhatsApp consent: a call is best"', (await other.getByRole('button', { name: /WhatsApp/ }).count()) === 0 && /No WhatsApp consent: a call is best/.test(otherText), otherText);
+    check('2d without their yes: no WhatsApp button, "Has not agreed to WhatsApp offers: a call is best"', (await other.getByRole('button', { name: /WhatsApp/ }).count()) === 0 && /Has not agreed to WhatsApp offers: a call is best/.test(otherText), otherText);
 
     console.log('\n3. An ask');
     check('3a "Back in stock · asked 3 days ago", "asked to be told about this"', /Back in stock · asked 3 days ago/.test(otherText) && /asked to be told about this\. It's back/.test(otherText), otherText);

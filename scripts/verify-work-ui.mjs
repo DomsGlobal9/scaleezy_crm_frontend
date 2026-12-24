@@ -122,7 +122,7 @@ async function main() {
     const notSeen = await rows.filter({ hasText: /Not seen in/ }).allInnerTexts();
     check('regulars not seen: Gayathri Iyer first, 75 days, ₹48,200 over 3 bills', /Gayathri Iyer/.test(notSeen[0] ?? '') && /Not seen in 75 days/.test(notSeen[0]) && /₹48,200 over 3 bills/.test(notSeen[0]), notSeen);
     const gayathri = rows.filter({ hasText: 'Gayathri Iyer' });
-    check('Gayathri never agreed to WhatsApp: no WhatsApp, "a call is best"', /No WhatsApp consent: a call is best/.test(await gayathri.innerText()) && (await gayathri.getByRole('button', { name: 'WhatsApp' }).count()) === 0);
+    check('Gayathri never agreed to WhatsApp: no WhatsApp, "a call is best"', /Has not agreed to WhatsApp offers: a call is best/.test(await gayathri.innerText()) && (await gayathri.getByRole('button', { name: 'WhatsApp' }).count()) === 0);
 
     // A promise to someone with a phone: the message, in her language, opened on this phone.
     const anitha = rows.filter({ hasText: `${STAMP} tell her the kurti is in` });
