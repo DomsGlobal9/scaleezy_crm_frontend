@@ -53,7 +53,7 @@ function OwedBills({ items }) {
   );
 }
 
-export function MoneyOwedCard({ customerId, name }) {
+export function MoneyOwedCard({ customerId, name, quiet = false }) {
   const { can } = usePermission();
   const q = useDues(customerId);
   const stop = useStopDues(customerId);
@@ -70,7 +70,7 @@ export function MoneyOwedCard({ customerId, name }) {
       </p>
       {can('crm:customer:update') && d.totalPaise > 0 && (
         <div className="nx-acts">
-          <RemindOwed customerId={customerId} name={name} label="Remind now" />
+          <RemindOwed customerId={customerId} name={name} label="Remind now" {...(quiet ? { className: 'btn-secondary cp-btn' } : {})} />
           <button type="button" className="pe-chg" disabled={stop.isPending} onClick={() => stop.mutate(!d.stopped)} data-testid="dues-stop">{d.stopped ? 'Start reminders again' : 'Stop reminders'}</button>
         </div>
       )}
@@ -124,7 +124,7 @@ export function BringAFriendCard({ customerId, name }) {
   );
 }
 
-export function PicksSheet({ customerId, name, onClose, asReply = false }) {
+export function PicksSheet({ customerId, name, onClose, asReply = false, first = [], onSent }) {
   const [all, setAll] = useState(false);
   const [q, setQ] = useState('');
   const [chosen, setChosen] = useState([]);
@@ -132,6 +132,7 @@ export function PicksSheet({ customerId, name, onClose, asReply = false }) {
   const list = usePickChoices(customerId, params, true);
   const send = useSendPicks(customerId);
   // What they saved (in the shop or online) comes ticked first, in stock and on the list (15 Dec); staff can untick.
+  // Opened from "What you can do": the pieces found for them, when they saved none.
   const saved = useSavedPieces(customerId);
   const savedIds = new Set((saved.data?.available ? saved.data.pieces : []).filter(p => p.inStock && p.variantId).map(p => p.variantId));
   const [preset, setPreset] = useState(false);
@@ -139,7 +140,9 @@ export function PicksSheet({ customerId, name, onClose, asReply = false }) {
     if (preset || !list.data || !saved.data) return;
     setPreset(true);
     const ids = (list.data.pieces ?? []).filter(p => savedIds.has(p.variantId)).slice(0, 6).map(p => p.variantId);
-    if (ids.length) setChosen(c => (c.length ? c : ids));
+    const found = (list.data.pieces ?? []).filter(p => first.includes(p.variantId)).map(p => p.variantId);
+    const ticked = ids.length ? ids : found;
+    if (ticked.length) setChosen(c => (c.length ? c : ticked));
   }, [preset, list.data, saved.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const box = useRef(null);
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
@@ -147,7 +150,7 @@ export function PicksSheet({ customerId, name, onClose, asReply = false }) {
   const go = async () => {
     try {
       const r = await send.mutateAsync(chosen);
-      if (r.sent || r.queued) { toast.success(`Sent to ${firstOf(name)} on WhatsApp: the pieces, with a link to buy them online.`); onClose(); }
+      if (r.sent || r.queued) { toast.success(`Sent to ${firstOf(name)} on WhatsApp: the pieces, with a link to buy them online.`); onSent?.(); onClose(); }
       else toast.error(r.reason || 'It could not be sent.');
     } catch (e) { toast.error(e?.message || 'It could not be sent.'); }
   };

@@ -221,7 +221,7 @@ async function main() {
     await page.goto(`${APP}/customers/00000000-0000-4000-8000-000000000000`);
     await page.getByRole('heading', { name: 'This customer could not be found' }).waitFor({ timeout: 15000 });
     const text = await page.locator('body').innerText();
-    check('an unknown customer: one plain sentence, no toast, nothing technical', !/404|Not found\.|statusCode|undefined/.test(text) && (await page.locator('[role="status"]').count()) === 0, text.slice(0, 200));
+    check('an unknown customer: one plain sentence, no toast, nothing technical', !/404|Not found\.|statusCode|undefined/.test(text) && (await page.locator('[role="status"]:visible').count()) === 0, text.slice(0, 200));
     await context.close();
   }
   {

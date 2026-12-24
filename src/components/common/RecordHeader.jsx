@@ -21,10 +21,11 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
  *   meta:     quiet words after the status (falsy ones are left out)
  *   badges:   anything else on that line: warning pills, the consent pill, "How it works" (keep that last)
  *   help:     the page's id in help/pages: its "How it works" goes last on the line
+ *   helpHas:  what this page has just now, for lines of its help that are only for that ({ summary: true })
  *   sub:      the page's sentence under the line
  *   actions:  the buttons (one main one; the rest through MoreActions)
  */
-export default function RecordHeader({ back, lead, title, titleTestid, status, meta = [], badges, help, sub, actions, className = '', testid }) {
+export default function RecordHeader({ back, lead, title, titleTestid, status, meta = [], badges, help, helpHas, sub, actions, className = '', testid }) {
   const words = meta.filter(Boolean);
   // On a phone the "?" sits at the end of the title row, so it is never left alone on a line of its own (18 Dec).
   const phone = useMediaQuery('(max-width: 640px)');
@@ -38,15 +39,15 @@ export default function RecordHeader({ back, lead, title, titleTestid, status, m
           {back && <Back {...back} />}
           {lead}
           <h1 className="rh-title" data-testid={titleTestid}>{title}</h1>
-          {help && !phone && !said && <PageHelp id={help} />}
-          {help && phone && <span className="ph-btn-top"><PageHelp id={help} /></span>}
+          {help && !phone && !said && <PageHelp id={help} has={helpHas} />}
+          {help && phone && <span className="ph-btn-top"><PageHelp id={help} has={helpHas} /></span>}
         </div>
         {line && (
           <div className="rh-line">
             {status}
             {words.map((w, i) => <span key={i} className="rh-meta">{w}</span>)}
             {badges}
-            {helpInLine && <PageHelp id={help} />}
+            {helpInLine && <PageHelp id={help} has={helpHas} />}
           </div>
         )}
         {sub && <div className="rh-sub">{sub}</div>}

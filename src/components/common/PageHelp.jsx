@@ -20,13 +20,13 @@ import HelpLanguages, { centreOf, useInk, usePop } from './HelpLanguages';
  * opening; a fade only when the reader asks for less motion). Lines about Boutique or parcels show only to shops that
  * have those modules.
  */
-export default function PageHelp({ id }) {
+export default function PageHelp({ id, has }) {
   const [open, setOpen] = useState(null);
   const [lang, words, setLang] = useHelpLanguage();
   const { hasLogistics, user } = useAuth();
   const apps = appsOf(user);
   const boutique = useUsesServices();
-  const h = pageHelp(id, words, { boutique, logistics: hasLogistics, inventory: apps.length > 1 && apps.includes('inventory') });
+  const h = pageHelp(id, words, { boutique, logistics: hasLogistics, inventory: apps.length > 1 && apps.includes('inventory'), ...has });
   if (!h) return null;
   return (
     <>

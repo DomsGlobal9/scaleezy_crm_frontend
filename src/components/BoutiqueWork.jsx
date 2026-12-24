@@ -121,10 +121,11 @@ export default function BoutiqueWork({ customerId, phone, firstName }) {
 }
 
 /** Under the header: what needs the shop today (ready to collect, overdue). Nothing when nothing does. */
-export function BoutiqueStrip({ customerId, onOpen }) {
+/** `readyShown`: "What you can do" says what is ready already, so only overdue work is said here. */
+export function BoutiqueStrip({ customerId, onOpen, readyShown = false }) {
   const work = useCustomerWork(customerId);
   const open = work.data?.open ?? [];
-  const ready = open.filter(w => w.status === 'ready');
+  const ready = readyShown ? [] : open.filter(w => w.status === 'ready');
   const late = open.filter(w => w.overdue);
   if (!ready.length && !late.length) return null;
   const lead = ready[0] ?? late[0];

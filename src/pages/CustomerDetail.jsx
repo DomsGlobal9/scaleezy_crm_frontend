@@ -4,18 +4,20 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { backWords } from '../utils/backTo';
 import {
   ArrowLeft, Loader2, IndianRupee, Undo2, Star, Wallet, DoorOpen, Eye, MessageCircle, NotebookPen,
-  CircleCheck, CircleAlert, CircleSlash, ExternalLink, UserX, ShieldOff, CalendarClock, ShieldCheck, ChevronRight,
+  CircleCheck, CircleAlert, CircleSlash, ExternalLink, UserX, ShieldOff, CalendarClock, ShieldCheck, ChevronRight, ChevronDown,
   Phone, Mail, MapPin, Cake, Heart, Receipt, Trash2, Pencil,
   Scissors
 } from 'lucide-react';
 import { useCounterCard } from '../hooks/useCounter';
 import { useCustomer, useTimeline } from '../hooks/useCustomer';
+import { useCustomerShort } from '../hooks/useCustomerShort';
 import { usePermission } from '../hooks/usePermission';
 import { formatPhone } from '../utils/phone';
 import { formatRupees } from '../utils/money';
 import { formatDay, since } from '../utils/dates';
 import { INVENTORY_URL } from '../lib/config';
 import LoadFailed from '../components/LoadFailed';
+import CustomerShort from '../components/CustomerShort';
 import FollowUpsAndNotes from '../components/FollowUpsAndNotes';
 import CustomerGroupsCard from '../components/CustomerGroupsCard';
 import ConsentRecord from '../components/ConsentRecord';
@@ -120,6 +122,10 @@ export default function CustomerDetail() {
   const { can } = usePermission();
   const customer = useCustomer(id);
   const [params, setParams] = useSearchParams();
+  // "In short" and "What you can do" (24 Dec), in a shop that switched them on. They take the place of the visits line and
+  // the warning cards; should they not load, the page is as it always was.
+  const brief = useCustomerShort(customer.data?.profile.id, !!customer.data?.summary);
+  const short = !!customer.data?.summary && !brief.isError && brief.data?.on !== false;
   // An old link to someone since merged into another customer: open the one they are now.
   const movedTo = customer.data?.mergedInto;
   React.useEffect(() => { if (movedTo) navigate(`/customers/${movedTo}`, { replace: true }); }, [movedTo, navigate]);
@@ -189,15 +195,16 @@ export default function CustomerDetail() {
         <div className="crm-card"><LoadFailed what="this customer" error={customer.error} onRetry={() => customer.refetch()} /></div>
       ) : (
         <>
-          <Header profile={customer.data.profile} numbers={customer.data.numbers} back={{ onClick: back, label: backLabel, testid: 'cp-back' }} />
+          <Header profile={customer.data.profile} numbers={customer.data.numbers} short={short} back={{ onClick: back, label: backLabel, testid: 'cp-back' }} />
+          {short && <CustomerShort key={customer.data.profile.id} data={brief.data} profile={customer.data.profile} onWork={() => show('boutique')} />}
           {boutique && <AppointmentStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
-          {boutique && <BoutiqueStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
+          {boutique && <BoutiqueStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} readyShown={short && !!brief.data?.todo.some(t => t.key === 'ready')} />}
           <WinbackOffer customerId={id} />
           {/* A phone or tablet: only what matters before saying hello sits above the tabs (the owner's flows, 18 Dec:
               at most two cards): money they owe. Their level, saved pieces, picks and bring a friend are in the
               "Follow-ups and more" tab, with their follow-ups, notes and groups. */}
-          {hasInventory && <div className="nx-phone"><MoneyOwedCard customerId={customer.data.profile.id} name={customer.data.profile.name} /></div>}
-          {reviews.data?.unhappy && <Unhappy unhappy={reviews.data.unhappy} profile={customer.data.profile} onFollowUp={askFollowUp} />}
+          {hasInventory && !short && <div className="nx-phone"><MoneyOwedCard customerId={customer.data.profile.id} name={customer.data.profile.name} /></div>}
+          {!short && reviews.data?.unhappy && <Unhappy unhappy={reviews.data.unhappy} profile={customer.data.profile} onFollowUp={askFollowUp} />}
           <section className={`cp-body${tab === 'work' ? ' on-work' : ''}`}>
             <div className="crm-card cp-main">
               <div className="cp-tabs" role="tablist" aria-label="About this customer">
@@ -221,7 +228,7 @@ export default function CustomerDetail() {
             </div>
             <FollowUpsAndNotes customerId={customer.data.profile.id} after={<>
                 <LevelCard customerId={customer.data.profile.id} />
-              {hasInventory && <MoneyOwedCard customerId={customer.data.profile.id} name={customer.data.profile.name} />}
+              {hasInventory && <MoneyOwedCard customerId={customer.data.profile.id} name={customer.data.profile.name} quiet={short} />}
               <CustomerGroupsCard customerId={customer.data.profile.id} firstName={(customer.data.profile.name || '').trim().split(/\s+/)[0]} />
               {hasInventory && <SavedPiecesCard customerId={customer.data.profile.id} />}
               {hasInventory && <SendPicksCard customerId={customer.data.profile.id} name={customer.data.profile.name} phone={customer.data.profile.phone} consent={customer.data.profile.consent} />}
@@ -316,7 +323,7 @@ function DateReach({ icon: Icon, label, value, onChange }) {
  * their offers answer and dates can be changed here (customer:update), and the owner can delete them;
  * each is done in Inventory (services/customers/profile-edit there and here).
  */
-function Header({ profile: p, numbers: n, back }) {
+function Header({ profile: p, numbers: n, back, short }) {
   const { can, isOwner } = usePermission();
   // A shop without Inventory keeps its customers in CRM: their answer, dates and deleting are done here.
   const { hasInventory } = useAuth();
@@ -337,37 +344,47 @@ function Header({ profile: p, numbers: n, back }) {
   // Their details (21 Dec) are CRM's to change for everyone but the counter's own walk-in record, which is not a person.
   const mayEdit = can('crm:customer:update') && p.customerType !== 'WALK_IN';
   const [editing, setEditing] = useState(false);
+  // With "In short" under it, a phone's header is the name, two buttons and three numbers; the rest is one tap away.
+  const folded = useMediaQuery('(max-width: 640px)') && short;
+  const code = [p.code, p.companyName, p.customerType === 'WALK_IN' ? 'Walk-in' : null, p.fromRecords ? 'from earlier records' : `customer since ${monthYear(p.createdAt)}`];
+  const consent = <Consent consent={p.consent} customerId={p.id} name={p.name} inventoryHref={inventoryHref} editable={editable} hasPhone={!!p.phone} />;
+  const message = mayMessage && <button type="button" className={`${short ? 'btn-secondary' : 'btn-primary'} cp-btn`} onClick={() => setMessaging(true)} data-testid="message-one"><MessageCircle size={14} /> Message</button>;
+
+  // Open in Inventory only for a person Inventory knows: CRM's own id is not Inventory's (plan §14).
+  const more = (
+    <MoreActions title={p.name} buttonClass="btn-secondary cp-btn" foldAt="(max-width: 1024px), (max-height: 500px)" items={[
+      mayEdit && { key: 'edit', label: 'Edit details', icon: Pencil, onClick: () => setEditing(true), testid: 'edit-open' },
+      inventoryHref && { key: 'inventory', label: 'Open in Inventory', icon: ExternalLink, href: inventoryHref },
+      // Every customer can be deleted by the owner: through Inventory when it has them, by CRM itself when not (18 Dec).
+      isOwner && { key: 'delete', label: 'Delete customer…', icon: Trash2, danger: true, hint: 'Only the owner sees this.', onClick: () => setDeleting(true), testid: 'delete-open' }
+    ]} />
+  );
+  const reach = (
+    <div className="cp-reach">
+      <Reach icon={Phone} label="Phone">{p.phone ? formatPhone(p.phone) : mayEdit ? <>No number <AddNumber customer={p} /></> : null}</Reach>
+      <Reach icon={Mail} label="Email">{p.email ? <>{p.email}<EmailUse use={p.emailUse} /></> : mayEdit ? <>Email <button type="button" className="pe-chg" onClick={() => setEditing(true)} aria-label="Add email">Add</button></> : null}</Reach>
+      <Reach icon={MapPin} label="Address">{address ? `${address}${moreAddresses ? ` (+${moreAddresses} more)` : ''}` : mayEdit ? <>Address <button type="button" className="pe-chg" onClick={() => setEditing(true)} aria-label="Add address">Add</button></> : null}</Reach>
+      <DateReach icon={Cake} label="Birthday" value={dayOfYear(p.birthday)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />
+      <DateReach icon={Heart} label="Anniversary" value={dayOfYear(p.anniversary)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />
+      <Reach icon={Receipt} label="GSTIN">{p.gstNumber}</Reach>
+    </div>
+  );
 
   return (
-    <section className="crm-card cp-head" data-testid="profile">
-      <RecordHeader help="customer" className="cp-rh" back={back}
+    <section className={`crm-card cp-head${short ? ' is-short' : ''}`} data-testid="profile">
+      <RecordHeader help="customer" helpHas={{ summary: short }} className="cp-rh" back={back}
         lead={<span className="cp-av" aria-hidden="true">{initials(p.name)}</span>}
         title={<>{p.name}{p.tags.map(t => <span key={t} className="crm-tag">{t}</span>)}</>}
-        meta={[p.code, p.companyName, p.customerType === 'WALK_IN' ? 'Walk-in' : null, p.fromRecords ? 'from earlier records' : `customer since ${monthYear(p.createdAt)}`]}
-        badges={<Consent consent={p.consent} customerId={p.id} name={p.name} inventoryHref={inventoryHref} editable={editable} hasPhone={!!p.phone} />}
-        actions={<>
-          {mayMessage && <button type="button" className="btn-primary cp-btn" onClick={() => setMessaging(true)} data-testid="message-one"><MessageCircle size={14} /> Message</button>}
-          {/* Open in Inventory only for a person Inventory knows: CRM's own id is not Inventory's (plan §14). */}
-          <MoreActions title={p.name} buttonClass="btn-secondary cp-btn" foldAt="(max-width: 1024px), (max-height: 500px)" items={[
-            mayEdit && { key: 'edit', label: 'Edit details', icon: Pencil, onClick: () => setEditing(true), testid: 'edit-open' },
-            inventoryHref && { key: 'inventory', label: 'Open in Inventory', icon: ExternalLink, href: inventoryHref },
-            // Every customer can be deleted by the owner: through Inventory when it has them, by CRM itself when not (18 Dec).
-            isOwner && { key: 'delete', label: 'Delete customer…', icon: Trash2, danger: true, hint: 'Only the owner sees this.', onClick: () => setDeleting(true), testid: 'delete-open' }
-          ]} />
-        </>} />
-      <div className="cp-reach">
-        <Reach icon={Phone} label="Phone">{p.phone ? formatPhone(p.phone) : mayEdit ? <>No number <AddNumber customer={p} /></> : null}</Reach>
-        <Reach icon={Mail} label="Email">{p.email ? <>{p.email}<EmailUse use={p.emailUse} /></> : mayEdit ? <>Email <button type="button" className="pe-chg" onClick={() => setEditing(true)} aria-label="Add email">Add</button></> : null}</Reach>
-        <Reach icon={MapPin} label="Address">{address ? `${address}${moreAddresses ? ` (+${moreAddresses} more)` : ''}` : mayEdit ? <>Address <button type="button" className="pe-chg" onClick={() => setEditing(true)} aria-label="Add address">Add</button></> : null}</Reach>
-        <DateReach icon={Cake} label="Birthday" value={dayOfYear(p.birthday)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />
-        <DateReach icon={Heart} label="Anniversary" value={dayOfYear(p.anniversary)} onChange={editable && !editingDates ? () => setEditingDates(true) : null} />
-        <Reach icon={Receipt} label="GSTIN">{p.gstNumber}</Reach>
-      </div>
+        meta={folded ? [] : code}
+        badges={folded ? null : consent}
+        actions={folded ? null : <>{message}{more}</>} />
+      {folded && <div className="ph-acts">{message}{p.phone && <a className="btn-secondary cp-btn" href={`tel:${p.phone}`} data-testid="call-one"><Phone size={14} aria-hidden="true" /> Call</a>}{more}</div>}
+      {!folded && reach}
       {editingDates && <DatesEditor customerId={p.id} birthday={p.birthday} anniversary={p.anniversary} onClose={() => setEditingDates(false)} />}
       {editing && <EditDetails customer={p} onClose={() => setEditing(false)} />}
       {deleting && <DeleteCustomer customerId={p.id} onClose={() => setDeleting(false)} />}
       {messaging && <SendOne customerId={p.id} name={p.name} onClose={() => setMessaging(false)} />}
-      <VisitsLine v={n.visits} name={p.name} />
+      {!short && <VisitsLine v={n.visits} name={p.name} />}
       <div className="cp-nums" data-testid="numbers">
         <Num testid="num-spend" value={formatRupees(n.lifetimeSpend)}
           note={`${n.bills === 1 ? '1 bill' : `${n.bills} bills`}${n.online > 0 ? ` · ${n.online} online` : ''}`} />
@@ -377,6 +394,14 @@ function Header({ profile: p, numbers: n, back }) {
         {n.storeCredit > 0 && <Num testid="num-credit" value={formatRupees(n.storeCredit)} note="store credit" />}
         {n.returns > 0 && <Num testid="num-returns" value={n.returns.toLocaleString('en-IN')} note={`${n.returns === 1 ? 'return' : 'returns'}, ${formatRupees(n.refunded)} refunded`} />}
       </div>
+      {folded && (
+        <details className="ph-more" data-testid="head-more">
+          <summary>Number, address, birthday and offers <ChevronDown size={14} aria-hidden="true" /></summary>
+          <div className="cp-reach"><span className="cp-reach-item">{code.filter(Boolean).join(', ')}</span></div>
+          {reach}
+          {consent}
+        </details>
+      )}
     </section>
   );
 }

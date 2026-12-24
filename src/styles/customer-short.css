@@ -1,0 +1,68 @@
+/* A customer in short (components/CustomerShort.jsx, approved drawing 24 Dec): who they are on the left, what to do on
+   the right; one under the other on a tablet or a phone. */
+.gl { padding: 20px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 28px; align-items: start; }
+.gl h2 { font-size: 15px; margin: 0 0 8px; }
+.gl-short { font-size: 16px; line-height: 1.6; margin: 0; color: var(--text-secondary); max-width: 46ch; overflow-wrap: anywhere; }
+.gl-short strong { color: var(--text-primary); font-weight: 600; }
+.gl-next { border-left: 1px solid var(--border-light); padding-left: 28px; min-width: 0; }
+.gl-list { list-style: none; margin: 0; padding: 0; }
+.gl-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px 36px; gap: 12px; align-items: center; padding: 10px 0; min-height: 60px; }
+.gl-row.no-do { grid-template-columns: minmax(0, 1fr) 36px; }
+.gl-row + .gl-row { border-top: 1px solid var(--border-light); }
+.gl-row:first-child { padding-top: 2px; }
+.gl-row:last-child { padding-bottom: 0; }
+.gl-say { min-width: 0; overflow-wrap: anywhere; }
+.gl-say b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.gl-say span { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+.gl-do { display: inline-flex; justify-content: center; align-items: center; width: 100%; white-space: nowrap; }
+.btn-primary.gl-do, .btn-secondary.gl-do { padding-inline: 8px; }
+.gl-x { width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); border: 0; background: none; border-radius: 10px; cursor: pointer; }
+.gl-x:hover { background: var(--bg-hover); color: var(--text-primary); }
+.gl-x:focus-visible, .gl-src summary:focus-visible, .gl-morebtn:focus-visible, .ph-more summary:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; border-radius: 10px; }
+.gl-row.is-done { grid-template-columns: minmax(0, 1fr) auto; }
+.gl-row.is-done b { display: flex; gap: 8px; align-items: center; color: var(--brand-ink); }
+.gl-row.is-away b { color: var(--text-secondary); font-weight: 500; }
+.gl-src { margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
+.gl-src summary, .ph-more summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.gl-src summary::-webkit-details-marker, .ph-more summary::-webkit-details-marker { display: none; }
+.gl-src[open] > summary svg, .ph-more[open] > summary svg, .gl-morebtn[aria-expanded='true'] svg { transform: rotate(180deg); }
+.gl-from { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.gl-from li { overflow-wrap: anywhere; line-height: 1.45; }
+.gl-from b { display: block; color: var(--text-primary); font-weight: 600; }
+.gl-wrong { margin-top: 10px; font-size: 13px; }
+.gl-none { margin: 0; color: var(--text-secondary); font-size: 15px; line-height: 1.5; }
+.gl-more { margin-top: 6px; }
+.gl-more .gl-list { border-top: 1px solid var(--border-light); padding-top: 14px; margin-top: 8px; }
+.gl-morebtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+.gl-wait { display: block; height: 16px; margin: 10px 0; border-radius: 8px; background: var(--bg-hover); }
+.gl-wait + .gl-wait { width: 70%; }
+
+@media (max-width: 1024px) {
+  .gl { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px; }
+  .gl-short { max-width: 64ch; }
+  .gl-next { border-left: 0; padding: 16px 0 0; border-top: 1px solid var(--border-light); }
+}
+@media (max-height: 500px) { .gl-src summary { min-height: 44px; } }
+@media (max-width: 640px) {
+  .gl-row, .gl-row.no-do { grid-template-columns: minmax(0, 1fr) 44px; gap: 8px 4px; padding: 14px 0; min-height: 0; }
+  .gl-row:first-child { padding-top: 0; }
+  .gl-row .gl-do { grid-column: 1; grid-row: 2; justify-self: start; width: auto; min-width: 132px; padding-inline: 16px; }
+  .gl-row .gl-x { grid-column: 2; grid-row: 1; width: 44px; height: 44px; margin: -10px -8px 0 0; align-self: start; }
+  .gl-src { margin-top: 6px; }
+  .gl-src summary, .ph-more summary { min-height: 44px; }
+
+  /* The header beside it, on a phone: the two buttons, three numbers in a row, and the rest folded. */
+  .cp-head.is-short { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .cp-head.is-short .cp-rh { margin-bottom: 0; }
+  .cp-head.is-short .cp-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 12px; column-gap: 10px; }
+  .cp-head.is-short .cp-num { align-content: start; }
+  .cp-head.is-short .cp-num, .cp-head.is-short .cp-num:nth-child(n) { padding: 0; border-left: 0; grid-column: auto; }
+}
+.ph-acts { display: flex; gap: 8px; }
+.ph-acts > .cp-btn { flex: 1 1 0; min-width: 0; }
+.ph-acts > *, .ph-acts .cp-btn { justify-content: center; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.ph-acts > .cp-btn { padding-inline: 8px; }
+@media (max-width: 380px) { .ph-acts svg { display: none; } }
+.ph-more { font-size: 13px; color: var(--text-secondary); margin: -6px 0 -8px; }
+.ph-more .cp-reach { margin: 4px 0 12px; }
+.ph-more .cp-consent { margin-bottom: 12px; }

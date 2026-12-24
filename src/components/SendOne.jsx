@@ -9,9 +9,9 @@ import { useLatest } from '../hooks/useLatest';
  * A note to one customer on WhatsApp, from their page (Phase 3). The same rules as any offer --
  * consent, STOP, one offer in 3 days -- and it goes at once, from the shop's number.
  */
-export default function SendOne({ customerId, name, onClose }) {
+export default function SendOne({ customerId, name, onClose, start = '', onSent }) {
   const send = useSendOne(customerId);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(start);
   const [error, setError] = useState(null);
   const box = useRef(null);
   const opener = useRef(document.activeElement);
@@ -32,6 +32,7 @@ export default function SendOne({ customerId, name, onClose }) {
     try {
       const r = await send.mutateAsync(text);
       toast.success(r?.sent ? `Sent to ${first} on WhatsApp.` : (r?.message || 'It goes out in a few minutes.'));
+      onSent?.();
       onClose();
     } catch (err) { setError(err?.message || 'It could not be sent. Try again.'); }
   };

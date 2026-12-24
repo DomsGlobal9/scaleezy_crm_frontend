@@ -6,13 +6,14 @@ import { QRCodeSVG } from 'qrcode.react';
 import toast from 'react-hot-toast';
 import {
   LayoutGrid, Store, UserCog, Ruler, CalendarHeart, Sparkles, Users, ShieldOff, Loader2, ExternalLink,
-  Printer, CheckCircle2, CircleDashed, AlertCircle, ChevronRight, MessageCircle, Star, NotebookPen
+  Printer, CheckCircle2, CircleDashed, AlertCircle, ChevronRight, MessageCircle, Star, NotebookPen, Contact
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { INVENTORY_URL } from '../lib/config';
 import { usePermission } from '../hooks/usePermission';
 import { useMoved, useSetProfileMoved } from '../hooks/useProfileEdit';
 import { useFeedbackSettings, useNoteSuggestionSettings, usePriceBands, useSetNoteSuggestions, useReviewAskSettings, useArrivalsSettings, useWinbackSettings, useMessagesOverview } from '../hooks/useMessages';
+import { useCustomerSummarySettings, useSetCustomerSummary } from '../hooks/useCustomerShort';
 import { useStores } from '../hooks/useCounter';
 import { rangeWord, rangesOf } from '../utils/customerFilters';
 import Select from '../components/common/Select';
@@ -42,6 +43,7 @@ const ALL_SECTIONS = [
   { key: 'prices', group: 'Customers', label: 'Price ranges', icon: Ruler, sub: 'Your budget bands' },
   { key: 'levels', group: 'Customers', label: 'Customer levels', icon: Star, sub: 'Silver, Gold… and their points' },
   { key: 'festivals', group: 'Customers', label: 'Festivals', icon: CalendarHeart, sub: "Your shop's calendar" },
+  { key: 'summary', group: 'Customers', label: 'Customer summary', icon: Contact, sub: "At the top of a customer's page" },
   { key: 'notes', group: 'Customers', label: 'Follow-ups from notes', icon: NotebookPen, sub: 'Suggested from new notes' },
   { key: 'automatic', group: 'Campaigns', label: 'Automatic messages', icon: Sparkles, sub: 'In Campaigns, with the wishes' },
   { key: 'team', group: 'People', label: 'Team and access', icon: Users, sub: 'Who can do what' }
@@ -276,6 +278,36 @@ function Row({ id, title, children, on, onFlip, busy, testid, refusal }) {
 }
 
 /** Follow-ups suggested from notes: the switch, and whether staff use them (the owner decides if it is worth it). */
+function SummarySection({ summary }) {
+  const save = useSetCustomerSummary();
+  const [refused, setRefused] = useState(null);
+  const { data } = summary;
+  const c = data?.counts;
+  const flip = async () => {
+    setRefused(null);
+    try { await save.mutateAsync(!data.on); toast.success(data.on ? 'The summary is off.' : "The summary is on every customer's page now."); }
+    catch (err) { setRefused(err?.message || 'The setting could not be changed. Try again.'); }
+  };
+  return (
+    <section className="crm-card pe-settings st-card" data-testid="st-summary">
+      <Head icon={Contact} title="Customer summary" sub="Who the customer is, and what you can do for them, in one card." />
+      {summary.isLoading ? <div className="crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>
+        : summary.isError ? <LoadFailed what="this setting" error={summary.error} onRetry={() => summary.refetch()} />
+          : (
+            <>
+              <HowSteps testid="summary-steps" help="summary-steps" />
+              <Row id="st-summary-on" title="Show the customer summary" on={data.on} onFlip={flip} busy={save.isPending} testid="summary-switch" refusal={refused}>
+                <p>Who the customer is and up to three things to do, at the top of their page. Nothing is sent or added until somebody presses.</p>
+              </Row>
+              {c.added + c.later + c.wrong > 0 && (
+                <p className="pe-gap" data-testid="summary-counts">Last 30 days: {c.added} follow-up{c.added === 1 ? '' : 's'} added from it, {c.later} put away, {c.wrong} marked wrong.</p>
+              )}
+            </>
+          )}
+    </section>
+  );
+}
+
 function NotesSection({ notes }) {
   const save = useSetNoteSuggestions();
   const [refused, setRefused] = useState(null);
@@ -337,6 +369,7 @@ function Owner({ section, go }) {
   const { hasInventory } = useAuth();
   // Only where the AI model that reads notes is set up (24 Dec): nobody is shown a switch that does nothing.
   const notes = useNoteSuggestionSettings();
+  const summary = useCustomerSummarySettings();
   // Without Inventory there is nothing to hand over from it, and fewer automatic messages.
   const SOME = ALL_SECTIONS.filter(x => x.key !== 'notes' || notes.data?.available);
   const SECTIONS = hasInventory ? SOME : SOME.filter(x => x.key !== 'changes').map(x => x.key === 'automatic' ? { ...x, sub: 'Thank-you and win-back' } : x);
@@ -358,6 +391,7 @@ function Owner({ section, go }) {
     if (key === 'prices') return st.bandsSet === false ? 'warn' : st.bandsSet ? 'ok' : null;
     if (key === 'team') return st.staff === 0 ? 'warn' : st.staff ? 'ok' : null;
     if (key === 'automatic') return st.autoOn > 0 ? 'ok' : null;
+    if (key === 'summary') return summary.data?.on ? 'ok' : null;
     if (key === 'notes') return notes.data?.on ? 'ok' : null;
     if (key === 'changes') return m.profile === true ? 'ok' : null;
     return null;
@@ -407,6 +441,8 @@ function Owner({ section, go }) {
     );
   } else if (section === 'notes') {
     body = <NotesSection notes={notes} />;
+  } else if (section === 'summary') {
+    body = <SummarySection summary={summary} />;
   } else if (section === 'levels') {
     body = <section className="crm-card st-card"><LevelsSettings /></section>;
   } else if (section === 'automatic') {

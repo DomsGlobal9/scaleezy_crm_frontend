@@ -184,6 +184,7 @@ export const PAGES = {
       ["What's next", 'Follow-ups and notes, beside the tabs (their own tab on a phone). Edit or delete the ones you wrote; the owner can change any.']
     ],
     good: [
+      { only: 'summary', text: '"In short" says who they are; "What you can do" gives up to three next steps. Nothing is sent or added until you press.' },
       'Changes made in Inventory show here by themselves.',
       { only: 'boutique', text: "The Boutique app's work for them shows here too." }
     ],

@@ -123,5 +123,10 @@ export const BLOCKS = {
     ['Write notes as you do now', 'A note is saved at once. Nobody waits.'],
     ['A follow-up is suggested', 'When a new note names a day, like "call Friday", CRM suggests a follow-up under it, usually in under a minute. Telugu and Hindi notes work too.'],
     ['You decide', 'Add it, change it first, or say no. Nothing is added or sent on its own. Notes are read on ScaleEzy\'s own server.']
+  ],
+  'summary-steps': [
+    ['Open a customer', 'The card is at the top of their page, under the name.'],
+    ['Read it before you speak', 'What they buy, how often they come, and what they asked for. One tap shows the notes and bills it came from.'],
+    ['Do the next thing', 'Up to three things, each with one button: add a follow-up, remind, or send picks. Nothing is sent or added until somebody presses.']
   ]
 };
