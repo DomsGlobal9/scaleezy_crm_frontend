@@ -11,6 +11,8 @@ import { useGroups } from '../hooks/useGroups';
 import { useMessage, useMessagePreview, useMessagesOverview, useSaveMessage } from '../hooks/useMessages';
 import { PicturePicker, SaveTemplateDialog, TemplatesDialog } from '../components/MessagePictures';
 import RecordHeader from '../components/common/RecordHeader';
+import EzyWriter from '../components/EzyWriter';
+import { putIn } from '../components/EzySays';
 
 /**
  * Writing a message (Phase 3, the approved mockup): its name, who gets it -- a Saved list, a Customer
@@ -124,6 +126,7 @@ export default function MessageEditor() {
             </Select>
           </div>
           <Who audience={audience} />
+          <EzyWriter onUse={(a, before) => { setText(t => putIn(t, before, a.text)); if (!name.trim() && a.name) setName(a.name); }} />
           <label className="pe-field"><span>Message</span>
             <textarea className="ms-area" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder="Hi {name}, our Diwali silk week starts Friday." aria-label="Message" />
           </label>

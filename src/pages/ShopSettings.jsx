@@ -6,14 +6,15 @@ import { QRCodeSVG } from 'qrcode.react';
 import toast from 'react-hot-toast';
 import {
   LayoutGrid, Store, UserCog, Ruler, CalendarHeart, Sparkles, Users, ShieldOff, Loader2, ExternalLink,
-  Printer, CheckCircle2, CircleDashed, AlertCircle, ChevronRight, MessageCircle, Star, NotebookPen, Contact
+  Printer, CheckCircle2, CircleDashed, AlertCircle, ChevronRight, MessageCircle, Star, Rabbit, Contact
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { INVENTORY_URL } from '../lib/config';
 import { usePermission } from '../hooks/usePermission';
 import { useMoved, useSetProfileMoved } from '../hooks/useProfileEdit';
-import { useFeedbackSettings, useNoteSuggestionSettings, usePriceBands, useSetNoteSuggestions, useReviewAskSettings, useArrivalsSettings, useWinbackSettings, useMessagesOverview } from '../hooks/useMessages';
+import { useFeedbackSettings, usePriceBands, useReviewAskSettings, useArrivalsSettings, useWinbackSettings, useMessagesOverview } from '../hooks/useMessages';
 import { useCustomerSummarySettings, useSetCustomerSummary } from '../hooks/useCustomerShort';
+import { useEzy } from '../hooks/useEzy';
 import { useStores } from '../hooks/useCounter';
 import { rangeWord, rangesOf } from '../utils/customerFilters';
 import Select from '../components/common/Select';
@@ -44,11 +45,11 @@ const ALL_SECTIONS = [
   { key: 'levels', group: 'Customers', label: 'Customer levels', icon: Star, sub: 'Silver, Gold… and their points' },
   { key: 'festivals', group: 'Customers', label: 'Festivals', icon: CalendarHeart, sub: "Your shop's calendar" },
   { key: 'summary', group: 'Customers', label: 'Customer summary', icon: Contact, sub: "At the top of a customer's page" },
-  { key: 'notes', group: 'Customers', label: 'Follow-ups from notes', icon: NotebookPen, sub: 'Suggested from new notes' },
   { key: 'automatic', group: 'Campaigns', label: 'Automatic messages', icon: Sparkles, sub: 'In Campaigns, with the wishes' },
+  { key: 'ezy', group: 'AI helper', label: 'Ezy', icon: Rabbit, sub: 'What the AI helper may do' },
   { key: 'team', group: 'People', label: 'Team and access', icon: Users, sub: 'Who can do what' }
 ];
-const KEYS = new Set(ALL_SECTIONS.map(s => s.key));
+const KEYS = new Set([...ALL_SECTIONS.map(s => s.key), 'notes']); // 'notes': an old link, now on Ezy's page
 
 /**
  * Each store's door QR. The first store is asked first: when the shop's WhatsApp is not linked, no store
@@ -277,7 +278,7 @@ function Row({ id, title, children, on, onFlip, busy, testid, refusal }) {
   );
 }
 
-/** Follow-ups suggested from notes: the switch, and whether staff use them (the owner decides if it is worth it). */
+/** The customer summary's switch, where there is no AI (it works from bills alone). With Ezy, all switches are on its page. */
 function SummarySection({ summary }) {
   const save = useSetCustomerSummary();
   const [refused, setRefused] = useState(null);
@@ -304,37 +305,6 @@ function SummarySection({ summary }) {
               )}
             </>
           )}
-    </section>
-  );
-}
-
-function NotesSection({ notes }) {
-  const save = useSetNoteSuggestions();
-  const [refused, setRefused] = useState(null);
-  const { data } = notes;
-  const c = data?.counts;
-  const flip = async () => {
-    setRefused(null);
-    try { await save.mutateAsync(!data.on); toast.success(data.on ? 'Follow-ups are not suggested any more.' : 'Follow-ups will be suggested from new notes.'); }
-    catch (err) { setRefused(err?.message || 'The setting could not be changed. Try again.'); }
-  };
-  return (
-    <section className="crm-card pe-settings st-card" data-testid="st-notes">
-      <Head icon={NotebookPen} title="Follow-ups from notes" sub="CRM reads new notes and suggests what to do next." />
-      {notes.isLoading ? <div className="crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>
-        : notes.isError ? <LoadFailed what="this setting" error={notes.error} onRetry={() => notes.refetch()} />
-          : !data.available ? <p className="crm-muted">This is not set up for your shop yet.</p>
-            : (
-              <>
-                <HowSteps testid="notes-steps" help="notes-steps" />
-                <Row id="st-notes-on" title="Suggest follow-ups from notes" on={data.on} onFlip={flip} busy={save.isPending} testid="notes-switch" refusal={refused}>
-                  <p>When a new note names a day, a follow-up is suggested under it. Nothing is added until somebody presses Add follow-up.</p>
-                </Row>
-                {c.suggested > 0 && (
-                  <p className="pe-gap" data-testid="notes-counts">Last 30 days: {c.suggested} suggested, {c.added} added as they were, {c.changed} changed first, {c.notUsed} not used{c.waiting ? `, ${c.waiting} waiting for an answer` : ''}.</p>
-                )}
-              </>
-            )}
     </section>
   );
 }
@@ -367,11 +337,12 @@ export default function ShopSettings() {
 
 function Owner({ section, go }) {
   const { hasInventory } = useAuth();
-  // Only where the AI model that reads notes is set up (24 Dec): nobody is shown a switch that does nothing.
-  const notes = useNoteSuggestionSettings();
+  // Everything the AI does is on one page, Ezy (24 Dec); where there is no AI there is no such line, and the summary keeps its own.
+  const ezy = useEzy();
+  const hasEzy = !!ezy.data?.available;
   const summary = useCustomerSummarySettings();
   // Without Inventory there is nothing to hand over from it, and fewer automatic messages.
-  const SOME = ALL_SECTIONS.filter(x => x.key !== 'notes' || notes.data?.available);
+  const SOME = ALL_SECTIONS.filter(x => (x.key === 'ezy' ? hasEzy : x.key === 'summary' ? ezy.isError || ezy.data?.available === false : true));
   const SECTIONS = hasInventory ? SOME : SOME.filter(x => x.key !== 'changes').map(x => x.key === 'automatic' ? { ...x, sub: 'Thank-you and win-back' } : x);
   const st = useState_();
   const setProfile = useSetProfileMoved();
@@ -392,7 +363,7 @@ function Owner({ section, go }) {
     if (key === 'team') return st.staff === 0 ? 'warn' : st.staff ? 'ok' : null;
     if (key === 'automatic') return st.autoOn > 0 ? 'ok' : null;
     if (key === 'summary') return summary.data?.on ? 'ok' : null;
-    if (key === 'notes') return notes.data?.on ? 'ok' : null;
+    if (key === 'ezy') return Object.values(ezy.data?.on ?? {}).some(Boolean) ? 'ok' : null;
     if (key === 'changes') return m.profile === true ? 'ok' : null;
     return null;
   };
@@ -439,8 +410,9 @@ function Owner({ section, go }) {
         <Festivals embedded />
       </section>
     );
-  } else if (section === 'notes') {
-    body = <NotesSection notes={notes} />;
+  } else if (section === 'ezy' || section === 'notes' || (section === 'summary' && !ezy.isLoading && hasEzy)) {
+    // Also old links to the two that were here for a day.
+    return <Navigate to="/ezy" replace />;
   } else if (section === 'summary') {
     body = <SummarySection summary={summary} />;
   } else if (section === 'levels') {

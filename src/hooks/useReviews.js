@@ -39,6 +39,7 @@ export function useReviewAct() {
       qc.invalidateQueries({ queryKey: ['reviews'] });
       qc.invalidateQueries({ queryKey: ['customer'] });
       qc.invalidateQueries({ queryKey: ['week'] });
+      qc.invalidateQueries({ queryKey: ['ezy'] });
     }
   });
 }

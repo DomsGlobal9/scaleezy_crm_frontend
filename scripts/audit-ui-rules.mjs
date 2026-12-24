@@ -49,7 +49,7 @@ const SCREENS = [
   ['segments', '/segments'], ['segment-new', '/segments/new'], ...(segment ? [['segment', `/segments/${segment}`]] : []),
   ['campaigns', '/campaigns'], ['campaigns-auto', '/campaigns?tab=automatic'], ['campaign-new', '/campaigns/new'], ...(message ? [['campaign', `/campaigns/${message}`]] : []),
   ['settings', '/settings'], ['settings-shop', '/settings?section=shop'], ['settings-auto', '/settings?section=automatic'],
-  ['settings-team', '/settings?section=team'], ['settings-prices', '/settings?section=prices'], ['settings-notes', '/settings?section=notes'], ['settings-summary', '/settings?section=summary'],
+  ['settings-team', '/settings?section=team'], ['settings-prices', '/settings?section=prices'], ['ezy', '/ezy'],
   ['door-qr', `/door-qr?locationId=${store}`]
 ];
 /** [name, route, how to open it] — only buttons that open a popup; nothing in a popup is ever pressed. */

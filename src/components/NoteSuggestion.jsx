@@ -1,5 +1,6 @@
 import { useAddSuggestion, useDismissSuggestion } from '../hooks/useWork';
 import { dayWords, daysBetween } from '../utils/days';
+import Ezy from './Ezy';
 
 /**
  * A follow-up CRM suggests from the note above it (approved drawing, 24 Dec): read in the background by the AI model on
@@ -13,8 +14,9 @@ export default function NoteSuggestion({ customerId, suggestion: s, today, me, o
   const day = `${n === 0 ? 'Today, ' : n === 1 ? 'Tomorrow, ' : ''}${dayWords(s.dueOn, today)}`;
   const who = s.forId && s.forId === me?.id ? 'you' : s.forName;
   return (
-    <div className="ns-box" role="group" aria-label="Follow-up from this note?" data-testid="note-suggestion">
-      <span className="ns-ask">Follow-up from this note?</span>
+    <div className="ns-box" role="group" aria-label="Ezy found a follow-up in this note" data-testid="note-suggestion">
+      <Ezy mood="ready" size={44} />
+      <span className="ns-ask">Ezy found a follow-up in this note</span>
       <b className="ns-what">{s.body}</b>
       <span className="ns-day">{day}{who ? `, for ${who}` : ''}</span>
       <div className="ns-acts">

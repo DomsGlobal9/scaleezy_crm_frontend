@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CalendarCheck2, TrendingUp, Users, ListFilter, Megaphone, PartyPopper, Wallet, Moon, Sun, LogOut, Menu, X, Search, Star, Scissors, CalendarDays, Inbox, MoreHorizontal, Settings as SettingsIcon } from 'lucide-react';
+import { LayoutDashboard, CalendarCheck2, TrendingUp, Users, ListFilter, Megaphone, PartyPopper, Wallet, Moon, Sun, LogOut, Menu, X, Search, Star, Scissors, CalendarDays, Inbox, MoreHorizontal, Rabbit, Settings as SettingsIcon } from 'lucide-react';
 import CustomerSearch from './CustomerSearch';
 import NotificationsBell from './NotificationsBell';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,7 @@ import { useLiveUpdates } from '../hooks/useLiveUpdates';
 import { notePage } from '../utils/backTo';
 import { useReviewStats } from '../hooks/useReviews';
 import { useOwedCount } from '../hooks/useNext';
+import { useEzy, useEzyWaiting } from '../hooks/useEzy';
 import SwitchApp from './SwitchApp';
 import ConfirmDialog from './common/ConfirmDialog';
 import { appsOf } from '../lib/switchApp';
@@ -69,6 +70,11 @@ export default function AppShell() {
   const owed = useOwedCount(seesCustomers && hasInventory);
   const owing = owed.data?.people ?? 0;
 
+  // Ezy, the AI helper (24 Dec): the owner always finds it; the team only once something is switched on.
+  const ezy = useEzy(seesCustomers).data;
+  const seesEzy = !!ezy?.available && (isOwner || Object.values(ezy.on).some(Boolean));
+  const ezyWaiting = useEzyWaiting(seesCustomers && seesEzy).data?.items.length ?? 0;
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* fine */ }
@@ -95,7 +101,8 @@ export default function AppShell() {
     { name: 'Work', items: [today, floor,
       { to: '/leads', label: 'Leads and replies', icon: Inbox, count: newLeads, countLabel: `${newLeads} new` },
       boutique && { to: '/appointments', label: 'Appointments', icon: CalendarDays, count: todayCount, countLabel: `${todayCount} today` },
-      boutique && { to: '/due', label: 'Due and ready', icon: Scissors, count: lateCount, countLabel: `${lateCount} overdue` }] },
+      boutique && { to: '/due', label: 'Due and ready', icon: Scissors, count: lateCount, countLabel: `${lateCount} overdue` },
+      seesEzy && { to: '/ezy', label: 'Ezy', icon: Rabbit, count: ezyWaiting, countLabel: `${ezyWaiting} waiting for you`, testid: 'nav-ezy' }] },
     { name: 'Customers', items: [
       { to: '/customers', label: 'All customers', icon: Users },
       { to: '/lists', label: 'Lists', icon: ListFilter },

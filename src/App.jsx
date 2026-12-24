@@ -31,6 +31,7 @@ import Festivals from './pages/Festivals';
 import Lists from './pages/Lists';
 import GroupView from './pages/GroupView';
 import Reviews from './pages/Reviews';
+import EzyPage from './pages/EzyPage';
 import RatedLow from './pages/RatedLow';
 import BoutiqueOnly from './components/BoutiqueOnly';
 
@@ -94,6 +95,7 @@ export default function App() {
           <Route path="/customers/:id" element={<CustomerDetail />} />
           <Route path="/money-owed" element={<MoneyOwed />} />
           <Route path="/reviews" element={<Reviews />} />
+          <Route path="/ezy" element={<EzyPage />} />
           <Route path="/reviews/rated-low" element={<RatedLow />} />
           <Route path="/festivals" element={<Festivals />} />
           {/* Customer groups and Saved lists are one Lists page (F3, 18 Dec); a group or a list still opens on its own. */}

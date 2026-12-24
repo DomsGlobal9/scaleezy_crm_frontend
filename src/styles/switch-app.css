@@ -60,11 +60,6 @@
   .crm-sidebar .crm-tab, .crm-sidebar .crm-signout { min-height: 44px; }
   .crm-sidebar .crm-sidebar-close { width: 44px; height: 44px; }
 }
-/* A short screen (a small phone, or any held sideways): the whole menu scrolls, or the places had a strip two lines high. */
-@media (max-width: 1024px) and (max-height: 640px) {
-  .crm-sidebar { overflow-y: auto; }
-  .crm-sidebar .crm-nav { flex: none; overflow: visible; }
-}
 
 /* A window shorter than a phone held sideways: the list is a sheet from the bottom. */
 @media (max-height: 500px) {

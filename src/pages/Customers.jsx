@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, Download, UserPlus } from 'lucide-react';
 import MoreActions from '../components/common/MoreActions';
@@ -14,6 +14,8 @@ import { useMerges } from '../hooks/useWork';
 import { usePermission } from '../hooks/usePermission';
 import LoadFailed from '../components/LoadFailed';
 import CustomerList from '../components/CustomerList';
+import EzySearch, { isSentence } from '../components/EzySearch';
+import { useAskEzy, useEzyDecide, useEzyOn } from '../hooks/useEzy';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
 /**
@@ -56,6 +58,23 @@ export default function Customers() {
   // A search started elsewhere (the top bar) while this page is open fills the box too.
   useEffect(() => { setTyped(t => (t.trim() === search ? t : search)); }, [search]);
 
+  // In your own words (24 Dec): Ezy turns a sentence into the filters below, each shown and easy to take off.
+  const byWords = useEzyOn('search', can('crm:customer:view'));
+  const ezy = useAskEzy('search');
+  const decide = useEzyDecide();
+  const [words, setWords] = useState(null);
+  const askEzy = (said) => { setWords(said); setTyped(''); ezy.ask({ words: said }).catch(() => { /* said in its box */ }); };
+  const found = ezy.state === 'ready' ? ezy.draft : null;
+  useEffect(() => {
+    if (!found) return;
+    setTyped('');
+    setParams(p => { p.set('rules', JSON.stringify(found.answer.rules)); p.delete('q'); p.delete('page'); return p; });
+    decide.mutate({ id: found.id, what: 'used' });
+  }, [found?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const notRight = () => { setRules({}); setTyped(words); decide.mutate({ id: ezy.draft.id, what: 'wrong' }); };
+  const closeEzy = () => { ezy.clear(); setWords(null); };
+  const offersEzy = byWords && words === null && isSentence(typed);
+
   const setPage = (next) => setParams(p => {
     const n = typeof next === 'function' ? next(page) : next;
     if (n <= 1) p.delete('page'); else p.set('page', String(n));
@@ -64,17 +83,20 @@ export default function Customers() {
 
   // The search sent to the server waits for typing to pause: a phone number is ten keystrokes.
   // A new search starts at page 1; arriving with the same search keeps the page.
+  // It writes on the address as it is THEN: written on the one from before the pause, a filter taken off meanwhile came back.
+  const now = useRef(null);
+  useEffect(() => { now.current = { search, setParams }; });
   useEffect(() => {
     const t = setTimeout(() => {
-      if (typed.trim() === search) return;
-      setParams(p => {
+      if (typed.trim() === now.current.search) return;
+      now.current.setParams(p => {
         if (typed.trim()) p.set('q', typed.trim()); else p.delete('q');
         p.delete('page');
         return p;
       }, { replace: true });
     }, 300);
     return () => clearTimeout(t);
-  }, [typed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [typed]);
 
   const open = (c) => navigate(`/customers/${c.id}`);
 
@@ -138,8 +160,9 @@ export default function Customers() {
           className="input-field"
           type="search"
           value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder="Name, phone, code, email or bill number"
+          onChange={(e) => { setTyped(e.target.value); if (words !== null && ezy.state !== 'waiting') closeEzy(); }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && offersEzy && total === 0 && !result.isFetching) askEzy(typed.trim()); }}
+          placeholder={byWords ? 'Name, phone, or ask Ezy' : 'Name, phone, code, email or bill number'}
           aria-label="Search customers"
           autoComplete="off"
           enterKeyHint="search"
@@ -164,6 +187,7 @@ export default function Customers() {
         </Select>
       </span>
       </div>
+      {byWords && <EzySearch ezy={ezy} words={words} typed={typed} filtered={filtered} onAsk={askEzy} onWrong={notRight} onClose={closeEzy} />}
 
       {filtered && (
         <>

@@ -9,6 +9,7 @@ import { formatDay } from '../utils/dates';
 import RemindOwed from './RemindOwed';
 import SendOne from './SendOne';
 import { PicksSheet } from './NextCards';
+import Ezy from './Ezy';
 
 /**
  * A customer in short (approved drawing, 24 Dec), straight after their name: who they are, and at most three things to
@@ -25,7 +26,12 @@ export default function CustomerShort({ data, profile, onWork }) {
     <section className="crm-card gl" data-testid="short">
       <div className="gl-in">
         <h2>In short</h2>
-        <p className="gl-short" data-testid="short-words">{data.short.map((x, i) => (x.b ? <strong key={i}>{x.t}</strong> : <span key={i}>{x.t}</span>))}</p>
+        {/* What bills say is a plain fact; only the words Ezy read from what was written carry its face. */}
+        <div data-testid="short-words">
+          <p className="gl-short">{data.short.filter(x => !x.ai).map((x, i) => (x.b ? <strong key={i}>{x.t}</strong> : <span key={i}>{x.t}</span>))}</p>
+          {data.short.filter(x => x.ai).map(x => <div key={x.t} className="gl-read" data-testid="short-read"><Ezy mood="ready" size={44} /><p><b>Ezy read this in what was written</b><span>{x.t}</span></p></div>)}
+        </div>
+        {data.reading && <div className="gl-read" role="status" data-testid="short-reading"><Ezy mood="read" size={44} /><p>Ezy is reading what was written lately.</p></div>}
         <Sources from={data.from} understood={data.understood} customerId={profile.id} />
       </div>
       <div className="gl-next">

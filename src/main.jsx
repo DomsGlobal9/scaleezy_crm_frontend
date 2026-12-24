@@ -31,6 +31,7 @@ import './styles/page-help.css'; // "How it works" on every page (16 Dec)
 import './styles/responsive.css'; // every device (19 Nov)
 import './styles/sheets.css'; // popups as sheets on phones (9 Dec)
 import './styles/phone-rows.css'; // rows and tabs on phones (9 Dec)
+import './styles/ezy.css'; // Ezy, the AI helper (24 Dec)
 import './styles/customer-short.css'; // over the customer header's phone rules (24 Dec)
 import './styles/switch-app.css'; // last: Switch app, over the top bar's columns (23 Dec)
 import App from './App.jsx';

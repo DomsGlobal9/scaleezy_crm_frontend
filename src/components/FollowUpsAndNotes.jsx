@@ -36,7 +36,10 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
   const [adding, setAdding] = useState(!!params.get('followup'));
   const askedAt = params.get('followup');
   useEffect(() => { if (askedAt) setAdding(true); }, [askedAt]);
-  const [writing, setWriting] = useState(false);
+  // The same for a note, from the phone's Note button at the top of the page (?note=, 24 Dec).
+  const noteAt = params.get('note');
+  const [writing, setWriting] = useState(!!noteAt);
+  useEffect(() => { if (noteAt) setWriting(true); }, [noteAt]);
   // The one open for changing (its id), and what is being asked about: { kind: 'note' | 'followup', id, body }.
   const [editing, setEditing] = useState(null);
   // A suggestion from a note being changed before it is added (24 Dec).

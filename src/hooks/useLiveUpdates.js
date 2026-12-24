@@ -16,14 +16,15 @@ import { API_BASE_URL } from '../lib/config';
 export const TOPIC_KEYS = {
   customers: [['customers'], ['customer'], ['customerFrom'], ['groups'], ['group'], ['segments'], ['segment'], ['segmentPreview'], ['lookup'], ['counterCard'], ['today'], ['todayCount'], ['merges'], ['notifications'], ['sales', 'find']],
   timeline: [['dues'], ['customer'], ['customers'], ['today'], ['todayCount'], ['week'], ['counterCard'], ['segments'], ['segment'], ['sales', 'dashboard'], ['sales', 'visit']],
-  notes: [['notes'], ['followups'], ['customer'], ['today'], ['todayCount'], ['notifications'], ['reviews']],
+  notes: [['notes'], ['followups'], ['customer'], ['today'], ['todayCount'], ['notifications'], ['reviews'], ['ezy', 'waiting']],
   today: [['today'], ['todayCount'], ['week'], ['customer']],
   floor: [['sales', 'dashboard'], ['sales', 'visit'], ['arrivals'], ['week'], ['counterCard'], ['customer'], ['notifications']],
   merges: [['merges'], ['customers'], ['notifications']],
-  reviews: [['reviews'], ['customer'], ['notifications']],
+  reviews: [['reviews'], ['customer'], ['notifications'], ['ezy', 'waiting'], ['ezy', 'reviews']],
   messages: [['messages'], ['week'], ['customer'], ['today']],
   segments: [['segments'], ['segment'], ['segmentChoices']],
-  settings: [['shop'], ['festivals'], ['notifications'], ['staff'], ['door-qr']]
+  ezy: [['ezy']],
+  settings: [['ezy'], ['shop'], ['festivals'], ['notifications'], ['staff'], ['door-qr']]
 };
 const EVERYTHING = Object.keys(TOPIC_KEYS);
 const FALLBACK_MS = 60_000;

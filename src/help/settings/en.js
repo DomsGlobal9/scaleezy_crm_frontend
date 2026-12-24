@@ -119,11 +119,6 @@ export const BLOCKS = {
     ['CRM notes who buys for them', "A bill in the weeks before a ticked festival counts as buying for it, on the customer's page."],
     ['Nothing is sent', 'Festivals never send a message on their own. You decide what to do with them.']
   ],
-  'notes-steps': [
-    ['Write notes as you do now', 'A note is saved at once. Nobody waits.'],
-    ['A follow-up is suggested', 'When a new note names a day, like "call Friday", CRM suggests a follow-up under it, usually in under a minute. Telugu and Hindi notes work too.'],
-    ['You decide', 'Add it, change it first, or say no. Nothing is added or sent on its own. Notes are read on ScaleEzy\'s own server.']
-  ],
   'summary-steps': [
     ['Open a customer', 'The card is at the top of their page, under the name.'],
     ['Read it before you speak', 'What they buy, how often they come, and what they asked for. One tap shows the notes and bills it came from.'],

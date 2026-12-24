@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { appsOf } from '../../lib/switchApp';
 import { useUsesServices } from '../../hooks/useBoutique';
 import { useLatest } from '../../hooks/useLatest';
+import { useEzy } from '../../hooks/useEzy';
 import { pageHelp, useHelpLanguage } from '../../help/pages';
 import HelpLanguages, { centreOf, useInk, usePop } from './HelpLanguages';
 
@@ -26,7 +27,8 @@ export default function PageHelp({ id, has }) {
   const { hasLogistics, user } = useAuth();
   const apps = appsOf(user);
   const boutique = useUsesServices();
-  const h = pageHelp(id, words, { boutique, logistics: hasLogistics, inventory: apps.length > 1 && apps.includes('inventory'), ...has });
+  const ezy = useEzy().data?.on ?? {};
+  const h = pageHelp(id, words, { ezyNotes: ezy.notes, ezyLeads: ezy.leads, ezySearch: ezy.search, ezyCampaigns: ezy.campaigns, ezyReviews: ezy.reviews, boutique, logistics: hasLogistics, inventory: apps.length > 1 && apps.includes('inventory'), ...has });
   if (!h) return null;
   return (
     <>

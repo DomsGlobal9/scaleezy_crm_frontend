@@ -47,13 +47,13 @@ async function main() {
     const o = await as(browser, 'owner', { width: 1366, height: 900 });
     await o.page.goto(url); await o.page.getByTestId('numbers').waitFor();
     check('off: the page is as it was (visits line, no card)', (await o.page.getByTestId('short').count()) === 0 && (await o.page.getByTestId('visits-line').count()) === 1);
-    await o.page.goto(`${APP}/settings`); await o.page.getByTestId('st-go-summary').click();
+    await o.page.goto(`${APP}/settings?section=summary`); await o.page.waitForURL('**/ezy');
     const sw = o.page.getByTestId('summary-switch'); await sw.waitFor();
-    check('the switch starts off, with how it works', (await sw.getAttribute('aria-checked')) === 'false' && (await o.page.getByTestId('summary-steps').count()) === 1);
+    check('the switch is on Ezy\'s page (an old Settings link too), and starts off', (await sw.getAttribute('aria-checked')) === 'false');
     await sw.click(); await o.page.waitForFunction(() => document.querySelector('[data-testid="summary-switch"]')?.getAttribute('aria-checked') === 'true');
     await o.page.screenshot({ path: path.join(shots, 'short-settings.png') });
     const s = await as(browser, 'sales', { width: 1366, height: 900 });
-    await s.page.goto(`${APP}/settings?section=summary`); await wait(1200);
+    await s.page.goto(`${APP}/ezy`); await wait(1200);
     check('staff have no such setting', (await s.page.getByTestId('summary-switch').count()) === 0);
 
     // ── On, and something written while the page is open ──

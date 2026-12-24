@@ -54,12 +54,10 @@ async function main() {
   try {
     // ── The owner's switch ──
     const o = await as(browser, 'owner', { width: 1280, height: 900 });
-    await o.page.goto(`${APP}/settings`);
-    await o.page.getByTestId('st-go-notes').click();
+    await o.page.goto(`${APP}/ezy`);
     const sw = o.page.getByTestId('notes-switch');
     await sw.waitFor();
-    check('Settings has "Follow-ups from notes", off at the start', (await sw.getAttribute('aria-checked')) === 'false');
-    check('"How it works" is there', (await o.page.getByTestId('notes-steps').count()) === 1);
+    check('Ezy has "Follow-ups from notes", off at the start', (await sw.getAttribute('aria-checked')) === 'false');
     await sw.click();
     await o.page.waitForFunction(() => document.querySelector('[data-testid="notes-switch"]')?.getAttribute('aria-checked') === 'true');
     check('one tap switches it on', true);
@@ -74,7 +72,7 @@ async function main() {
     await under(s.page, N1).waitFor({ timeout: 15000 });
     await stub('mode', { mode: 'normal' });
     const text = (await under(s.page, N1).innerText()).replace(/\s+/g, ' ');
-    check('phone: the suggestion comes by itself, under its note', /Follow-up from this note\? Green silk saree, up to ₹8,000/.test(text) && text.includes(`${weekday(day(3)).slice(0, 3)} ${Number(day(3).slice(8))}`) && /for you/.test(text), text);
+    check('phone: the suggestion comes by itself, under its note', /Ezy found a follow-up in this note Green silk saree, up to ₹8,000/.test(text) && text.includes(`${weekday(day(3)).slice(0, 3)} ${Number(day(3).slice(8))}`) && /for you/.test(text), text);
     await s.page.getByRole('button', { name: 'Close' }).first().click().catch(() => {});
     await under(s.page, N1).scrollIntoViewIfNeeded();
     await s.page.screenshot({ path: path.join(shots, 'ns-phone.png') });
@@ -145,22 +143,19 @@ async function main() {
     }
 
     // ── The counts, the languages, off again, and a shop where it is not set up ──
-    await o.page.goto(`${APP}/settings?section=notes`);
+    await o.page.goto(`${APP}/ezy`); await o.page.getByTestId('notes-counts').waitFor();
     const counts = await o.page.getByTestId('notes-counts').innerText();
     const n = counts.match(/(\d+) suggested, (\d+) added as they were, (\d+) changed first, (\d+) not used(?:, (\d+) waiting)?/)?.slice(1).map(x => Number(x ?? 0));
     check('the owner sees how many were used, and they add up', !!n && n[0] === n[1] + n[2] + n[3] + n[4] && n[2] >= 1, counts);
     await o.page.screenshot({ path: path.join(shots, 'ns-settings.png') });
-    const first = new Set();
-    for (const l of ['en', 'hi', 'te', 'ta', 'kn']) { await o.page.evaluate(x => localStorage.setItem('scaleezy_help_lang', x), l); await o.page.reload(); const b = o.page.getByTestId('notes-steps'); await b.waitFor(); await o.page.waitForTimeout(400); if (await b.getByRole('button').count() && !(await b.locator('li').count())) await b.getByRole('button').first().click(); await o.page.waitForTimeout(500); first.add((await o.page.locator('body').innerText()).match(/(Write notes as you do now|नोट वैसे ही लिखें|ఇప్పుడు రాసినట్లే|இப்போது எழுதுவது|ಈಗ ಬರೆಯುವಂತೆಯೇ)/)?.[0]); }
-    check('"How it works" in all five languages', first.size === 5 && !first.has(undefined), [...first]);
-    await o.page.evaluate(() => localStorage.removeItem('scaleezy_help_lang')); await o.page.reload();
     await o.page.getByTestId('notes-switch').click();
     await o.page.waitForFunction(() => document.querySelector('[data-testid="notes-switch"]')?.getAttribute('aria-checked') === 'false');
     await o.page.goto(url); await o.page.getByTestId('note').filter({ hasText: N6 }).waitFor();
     check('switched off: notes as before, no suggestions', (await o.page.getByTestId('note-suggestion').count()) === 0);
-    await o.page.route('**/shop/note-suggestions', r => r.fulfill({ json: { success: true, data: { available: false, on: false, counts: { suggested: 0, added: 0, changed: 0, notUsed: 0, waiting: 0 } } } }));
+    await o.page.route('**/api/v1/ezy', r => r.fulfill({ json: { success: true, data: { available: false, on: {} } } }));
     await o.page.goto(`${APP}/settings`); await o.page.getByTestId('st-go-prices').waitFor(); await o.page.waitForTimeout(800);
-    check('where no model is set up, Settings does not offer it', (await o.page.getByTestId('st-go-notes').count()) === 0);
+    check('where no model is set up, neither Settings nor the menu offers Ezy; the summary keeps its switch', !(await o.page.getByTestId('st-go-ezy').count()) && !(await o.page.getByTestId('nav-ezy').count()) && (await o.page.getByTestId('st-go-summary').count()) === 1);
+    await o.page.getByTestId('st-go-summary').click(); await o.page.getByTestId('summary-switch').waitFor(); check('...with how it works', (await o.page.getByTestId('summary-steps').count()) === 1);
   } finally {
     await browser.close();
     await stub('reset');

@@ -15,6 +15,9 @@ import BookSheet from './BookSheet';
 import EditDetails, { AddNumber } from './EditDetails';
 import ConfirmDialog from './common/ConfirmDialog';
 import { useSendKey } from '../hooks/useLatest';
+import { useLeadDraft } from '../hooks/useEzy';
+import { SuggestedReply, gapsIn, putIn } from './EzySays';
+import Ezy from './Ezy';
 
 /**
  * One lead, open (the mockup approved 25 Nov): who they are and where they came from, who on the team has them, the
@@ -96,6 +99,24 @@ export default function LeadPanel({ id, boutique, onBack }) {
     setFollow({ day: l.nextFollowUpAt ? dayKey(new Date(l.nextFollowUpAt)) : '', note: l.followUpNote ?? '' });
     setWants({ occasion: l.interest?.occasion ?? '', budget: l.interest?.budget ?? '', wants: l.interest?.wants ?? '' });
   }, [l?.id, l?.nextFollowUpAt, l?.followUpNote]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ezy (24 Dec): a reply to look at, and what they want from their own words, only while nobody has written that down.
+  const canWork = mayWork && !!l && l.stage !== 'won' && l.stage !== 'lost' && !l.removed;
+  const draft = useLeadDraft(canWork ? id : null, q.data?.activities?.at(-1)?.id);
+  const before = useRef(null);
+  // It came after the lead was opened: the history (never the page) moves down to show it.
+  const said = useRef(null);
+  useEffect(() => { if (draft?.state && said.current) said.current.scrollTop = said.current.scrollHeight; }, [draft?.state]);
+  const written = ['occasion', 'budget', 'wants'].some(k => l?.interest?.[k]);
+  const heard = canWork && !written && draft?.answer && ['occasion', 'budget', 'wants'].some(k => draft.answer[k]) ? draft.answer : null;
+  const heardKey = heard ? JSON.stringify([heard.occasion, heard.budget, heard.wants]) : null;
+  useEffect(() => {
+    if (!heardKey) return undefined;
+    const [occasion, budget, wanted] = JSON.parse(heardKey).map(x => x && x[0].toUpperCase() + x.slice(1));
+    setWants(w => ({ occasion: w.occasion || occasion || '', budget: w.budget || budget || '', wants: w.wants || wanted || '' }));
+    // Not right, or something else now: only what Ezy put there goes; what a person typed stays.
+    return () => setWants(w => ({ occasion: w.occasion === occasion ? '' : w.occasion, budget: w.budget === budget ? '' : w.budget, wants: w.wants === wanted ? '' : w.wants }));
+  }, [heardKey, l?.id, l?.nextFollowUpAt, l?.followUpNote]);
+  const gaps = gapsIn(draft?.answer?.reply).filter(g => text.includes(g));
 
   if (q.isLoading) return <div className="lp lp-empty"><Loader2 size={16} className="animate-spin" /> Loading…</div>;
   if (q.isError || !l) return <div className="lp lp-empty">{q.error?.message || 'That lead could not be opened.'}</div>;
@@ -175,7 +196,7 @@ export default function LeadPanel({ id, boutique, onBack }) {
 
       <div className="lp-body">
         <div className="lp-chat">
-          <div className="lp-scroll" aria-label="History">
+          <div className="lp-scroll" aria-label="History" ref={said}>
             {history.map(a => a.kind === 'in'
               ? <div key={a.id} className="rp-bubble them"><span>{a.text}</span><small>WhatsApp · {dayName(a.at)}, {clock(a.at)}</small></div>
               : a.kind === 'out'
@@ -183,6 +204,8 @@ export default function LeadPanel({ id, boutique, onBack }) {
                 : <Event key={a.id} a={a} />)}
             {/* Sent before the history began (older replies). */}
             {!history.some(a => a.kind === 'out') && (q.data.messages ?? []).slice().reverse().map((m, i) => <div key={`m${i}`} className="rp-bubble me"><span>{m.text}</span><small>{m.by} · {TICKS[m.whatsapp] ?? m.state} · {dayName(m.at)}</small></div>)}
+            {/* At the end of what was said, so the reply box and Send under it stay in view on a computer. */}
+            {canWork && l.customer?.phone && <SuggestedReply draft={draft} testid="ezy-lead" then="then press Send" onUse={(words) => { setText(putIn(text, before.current, words)); before.current = words; }} />}
             <div ref={end} />
           </div>
           {mayWork && !done && (
@@ -190,9 +213,10 @@ export default function LeadPanel({ id, boutique, onBack }) {
               {l.customer?.phone && (
                 <div className="lp-send">
                   <textarea className="ms-area" rows={2} maxLength={1000} value={text} onChange={e => setText(e.target.value)} placeholder="Type a reply. It goes on WhatsApp from the shop's number." aria-label="Reply" data-testid="lead-text" />
-                  <button type="button" className="btn-primary" disabled={!text.trim() || reply.isPending} onClick={send} data-testid="lead-send">{reply.isPending ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={15} />} Send</button>
+                  <button type="button" className="btn-primary" disabled={!text.trim() || gaps.length > 0 || reply.isPending} onClick={send} data-testid="lead-send">{reply.isPending ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={15} />} Send</button>
                 </div>
               )}
+              {gaps.length > 0 && <p className="ez-hint" role="status" data-testid="ezy-gap">Fill in {gaps.join(' and ')} first. Then you can send.</p>}
               {/* One main action, the rest behind "More" on a phone (the owner's rule 3, 9 Dec); a computer shows them all. */}
               <div className="lp-acts">
                 {l.customer && !l.customer.phone && <AddNumber customer={l.customer} className="btn-secondary bw-btn" />}
@@ -230,6 +254,7 @@ export default function LeadPanel({ id, boutique, onBack }) {
           {mayWork && !done && <button type="button" className="btn-secondary lp-save" disabled={change.isPending} onClick={() => act({ nextFollowUpAt: follow.day || null, followUpNote: follow.note.trim() || null }, follow.day ? `Follow up on ${dayName(`${follow.day}T12:00`)}.` : 'No follow-up day.')} data-testid="follow-save">Save follow-up</button>}
 
           <h3>What they want</h3>
+          {heard && <p className="ez-filled" data-testid="ezy-filled"><Ezy mood="ready" size={40} /> <span>Ezy filled this in from their words. Check it, then Save.</span></p>}
           {[['occasion', 'Occasion', 'Sister\'s wedding'], ['budget', 'Budget', '₹15,000'], ['wants', 'Looking for', 'Green Kanchi silk']].map(([k, label, ph]) => (
             <label key={k} className="lp-field"><span>{label}</span><input className="input-field" value={wants[k]} maxLength={200} placeholder={ph} onChange={e => setWants(w => ({ ...w, [k]: e.target.value }))} disabled={!mayWork || done} /></label>
           ))}

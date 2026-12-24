@@ -47,9 +47,12 @@ async function main() {
       await side.locator('.crm-tab', { hasText: 'Today' }).waitFor({ timeout: 20000 });
       check('desktop: the sidebar is on screen', await side.isVisible());
       check('desktop: no phone bar', !(await page.locator('.crm-mobilebar').isVisible()));
+      // Ezy, the AI helper, only where a model is set up (24 Dec).
+      const ezy = (await (await page.request.get(`${process.env.CRM_URL || 'http://localhost:4008'}/api/v1/ezy`)).json()).data?.available === true;
+      if (ezy) await side.getByTestId('nav-ezy').waitFor();
       const places = await side.locator('.crm-tab .crm-tab-label').allInnerTexts();
       // The menu under four headings (the owner's F1, 18 Dec): Work, Customers, Messages, Owner.
-      check('desktop (owner): Work (To do today, Shop floor, Leads and replies), Customers (All customers, Lists, Money owed, Reviews, Festivals), Messages (Campaigns), Owner (This week, Settings)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads and replies', 'All customers', 'Lists', 'Money owed', 'Reviews', 'Festivals', 'Campaigns', 'This week', 'Settings']), places);
+      check('desktop (owner): Work (To do today, Shop floor, Leads and replies), Customers (All customers, Lists, Money owed, Reviews, Festivals), Messages (Campaigns), Owner (This week, Settings)', JSON.stringify(places) === JSON.stringify(['To do today', 'Shop floor', 'Leads and replies', ...(ezy ? ['Ezy'] : []), 'All customers', 'Lists', 'Money owed', 'Reviews', 'Festivals', 'Campaigns', 'This week', 'Settings']), places);
       check('desktop: the four headings', JSON.stringify(await side.locator('.crm-nav-head').allInnerTexts()) === JSON.stringify(['Work', 'Customers', 'Messages', 'Owner']), await side.locator('.crm-nav-head').allInnerTexts());
       check('desktop: Today is marked as where you are', /\bon\b/.test(await side.locator('.crm-tab', { hasText: 'Today' }).getAttribute('class')));
       const width = await side.evaluate(el => el.getBoundingClientRect().width);

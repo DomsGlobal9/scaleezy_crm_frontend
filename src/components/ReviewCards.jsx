@@ -6,6 +6,8 @@ import { usePermission } from '../hooks/usePermission';
 import { useHideReasons, useReviewAct } from '../hooks/useReviews';
 import { formatDay } from '../utils/dates';
 import LoadFailed from './LoadFailed';
+import { SuggestedReply, putIn } from './EzySays';
+import { useReviewDrafts } from '../hooks/useEzy';
 
 /**
  * A customer's review or private feedback, and what the shop may do with it: reply, hide for a listed
@@ -52,6 +54,10 @@ export function ReviewActions({ review: r, note }) {
   const [hiding, setHiding] = useState(false);
   const [error, setError] = useState(null);
   const box = useRef(null);
+  // Ezy's first words for one that waits for a reply (24 Dec). They go in the box; only Save puts them on the shop.
+  const drafts = useReviewDrafts(can('crm:reviews') && !!r.needsReply && !r.reply && !r.hidden);
+  const draft = r.needsReply && !r.reply && !r.hidden ? drafts[r.id] ?? null : null;
+  const before = useRef(null);
   const closeHide = useCallback(() => setHiding(false), []);
 
   useEffect(() => { if (replying) box.current?.focus(); }, [replying]);
@@ -71,8 +77,11 @@ export function ReviewActions({ review: r, note }) {
     run({ act: 'reply', id: r.id, value: text }, () => { setReplying(false); toast.success('Reply saved.'); });
   };
 
+  const suggested = <SuggestedReply draft={draft} testid="ezy-review" then="then save it" onUse={(words) => { setText(t => putIn(replying ? t : '', before.current, words).slice(0, REPLY_LIMIT)); before.current = words; setError(null); setReplying(true); }} />;
   if (replying) {
     return (
+      <>
+      {suggested}
       <form className="rv-form" onSubmit={saveReply}>
         <textarea ref={box} className="input-field rv-area" rows={3} maxLength={REPLY_LIMIT} value={text} onChange={(e) => setText(e.target.value)} aria-label="Your reply" data-testid="reply-box" />
         {error && <p className="pe-err" role="alert" data-testid="review-error">{error}</p>}
@@ -84,12 +93,14 @@ export function ReviewActions({ review: r, note }) {
           <span className="rv-note">{text.length} of {REPLY_LIMIT} letters. It shows on the shop.</span>
         </div>
       </form>
+      </>
     );
   }
 
   const openReply = () => { setText(r.reply ?? ''); setError(null); setReplying(true); };
   return (
     <>
+      {suggested}
       {error && <p className="pe-err" role="alert" data-testid="review-error">{error}</p>}
       {r.hidden ? (
         <div className="rv-acts">

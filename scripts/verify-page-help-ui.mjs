@@ -62,7 +62,7 @@ function words() {
   console.log('\n1. The words');
   const en = langs.en.PAGES;
   const ids = Object.keys(en);
-  check('1a 25 pages have help', ids.length === 25, ids.length);
+  check('1a 26 pages have help', ids.length === 26, ids.length);
   for (const [l, m] of Object.entries(langs)) {
     const bad = ids.filter(id => {
       const p = m.PAGES[id];
@@ -111,7 +111,7 @@ async function main() {
     // At the door joined Shop floor, and groups and saved lists are one Lists page (the owner's flows, 18 Dec).
     ['sales', '/sales'], ['today', '/today'], ['week', '/week'], ['leads', '/leads'],
     ['customers', '/customers'], ['owed', '/money-owed'], ['reviews', '/reviews'], ['lists', '/lists'], ['campaigns', '/campaigns'],
-    ['settings', '/settings'], ['customer', `/customers/${cust}`], ['duplicates', '/duplicates'], ['ratedlow', '/reviews/rated-low'],
+    ['settings', '/settings'], ['ezy', '/ezy'], ['customer', `/customers/${cust}`], ['duplicates', '/duplicates'], ['ratedlow', '/reviews/rated-low'],
     ['festivals', '/festivals'], ['doorqr', '/door-qr'], ['listedit', '/segments/new'], ['campaignedit', '/campaigns/new'],
     ...(groupKey ? [['group', `/groups/${groupKey}`]] : []), ...(segmentId ? [['list', `/segments/${segmentId}`]] : []),
     ...(campaignId ? [['campaign', `/campaigns/${campaignId}`]] : []), ...(visitId ? [['visit', `/sales/visit/${visitId}`]] : []),

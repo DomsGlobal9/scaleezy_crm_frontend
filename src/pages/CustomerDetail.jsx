@@ -5,7 +5,7 @@ import { backWords } from '../utils/backTo';
 import {
   ArrowLeft, Loader2, IndianRupee, Undo2, Star, Wallet, DoorOpen, Eye, MessageCircle, NotebookPen,
   CircleCheck, CircleAlert, CircleSlash, ExternalLink, UserX, ShieldOff, CalendarClock, ShieldCheck, ChevronRight, ChevronDown,
-  Phone, Mail, MapPin, Cake, Heart, Receipt, Trash2, Pencil,
+  Phone, Mail, MapPin, Cake, Heart, Receipt, StickyNote, Trash2, Pencil,
   Scissors
 } from 'lucide-react';
 import { useCounterCard } from '../hooks/useCounter';
@@ -149,6 +149,8 @@ export default function CustomerDetail() {
     if (narrow) next.set('tab', 'work');
     return next;
   }, { replace: true });
+  // The phone's Note button (24 Dec: the notes were hidden in the last tab, and nobody found them).
+  const writeNote = () => setParams(prev => { const next = new URLSearchParams(prev); next.set('note', String(Date.now())); next.set('tab', 'work'); return next; }, { replace: true });
   const show = (key) => setParams(prev => { const next = new URLSearchParams(prev); next.set('tab', key); return next; }, { replace: true });
 
   // On a phone the tabs scroll sideways: the open one is brought into view, so arriving on it shows it.
@@ -195,7 +197,7 @@ export default function CustomerDetail() {
         <div className="crm-card"><LoadFailed what="this customer" error={customer.error} onRetry={() => customer.refetch()} /></div>
       ) : (
         <>
-          <Header profile={customer.data.profile} numbers={customer.data.numbers} short={short} back={{ onClick: back, label: backLabel, testid: 'cp-back' }} />
+          <Header profile={customer.data.profile} numbers={customer.data.numbers} short={short} onNote={narrow && can('crm:customer:update') ? writeNote : null} back={{ onClick: back, label: backLabel, testid: 'cp-back' }} />
           {short && <CustomerShort key={customer.data.profile.id} data={brief.data} profile={customer.data.profile} onWork={() => show('boutique')} />}
           {boutique && <AppointmentStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} />}
           {boutique && <BoutiqueStrip customerId={customer.data.profile.id} onOpen={() => show('boutique')} readyShown={short && !!brief.data?.todo.some(t => t.key === 'ready')} />}
@@ -323,7 +325,7 @@ function DateReach({ icon: Icon, label, value, onChange }) {
  * their offers answer and dates can be changed here (customer:update), and the owner can delete them;
  * each is done in Inventory (services/customers/profile-edit there and here).
  */
-function Header({ profile: p, numbers: n, back, short }) {
+function Header({ profile: p, numbers: n, back, short, onNote }) {
   const { can, isOwner } = usePermission();
   // A shop without Inventory keeps its customers in CRM: their answer, dates and deleting are done here.
   const { hasInventory } = useAuth();
@@ -349,6 +351,8 @@ function Header({ profile: p, numbers: n, back, short }) {
   const code = [p.code, p.companyName, p.customerType === 'WALK_IN' ? 'Walk-in' : null, p.fromRecords ? 'from earlier records' : `customer since ${monthYear(p.createdAt)}`];
   const consent = <Consent consent={p.consent} customerId={p.id} name={p.name} inventoryHref={inventoryHref} editable={editable} hasPhone={!!p.phone} />;
   const message = mayMessage && <button type="button" className={`${short ? 'btn-secondary' : 'btn-primary'} cp-btn`} onClick={() => setMessaging(true)} data-testid="message-one"><MessageCircle size={14} /> Message</button>;
+
+  const note = onNote && <button type="button" className="btn-secondary cp-btn" onClick={onNote} data-testid="note-one"><StickyNote size={14} aria-hidden="true" /> Note</button>;
 
   // Open in Inventory only for a person Inventory knows: CRM's own id is not Inventory's (plan §14).
   const more = (
@@ -377,8 +381,8 @@ function Header({ profile: p, numbers: n, back, short }) {
         title={<>{p.name}{p.tags.map(t => <span key={t} className="crm-tag">{t}</span>)}</>}
         meta={folded ? [] : code}
         badges={folded ? null : consent}
-        actions={folded ? null : <>{message}{more}</>} />
-      {folded && <div className="ph-acts">{message}{p.phone && <a className="btn-secondary cp-btn" href={`tel:${p.phone}`} data-testid="call-one"><Phone size={14} aria-hidden="true" /> Call</a>}{more}</div>}
+        actions={folded ? null : <>{message}{note}{more}</>} />
+      {folded && <div className="ph-acts">{message}{p.phone && <a className="btn-secondary cp-btn" href={`tel:${p.phone}`} data-testid="call-one"><Phone size={14} aria-hidden="true" /> Call</a>}{note}{more}</div>}
       {!folded && reach}
       {editingDates && <DatesEditor customerId={p.id} birthday={p.birthday} anniversary={p.anniversary} onClose={() => setEditingDates(false)} />}
       {editing && <EditDetails customer={p} onClose={() => setEditing(false)} />}

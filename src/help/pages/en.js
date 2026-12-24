@@ -106,7 +106,8 @@ export const PAGES = {
     ],
     good: [
       'A reply goes from the shop\'s WhatsApp number and stays on their record.',
-      { only: 'boutique', text: 'Enquiries from the Boutique app land here too.' }
+      { only: 'boutique', text: 'Enquiries from the Boutique app land here too.' },
+      { only: 'ezyLeads', text: 'Ezy, the AI helper, writes a reply for you to check. If it leaves words in [ ], fill them in. It is sent only when you press Send.' }
     ],
     who: 'all'
   },
@@ -171,7 +172,8 @@ export const PAGES = {
     good: [
       'A filter you use often can be saved as a Saved list.',
       'A person added in Inventory or at the till shows here by themselves.',
-      { only: 'boutique', text: 'So does a person added in the Boutique app.' }
+      { only: 'boutique', text: 'So does a person added in the Boutique app.' },
+      { only: 'ezySearch', text: 'You can also type who you are looking for, like "silk buyers who have not come for 3 months", and press Ask Ezy.' }
     ],
     who: 'all'
   },
@@ -186,7 +188,8 @@ export const PAGES = {
     good: [
       { only: 'summary', text: '"In short" says who they are; "What you can do" gives up to three next steps. Nothing is sent or added until you press.' },
       'Changes made in Inventory show here by themselves.',
-      { only: 'boutique', text: "The Boutique app's work for them shows here too." }
+      { only: 'boutique', text: "The Boutique app's work for them shows here too." },
+      { only: 'ezyNotes', text: 'Write a note that names a day, like "call Friday", and Ezy suggests a follow-up under it. On a phone, the Note button is at the top.' }
     ],
     who: 'all'
   },
@@ -209,7 +212,10 @@ export const PAGES = {
       ['Open the customer', 'See their visit and what they bought.'],
       ['Reply or close it', 'Reply, or mark it handled.']
     ],
-    good: ['Low ratings also wait on Rated 1 or 2, for a call.'],
+    good: [
+      'Low ratings also wait on Rated 1 or 2, for a call.',
+      { only: 'ezyReviews', text: 'Under a review that needs a reply, Ezy suggests one. It shows on the shop only after you save it.' }
+    ],
     who: 'all'
   },
   ratedlow: {
@@ -311,7 +317,10 @@ export const PAGES = {
       ['What it says', 'Words, a picture and a link, with what the customer sees beside it.'],
       ['Save a draft', 'The box says how many will get it, and why the rest are left out.']
     ],
-    good: ['Nothing is sent from here. You start it from its own page, after a test.'],
+    good: [
+      'Nothing is sent from here. You start it from its own page, after a test.',
+      { only: 'ezyCampaigns', text: 'Say what it is about and press "Write it for me": Ezy writes the message and you change what you like.' }
+    ],
     who: 'messages'
   },
   campaign: {
@@ -324,6 +333,21 @@ export const PAGES = {
     ],
     good: ['A stopped campaign sends nothing more; what was sent stays counted.'],
     who: 'messages'
+  },
+  ezy: {
+    title: 'How Ezy works',
+    lede: 'Ezy is the AI helper. It prepares, you decide.',
+    steps: [
+      ['Choose what it may do', 'The owner switches each one on or off here, or all at once.'],
+      ['Ezy prepares', 'It reads new notes, messages and reviews, and writes first words. That takes up to a minute; nobody has to wait.'],
+      ['You check and press', 'Use it, change it, or press "Not right". Nothing is sent, saved or changed until somebody presses.']
+    ],
+    good: [
+      'It can be wrong. Read its words before you use them.',
+      'It does not know your prices, stock or opening hours. It leaves [ ] for you to fill in.',
+      'Everything is read on ScaleEzy\'s own server.'
+    ],
+    who: 'all'
   },
   settings: {
     title: 'How Settings works',

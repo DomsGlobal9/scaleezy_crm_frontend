@@ -68,16 +68,16 @@ export function sameShape(p, base) {
 /**
  * One page's help, ready to show, from a language's words (a module: { UI, WHO, PAGES }). Lines meant only for
  * Boutique or Logistics shops are left out unless the shop has that module, and those about Switch app unless this
- * person can open Inventory too (23 Dec), and those about "In short" unless the owner switched it on (24 Dec). null for a page with no help.
+ * person can open Inventory too (23 Dec), and those about "In short" unless the owner switched it on, and those about Ezy where it is off (24 Dec). null for a page with no help.
  * `shownIn` says which language the page is really in (English when the translation was not whole).
  */
-export function pageHelp(id, words = en, { boutique = false, logistics = false, inventory = false, summary = false } = {}) {
+export function pageHelp(id, words = en, { boutique = false, logistics = false, inventory = false, summary = false, ezyNotes = false, ezyLeads = false, ezySearch = false, ezyCampaigns = false, ezyReviews = false } = {}) {
   const base = en.PAGES[id];
   if (!base) return null;
   const whole = words !== en && sameShape(words.PAGES?.[id], base);
   const p = whole ? words.PAGES[id] : base;
   const w = whole ? words : en;
-  const has = { boutique, logistics, inventory, summary };
+  const has = { boutique, logistics, inventory, summary, ezyNotes, ezyLeads, ezySearch, ezyCampaigns, ezyReviews };
   const ui = Object.fromEntries(Object.entries(en.UI).map(([k, v]) => [k, filled(words.UI?.[k]) ? words.UI[k] : v]));
   return {
     title: p.title,

@@ -28,6 +28,7 @@ function useFresh() {
     qc.invalidateQueries({ queryKey: ['leads'] });
     qc.invalidateQueries({ queryKey: ['lead'] });
     qc.invalidateQueries({ queryKey: ['customer'] });
+    qc.invalidateQueries({ queryKey: ['ezy'] }); // answered, taken off or changed: what Ezy had waiting may be old
   };
 }
 export function useBook() {

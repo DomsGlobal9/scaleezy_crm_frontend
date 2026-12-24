@@ -1,0 +1,58 @@
+/* Ezy, the AI helper (24 Dec; mockups/ai-more.html). The box looks the same wherever Ezy wrote something. */
+.ezy { display: block; flex: none; pointer-events: none; }
+.ezy.ezy-tap { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ez { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 12px; border: 1px solid var(--border-focus); border-radius: 12px; background: var(--bg-card); }
+.ez-in { min-width: 0; display: grid; gap: 8px; align-content: center; min-height: 56px; }
+.ez p { margin: 0; }
+.ez-by { font-size: 13px; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
+.ez-by b { color: var(--text-primary); font-weight: 600; }
+.ez-words { font-size: 14px; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; white-space: pre-wrap; }
+.ez-hint { font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); }
+.ez-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ez-write { display: grid; gap: 10px; }
+.ez-filled { font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); margin: 0; display: flex; gap: 8px; align-items: center; }
+.gl-read { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.gl-read p { margin: 0; overflow-wrap: anywhere; }
+.gl-read b { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+.gl-read span { color: var(--text-primary); }
+
+/* A suggested follow-up under its note: the same box. */
+.ns-box { grid-template-columns: 44px minmax(0, 1fr); gap: 3px 10px; }
+.ns-box > .ezy { grid-row: 1 / span 3; }
+.ns-box > .ns-acts { grid-column: 1 / -1; }
+
+/* The page */
+.ez-page { display: grid; gap: 16px; align-content: start; }
+.ez-page h2 { margin: 0; font-size: 17px; }
+.ez-hero { display: flex; align-items: center; gap: 18px; padding: 16px 20px; }
+.ez-hero h2 { font-size: 21px; line-height: 1.3; }
+.ez-hero p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.ez-hub { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ez-hub.one { grid-template-columns: minmax(0, 760px); }
+.ez-hub > section { padding: 20px; min-width: 0; }
+.ez-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.ez-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--border-light); }
+.ez-list li:first-child { border-top: 0; }
+.ez-list li:last-child { padding-bottom: 0; }
+.ez-list b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.ez-list p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ez-sw-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ez-only { margin: 4px 0 6px; font-size: 13px; }
+.ez-sw { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--border-light); }
+.ez-sw:last-child { padding-bottom: 0; }
+.ez-sw h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.ez-sw p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); }
+.ez-sw .ez-lately { font-size: 12.5px; }
+
+@media (max-width: 960px) { .ez-hub { grid-template-columns: minmax(0, 1fr); } }
+/* Two cards would be thin strips on a tablet held up; there and on phones the switches come second. */
+@media (max-width: 640px) {
+  .ez-hero { padding: 14px 16px; gap: 12px; }
+  .ez-hero h2 { font-size: 18px; }
+  .ez-hero .ezy { width: 84px !important; height: 84px !important; }
+  .ez-hub > section { padding: 16px; }
+  .ez-list li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ez-list .cp-btn { justify-self: start; }
+  .ez-acts > button { min-height: 44px; }
+}
+@media (pointer: coarse) and (max-height: 500px) { .ez-acts > button, .ez-list .cp-btn, .ez-sw-head .cp-btn { min-height: 44px; } }

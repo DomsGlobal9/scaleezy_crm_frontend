@@ -53,6 +53,15 @@ export function tidy(rules) {
   return Object.fromEntries(Object.entries(rules ?? {}).filter(([, v]) => (Array.isArray(v) ? v.length > 0 : v !== '' && v !== null && v !== undefined && !(typeof v === 'number' && Number.isNaN(v)))));
 }
 
+/** Rules no button makes ("3 visits or more", "not back in 2 months"): said too, or the list would be cut without showing why. */
+const spanWord = (d) => { const [n, w] = d % 365 === 0 ? [d / 365, 'year'] : d % 30 === 0 ? [d / 30, 'month'] : d % 7 === 0 ? [d / 7, 'week'] : [d, 'day']; return `${n} ${w}${n === 1 ? '' : 's'}`; };
+const between = (from, to, one, more) => (from !== undefined && from === to ? `${from} ${from === 1 ? one : more}` : from !== undefined && to !== undefined ? `${from} to ${to} ${more}` : from !== undefined ? `${from} or more ${more}` : `${to} ${to === 1 ? one : more} at most`);
+const OWN_WORDS = {
+  bills: (r) => between(r.billsAtLeast, r.billsAtMost, 'bill', 'bills'),
+  visits: (r) => between(r.visitsAtLeast, r.visitsAtMost, 'time', 'times'),
+  visit: (r) => [r.seenWithinDays !== undefined && `In the last ${spanWord(r.seenWithinDays)}`, r.notSeenForDays !== undefined && `Not back in ${spanWord(r.notSeenForDays)}`].filter(Boolean).join(', ')
+};
+
 /** What is on, as chips: each with the rules it takes away. */
 export function chipsOf(rules) {
   const out = [];
@@ -69,6 +78,7 @@ export function chipsOf(rules) {
   for (const [name, group] of [['bills', 'Bills'], ['visits', 'Came'], ['visit', 'Last visit'], ['earlier', 'Past or new'], ['channel', 'Bought'], ['birthday', 'Birthday'], ['anniversary', 'Anniversary'], ['whatsapp', 'Offers']]) {
     const on = oneOfOn(rules, name);
     if (on) add(group, ONE_OF[name].options.find(o => o[0] === on)[1], ONE_OF[name].keys);
+    else if (OWN_WORDS[name] && ONE_OF[name].keys.some(k => rules[k] !== undefined)) add(group, OWN_WORDS[name](rules), ONE_OF[name].keys);
   }
   if (rules.returned) add('Returns', 'Has returned something', ['returned']);
   if (rules.pays) add('Usually pays by', rules.pays.map(payWord).join(' or '), ['pays']);
