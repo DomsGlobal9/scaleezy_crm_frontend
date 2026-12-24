@@ -173,6 +173,28 @@ async function main() {
     await context.close();
   }
 
+  // ── Typing, and a filter taken off around the moment the search is saved (300 ms after the last letter) ──
+  {
+    const { context, page } = await signedIn(browser, owner, { width: 1366, height: 900 });
+    const bad = [];
+    for (const [first, then, gap] of [['Gay', 'clear', 0], ['Gay', 'clear', 290], ['Gay', 'clear', 305], ['Gay', 'clear', 340], ['Gay', 'clear', 400], ['Gay', 'Gaya', 290], ['Gay', 'Gaya', 305], ['Gay', 'Gaya', 320], ['Gay', 'Gaya', 340]]) {
+      await page.goto(`${APP}/customers?rules=${encodeURIComponent('{"spentAtLeast":1000}')}`);
+      await page.getByTestId('filters-on').waitFor({ timeout: 20000 });
+      // Timed inside the page: the race itself, not the robot's own delay.
+      await page.evaluate(([one, two, ms]) => new Promise(done => {
+        const box = document.querySelector('main input[type=search]'), value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        const type = v => { value.set.call(box, v); box.dispatchEvent(new Event('input', { bubbles: true })); };
+        type(one);
+        setTimeout(() => { if (two === 'clear') document.querySelector('[data-testid="filters-clear-all"]').click(); else type(two); done(); }, ms);
+      }), [first, then, gap]);
+      await page.waitForTimeout(800);
+      const words = then === 'clear' ? first : then, kept = await page.locator('main input[type=search]').inputValue(), at = new URL(page.url()).searchParams;
+      if (kept !== words || at.get('q') !== words || at.has('rules') !== (then !== 'clear')) bad.push({ first, then, gap, kept, address: String(at) });
+    }
+    check('typing, then Clear all or another letter, at any moment: no word lost, no filter back', bad.length === 0, bad);
+    await context.close();
+  }
+
   await browser.close();
   console.log(failures === 0 ? '\nAll UI checks passed.' : `\n${failures} UI check(s) FAILED.`);
   process.exit(failures === 0 ? 0 : 1);

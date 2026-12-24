@@ -19,6 +19,9 @@ import EzySearch, { isSentence } from '../components/EzySearch';
 import { useAskEzy, useEzyDecide, useEzyOn } from '../hooks/useEzy';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
+/** The search as the address bar has it this moment, which can be ahead of what is drawn. */
+const searchInAddress = () => (new URLSearchParams(window.location.search).get('q') || '').trim();
+
 /**
  * Customers: everyone the shop knows, across every channel, with what they spent and when they were
  * last here. Search by name, phone (written any way), code or email. The first CRM screen.
@@ -35,7 +38,10 @@ export default function Customers() {
   const navigate = useNavigate();
   // The search and the page live in the address (?q=…&page=…), so coming back from a customer
   // lands on the same list, and a list can be shared or bookmarked.
-  const [params, setParams] = useSearchParams();
+  const [params, writeParams] = useSearchParams();
+  // Every change is made to the address as it is now, not as it was when the page was last drawn: a press just after
+  // typing used to bring a cleared filter back, or lose the words (25 Dec).
+  const setParams = (change, how) => writeParams(() => change(new URLSearchParams(window.location.search)), how);
   const search = (params.get('q') || '').trim();
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1);
   const [typed, setTyped] = useState(search);
@@ -58,7 +64,11 @@ export default function Customers() {
   const chips = chipsOf(rules);
   const filtered = chips.length > 0;
   // A search started elsewhere (the top bar) while this page is open fills the box too.
-  useEffect(() => { setTyped(t => (t.trim() === search ? t : search)); }, [search]);
+  // Not what the box itself wrote there: a slow phone draws that after the next letter is typed, and would take it away.
+  const wrote = useRef(search);
+  useEffect(() => {
+    if (search !== wrote.current && search === searchInAddress()) { wrote.current = search; setTyped(search); }
+  }, [search]);
 
   // In your own words (24 Dec): Ezy turns a sentence into the filters below, each shown and easy to take off.
   const byWords = useEzyOn('search', can('crm:customer:view'));
@@ -85,20 +95,18 @@ export default function Customers() {
 
   // The search sent to the server waits for typing to pause: a phone number is ten keystrokes.
   // A new search starts at page 1; arriving with the same search keeps the page.
-  // It writes on the address as it is THEN: written on the one from before the pause, a filter taken off meanwhile came back.
-  const now = useRef(null);
-  useEffect(() => { now.current = { search, setParams }; });
   useEffect(() => {
     const t = setTimeout(() => {
-      if (typed.trim() === now.current.search) return;
-      now.current.setParams(p => {
+      wrote.current = typed.trim();
+      if (typed.trim() === searchInAddress()) return;
+      setParams(p => {
         if (typed.trim()) p.set('q', typed.trim()); else p.delete('q');
         p.delete('page');
         return p;
       }, { replace: true });
     }, 300);
     return () => clearTimeout(t);
-  }, [typed]);
+  }, [typed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = (c) => navigate(`/customers/${c.id}`);
 
