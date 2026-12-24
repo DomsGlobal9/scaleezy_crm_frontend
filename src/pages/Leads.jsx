@@ -126,7 +126,8 @@ export default function Leads() {
     if (merged.view) merged.show = '';
     setParams(Object.fromEntries(Object.entries(merged).filter(([, v]) => v)), { replace: true });
   };
-  useEffect(() => { if (q !== (params.get('q') ?? '')) set({ q }); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Only while this page is still the address: written after a press on somebody's page, it would bring the person back (25 Dec).
+  useEffect(() => { if (window.location.pathname.endsWith('/leads') && q !== (params.get('q') ?? '')) set({ q }); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Opened from the menu with something unread: Replies first (the owner's choice A, 21 Dec). Once a visit, and never
   // over a view, a lead or a search the address asks for.

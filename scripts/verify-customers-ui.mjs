@@ -191,6 +191,22 @@ async function main() {
       const words = then === 'clear' ? first : then, kept = await page.locator('main input[type=search]').inputValue(), at = new URL(page.url()).searchParams;
       if (kept !== words || at.get('q') !== words || at.has('rules') !== (then !== 'clear')) bad.push({ first, then, gap, kept, address: String(at) });
     }
+    // A customer opened just as the search is about to be saved: the list must not take the person back (25 Dec, live for an hour).
+    const back = [];
+    for (const [arriving, gap] of [[true, 0], [true, 150], [true, 280], [false, 0], [false, 200], [false, 290]]) {
+      await page.goto(`${APP}/customers${arriving ? '?q=a' : ''}`);
+      await page.getByTestId('customer-row').first().waitFor({ timeout: 20000 });
+      await page.evaluate(([typing, ms]) => new Promise(done => {
+        const box = document.querySelector('main input[type=search]');
+        // Arriving: the timer starts with the page, so it is started again here by typing the same word back.
+        const type = v => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, v); box.dispatchEvent(new Event('input', { bubbles: true })); };
+        if (typing) type('a'); else { type('ab'); type('a'); }
+        setTimeout(() => { document.querySelector('[data-testid="customer-row"]').click(); done(); }, ms);
+      }), [!arriving, gap]);
+      await page.waitForTimeout(900);
+      if (!/^\/customers\/[^/]+$/.test(new URL(page.url()).pathname)) back.push({ arriving, gap, at: page.url() });
+    }
+    check('a customer tapped while a search is being saved opens, and stays open', back.length === 0, back);
     check('typing, then Clear all or another letter, at any moment: no word lost, no filter back', bad.length === 0, bad);
     await context.close();
   }

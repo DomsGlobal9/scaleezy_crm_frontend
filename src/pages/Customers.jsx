@@ -20,6 +20,7 @@ import { useAskEzy, useEzyDecide, useEzyOn } from '../hooks/useEzy';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
 /** The search as the address bar has it this moment, which can be ahead of what is drawn. */
+const onThisPage = () => window.location.pathname.replace(/\/+$/, '').endsWith('/customers');
 const searchInAddress = () => (new URLSearchParams(window.location.search).get('q') || '').trim();
 
 /**
@@ -67,7 +68,7 @@ export default function Customers() {
   // Not what the box itself wrote there: a slow phone draws that after the next letter is typed, and would take it away.
   const wrote = useRef(search);
   useEffect(() => {
-    if (search !== wrote.current && search === searchInAddress()) { wrote.current = search; setTyped(search); }
+    if (onThisPage() && search !== wrote.current && search === searchInAddress()) { wrote.current = search; setTyped(search); }
   }, [search]);
 
   // In your own words (24 Dec): Ezy turns a sentence into the filters below, each shown and easy to take off.
@@ -97,6 +98,9 @@ export default function Customers() {
   // A new search starts at page 1; arriving with the same search keeps the page.
   useEffect(() => {
     const t = setTimeout(() => {
+      // A customer was just tapped: the address is already theirs while their page loads. Writing the search there would
+      // bring the person back to the list.
+      if (!onThisPage()) return;
       wrote.current = typed.trim();
       if (typed.trim() === searchInAddress()) return;
       setParams(p => {
