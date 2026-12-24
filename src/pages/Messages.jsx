@@ -74,7 +74,7 @@ function Facts({ o }) {
       <div className="crm-card ms-fact" data-testid="fact-agreed">
         <Users size={18} aria-hidden="true" />
         <div>
-          <b>{(o?.customers.agreed ?? 0).toLocaleString('en-IN')} customers agreed to offers</b>
+          <b>{(o?.customers.agreed ?? 0).toLocaleString('en-IN')} {o?.customers.agreed === 1 ? 'customer' : 'customers'} agreed to offers</b>
           <span>Of {(o?.customers.withPhone ?? 0).toLocaleString('en-IN')} with a phone number.{o?.customers.stopped ? ` ${o.customers.stopped.toLocaleString('en-IN')} replied STOP.` : ''}</span>
         </div>
       </div>

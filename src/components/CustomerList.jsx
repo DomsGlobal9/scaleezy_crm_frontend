@@ -99,18 +99,14 @@ function CustomerCard({ customer: c, onOpen }) {
           <div className="crm-sub">{c.orders > 0 ? `${c.orders} ${c.orders === 1 ? 'bill' : 'bills'}` : c.hasPast ? 'past purchases' : 'no bills yet'}</div>
         </div>
       </div>
-      {(c.phone || c.email || c.customerType !== 'WALK_IN') && (
-        <div style={{ display: 'grid', gap: 4 }}>
-          {(c.phone || c.customerType !== 'WALK_IN') && <div className="crm-cust-line"><Phone size={14} /> <PhoneOf c={c} /></div>}
-          {c.email && <div className="crm-cust-line"><Mail size={14} /> <span>{c.email}</span></div>}
-        </div>
-      )}
       <div className="crm-cust-foot">
-        <Tags tags={c.tags} />
+        {(c.phone || c.customerType !== 'WALK_IN') && <div className="crm-cust-line"><Phone size={14} /> <PhoneOf c={c} /></div>}
         <span className="crm-muted" data-testid="customer-visits">{isRepeat(c.visits)
           ? <>{c.visits.total} visits{c.visits.lastDay ? ` · last ${formatDay(`${c.visits.lastDay}T12:00:00`)}` : ''}{visitsNote(c.visits) && !c.visits.notBack ? ` · ${visitsNote(c.visits).replace(/ · last .*$/, '')}` : ''}{c.visits.notBack && <span className="vt-away"> · not back in {awayWord(c.visits.daysSince)}</span>}</>
           : c.lastVisit ? `Last visit ${formatDay(c.lastVisit)} · ${since(c.lastVisit)}` : c.hasPast ? 'Last visit not known' : 'No visit yet'}</span>
       </div>
+      {c.email && <div className="crm-cust-line"><Mail size={14} /> <span>{c.email}</span></div>}
+      {c.tags?.length > 0 && <Tags tags={c.tags} />}
     </article>
   );
 }

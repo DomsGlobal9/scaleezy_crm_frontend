@@ -1,0 +1,165 @@
+/*
+ * Every page on a phone (24 Dec, the owner: "ui is too big mobile one", "check other pages mobile ui too and fix").
+ * One block, loaded after the pages' own styles: one title size, small even gaps, even button rows, nothing in a card
+ * inside a card. A computer or a tablet reads none of it. Pictures before and after: scripts/look-phones.mjs.
+ */
+.lp-links { display: contents; }
+
+/* The overview of All customers, folded to one line under the search. */
+.cf-glance > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-card); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.cf-glance > summary::-webkit-details-marker { display: none; }
+.cf-glance > summary:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.cf-glance > summary svg { color: var(--text-muted); transition: transform .15s ease; }
+.cf-glance[open] > summary svg { transform: rotate(180deg); }
+.cf-glance[open] > .cf-overview { margin: 10px 0 0; }
+@media (prefers-reduced-motion: reduce) { .cf-glance > summary svg { transition: none; } }
+
+@media (max-width: 640px) {
+  /* ── Every page: the title, the gaps, the end of the page ── */
+  .crm-page { gap: 12px; padding-top: 10px; padding-bottom: 20px; }
+  .crm-head { gap: 10px; }
+  .crm-head h1, .rh-title, .dq-chrome h1 { font-size: 21px; line-height: 1.25; }
+  .crm-head h1 { gap: 8px; }
+  .crm-head h1 svg { width: 20px; height: 20px; }
+  .crm-head p, .rh-sub { font-size: 13px; line-height: 1.45; }
+  .crm-head p { margin-top: 2px; }
+  .crm-card { border-radius: 14px; }
+  .rh { gap: 8px; margin-bottom: 4px; }
+  .crm-card > .rh { margin-bottom: 0; }
+  .td-sec-head { margin-bottom: 6px; gap: 2px 10px; }
+  .td-sec-head h2, .ls-sec-head h2 { font-size: 16px; }
+  .td-sec-head h2 { display: flex; align-items: center; gap: 8px; }
+  .td-sec-head .crm-muted { font-size: 12px; }
+
+  /* A button's words and icon in its middle, a link that is a button included (a default: a class may say otherwise). */
+  :where(.btn-primary, .btn-secondary) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+  /* Words in the middle of a tab or a choice that fills its share of the row. */
+  .ls-kind, .lp-t { justify-content: center; }
+
+  /* ── All customers ── */
+  .cu-head-end { width: 100%; gap: 8px; }
+  .cu-head-end > [data-testid="count"] { margin-right: auto; font-size: 13px; }
+  .cf-bar { gap: 8px; }
+  .cf-bar .crm-search { flex: 1 1 100%; }
+  .cf-overview { gap: 8px; margin-bottom: 0; }
+  .crm-cards { gap: 8px; }
+  .crm-cust { gap: 4px; padding: 12px 14px; }
+  .crm-cust-spent { font-size: 16px; }
+  .crm-cust-foot { flex-wrap: wrap; gap: 2px 10px; font-size: 13px; }
+  .crm-cust-line .pe-chg { margin: -12px 0; }
+  .crm-cust-foot > .crm-muted { font-size: 12px; margin-left: auto; text-align: right; }
+
+  /* ── One customer: name, even buttons, three numbers; the rest folded ── */
+  .cp-page { --cp-gap: 12px; }
+  .cp-head { gap: 10px; }
+  .cp-head .cp-rh { margin-bottom: 0; }
+  .cp-head .cp-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
+  .cp-head .cp-num, .cp-head .cp-num:nth-child(n), .cp-head .cp-num:last-child:nth-child(odd) { padding: 0; border-left: 0; grid-column: auto; align-content: start; }
+  .cp-num strong { font-size: 15px; }
+  .cp-visits { margin-top: 0; padding: 10px 12px 8px; font-size: 14px; }
+  .cp-visits .vt-gap { margin: 3px 4px 0; }
+  .cp-visits .vt-gap i { width: 20px; }
+  .cp-visits .vt-v { min-width: 0; font-size: 11px; }
+  .nx-owed { gap: 4px; }
+  .nx-owed .nx-more { margin: -4px 0 -10px; }
+  .nx-owed .nx-acts, .mo-card .mo-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+  .nx-owed .nx-acts > *, .mo-card .mo-acts > * { justify-content: center; }
+
+  /* ── Money owed ── */
+  .mo-cards { gap: 8px; }
+  .mo-card { gap: 2px; padding: 12px 14px; }
+  .mo-top.crm-sub { font-size: 13px; }
+  .mo-top.crm-sub > span:last-child { flex: none; }
+
+  /* ── Leads: the view and Filter on one row, the search under them ── */
+  .ld-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px; }
+  .ld-views-pick { padding: 0; }
+  .ld-filters { display: contents; }
+  .ld-filter-btn { grid-column: 2; grid-row: 1; }
+  .ld-search { grid-column: 1 / -1; min-width: 0; }
+
+  /* One lead: who and what they asked by the arrow; then rows that fill the width evenly. */
+  .lp-head { gap: 8px; padding-top: 10px; }
+  .lp-who { flex: 1 1 0; gap: 2px; }
+  .lp-back { width: 44px; height: 44px; margin-left: -8px; }
+  .lp-links { flex: 1 1 100%; display: flex; gap: 0 20px; margin-bottom: -8px; }
+  .lp-links .pe-chg { min-width: 0; display: inline-flex; align-items: center; padding: 0; }
+  .lp-ctrls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .lp-ctrls > div:not(.lp-temp) { min-width: 0; }
+  .lp-ctrls > .btn-secondary { justify-content: center; }
+  .lp-temp { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 12px; }
+  .lp-scroll { min-height: 0; }
+  .lp-save { justify-self: stretch; justify-content: center; }
+
+  /* ── Reviews: the whole line opens the customer, so no link of its own ── */
+  .rv-top .rv-open { display: none; }
+  .rv-line { gap: 3px; padding-top: 10px; padding-bottom: 10px; }
+  .rv-facts { gap: 4px 16px; font-size: 13px; }
+  .rv-facts b { font-size: 16px; }
+
+  /* ── Festivals: every row the same, the date at the right with its link under it ── */
+  .fs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 14px; }
+  .fs-date { justify-items: end; text-align: right; padding-left: 0; gap: 0; font-size: 14px; }
+  .fs-links .si-link { margin: -10px 0 -12px; }
+  .fs-edit { grid-column: 1 / -1; padding: 8px 0; }
+  .fs-add { justify-content: stretch; margin: 10px 0; }
+  .fs-add .btn-primary { flex: 1; justify-content: center; }
+
+  /* ── Lists ── */
+  .ls-kinds { margin-bottom: 4px; }
+  .ls-sec { gap: 8px; margin-bottom: 12px; }
+  .ls-sec-head p { font-size: 13px; margin-top: 2px; }
+  .gr-list { gap: 8px; }
+  .gr-new-row { flex-wrap: nowrap; }
+  .gr-new-row .input-field { flex: 1 1 0; min-width: 0; }
+  .gr-item { gap: 6px 12px; padding: 12px 14px; }
+  .gr-check { align-items: center; }
+  .gr-check input { margin-top: 0; }
+  .gr-ready .gr-badge { padding: 0; border: 0; background: none; }
+
+  /* ── Campaigns: the three facts in one card ── */
+  .ms-page { gap: 12px; }
+  .ms-facts { gap: 0; border: 1px solid var(--border-light); border-radius: 14px; background: var(--bg-card); padding: 6px 0; }
+  .ms-facts > .ms-fact { border: 0; background: none; box-shadow: none; padding: 7px 14px; }
+  .ms-fact span { font-size: 12px; margin-top: 0; }
+  .ms-list { gap: 8px; }
+  .ms-item { gap: 6px; padding: 12px 14px; }
+  .ms-detail { gap: 10px; }
+  .ms-detail .pe-btns > :only-child, .ms-detail .ms-row-end > :only-child { flex: 1; justify-content: center; }
+
+  /* ── Settings: no card inside a card, small pictures ── */
+  .st-panel { gap: 12px; }
+  .st-card { padding: 14px; }
+  .st-head { margin-bottom: 8px; }
+  .st-head h2, .st-hero h2, .st-shop-text h3, .nx-levels h2 { font-size: 17px; }
+  .sh-lede { font-size: 14px; }
+  .st-hero { flex-direction: row; text-align: left; padding: 14px; gap: 14px; }
+  .st-ring { width: 64px; height: 64px; flex: none; }
+  .st-logo { width: 56px; height: 56px; flex-basis: 56px; border-radius: 14px; }
+  .st-logo.none span { font-size: 26px; }
+  .st-shop { gap: 12px; align-items: flex-start; }
+  .st-stores { gap: 0; }
+  .st-store { border: 0; border-top: 1px solid var(--border-light); border-radius: 0; padding: 8px 0; }
+  .st-store:first-child { border-top: 0; }
+  .st-mini { flex-basis: 48px; height: 48px; }
+  .st-card .fs-list, .st-card .sh-list { margin: 8px -14px 0; border: 0; border-radius: 0; box-shadow: none; padding: 0; background: none; }
+  .st-card .fs-list { margin-top: 0; }
+
+  /* ── This week: a name on its own line, what it is under it, no loose dot between ── */
+  .wk-back li { padding: 9px 14px; align-items: center; }
+  .wk-back li > div > span { display: block; }
+  .wk-sep { display: none; }
+  .wk-back li > span { font-size: 12px; text-align: right; }
+
+  /* ── Shop floor and serving ── */
+  .sd-find { gap: 4px; padding-bottom: 6px; }
+  .sd-find .sd-link { min-height: 36px; }
+  .sd-find .sd-nophone { margin-top: -6px; }
+  .sd-find .ct-phone { margin: 2px 0; }
+
+  /* ── Door QR ── */
+  .dq-grid { gap: 16px; }
+  .dq-chrome h1 { margin: 0; }
+  .dq-steps { margin: 10px 0 14px; gap: 10px; }
+}

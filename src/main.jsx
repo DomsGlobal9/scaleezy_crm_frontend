@@ -33,6 +33,7 @@ import './styles/sheets.css'; // popups as sheets on phones (9 Dec)
 import './styles/phone-rows.css'; // rows and tabs on phones (9 Dec)
 import './styles/ezy.css'; // Ezy, the AI helper (24 Dec)
 import './styles/customer-short.css'; // over the customer header's phone rules (24 Dec)
+import './styles/phones.css'; // every page on a phone, one block (24 Dec)
 import './styles/switch-app.css'; // last: Switch app, over the top bar's columns (23 Dec)
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';

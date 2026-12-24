@@ -346,8 +346,9 @@ function Header({ profile: p, numbers: n, back, short, onNote }) {
   // Their details (21 Dec) are CRM's to change for everyone but the counter's own walk-in record, which is not a person.
   const mayEdit = can('crm:customer:update') && p.customerType !== 'WALK_IN';
   const [editing, setEditing] = useState(false);
-  // With "In short" under it, a phone's header is the name, two buttons and three numbers; the rest is one tap away.
-  const folded = useMediaQuery('(max-width: 640px)') && short;
+  // A phone's header is the name, the buttons and three numbers; the rest is one tap away. Without "In short" under it
+  // (24 Dec), their answer about offers and their visits stay in view too.
+  const folded = useMediaQuery('(max-width: 640px)');
   const code = [p.code, p.companyName, p.customerType === 'WALK_IN' ? 'Walk-in' : null, p.fromRecords ? 'from earlier records' : `customer since ${monthYear(p.createdAt)}`];
   const consent = <Consent consent={p.consent} customerId={p.id} name={p.name} inventoryHref={inventoryHref} editable={editable} hasPhone={!!p.phone} />;
   const message = mayMessage && <button type="button" className={`${short ? 'btn-secondary' : 'btn-primary'} cp-btn`} onClick={() => setMessaging(true)} data-testid="message-one"><MessageCircle size={14} /> Message</button>;
@@ -379,16 +380,17 @@ function Header({ profile: p, numbers: n, back, short, onNote }) {
       <RecordHeader help="customer" helpHas={{ summary: short }} className="cp-rh" back={back}
         lead={<span className="cp-av" aria-hidden="true">{initials(p.name)}</span>}
         title={<>{p.name}{p.tags.map(t => <span key={t} className="crm-tag">{t}</span>)}</>}
-        meta={folded ? [] : code}
+        meta={folded ? [!short && p.phone && formatPhone(p.phone)] : code}
         badges={folded ? null : consent}
         actions={folded ? null : <>{message}{note}{more}</>} />
-      {folded && <div className="ph-acts">{message}{p.phone && <a className="btn-secondary cp-btn" href={`tel:${p.phone}`} data-testid="call-one"><Phone size={14} aria-hidden="true" /> Call</a>}{note}{more}</div>}
+      {folded && <div className="ph-acts">{message}{p.phone && <a className="btn-secondary cp-btn" href={`tel:${p.phone}`} data-testid="call-one"><Phone size={14} aria-hidden="true" /> Call</a>}{!p.phone && mayEdit && <AddNumber customer={p} className="btn-secondary cp-btn" />}{note}{more}</div>}
+      {folded && !short && consent}
       {!folded && reach}
       {editingDates && <DatesEditor customerId={p.id} birthday={p.birthday} anniversary={p.anniversary} onClose={() => setEditingDates(false)} />}
       {editing && <EditDetails customer={p} onClose={() => setEditing(false)} />}
       {deleting && <DeleteCustomer customerId={p.id} onClose={() => setDeleting(false)} />}
       {messaging && <SendOne customerId={p.id} name={p.name} onClose={() => setMessaging(false)} />}
-      {!short && <VisitsLine v={n.visits} name={p.name} />}
+      {!short && <VisitsLine v={n.visits} name={p.name} show={folded ? 3 : 6} />}
       <div className="cp-nums" data-testid="numbers">
         <Num testid="num-spend" value={formatRupees(n.lifetimeSpend)}
           note={`${n.bills === 1 ? '1 bill' : `${n.bills} bills`}${n.online > 0 ? ` · ${n.online} online` : ''}`} />
@@ -400,10 +402,10 @@ function Header({ profile: p, numbers: n, back, short, onNote }) {
       </div>
       {folded && (
         <details className="ph-more" data-testid="head-more">
-          <summary>Number, address, birthday and offers <ChevronDown size={14} aria-hidden="true" /></summary>
+          <summary>{short ? 'Number, address, birthday and offers' : 'Number, email, address and birthday'} <ChevronDown size={14} aria-hidden="true" /></summary>
           <div className="cp-reach"><span className="cp-reach-item">{code.filter(Boolean).join(', ')}</span></div>
           {reach}
-          {consent}
+          {short && consent}
         </details>
       )}
     </section>
@@ -411,13 +413,13 @@ function Header({ profile: p, numbers: n, back, short, onNote }) {
 }
 
 /** When she came, in words, with the dots: so whoever serves her knows (the owner, 12 Nov). */
-function VisitsLine({ v, name }) {
+function VisitsLine({ v, name, show }) {
   const story = visitStory(v, name);
   if (!story) return null;
   return (
     <div className="cp-visits" data-testid="visits-line">
       <p>{story.text}{story.away && <span className="vt-away" data-testid="visit-away"> {story.away}</span>}</p>
-      {v.total >= 2 && v.datedCount > 0 && <VisitTrail v={v} show={6} note={false} />}
+      {v.total >= 2 && v.datedCount > 0 && <VisitTrail v={v} show={show} note={false} />}
     </div>
   );
 }

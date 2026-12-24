@@ -211,6 +211,9 @@ async function main() {
     await pp.goto(`${APP}/customers/${id(a)}`);
     await pp.getByTestId('profile').waitFor({ timeout: 20000 });
     check('the page fits', await noOverflow(pp));
+    // On a phone (24 Dec) the number is under the name; the email, address and dates are one tap away.
+    check('the dates are folded until asked for', !(await pp.getByRole('button', { name: 'Change birthday' }).isVisible()));
+    await pp.getByTestId('head-more').locator('summary').click();
     await pp.getByRole('button', { name: 'Change birthday' }).click();
     await pp.getByTestId('dates-editor').waitFor();
     check('the dates editor fits', await noOverflow(pp));

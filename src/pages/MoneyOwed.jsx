@@ -30,6 +30,16 @@ function Bills({ items }) {
   );
 }
 
+/** A phone's one line: how many, of what kind, and the numbers they hold. A mixed list says the kind beside each. */
+function billsLine(items) {
+  const kind = (i) => `${i.kind === 'kept' ? 'kept order' : 'pay later'}${i.payAt === 'till' ? ', at the counter' : ''}`;
+  const same = items.every(i => kind(i) === kind(items[0]));
+  const named = items.slice(0, SHOWN).map(i => `${i.orderNumber ?? 'Bill'}${same ? '' : ` (${kind(i)})`}`);
+  const rest = items.length - named.length;
+  const list = rest > 0 ? `${named.join(', ')} and ${rest.toLocaleString('en-IN')} more` : named.join(' and ');
+  return `${plural(items.length, 'bill', 'bills')}${same ? `, ${kind(items[0])}` : ''}: ${list}`;
+}
+
 const reminded = (p) => `${p.remindedAt ? formatDay(p.remindedAt) : 'Not yet'}${p.stopped ? ' · by-itself reminders stopped' : ''}`;
 function Acts({ p, mayRemind }) {
   return (
@@ -84,8 +94,8 @@ export default function MoneyOwed() {
               {d.people.map(p => (
                 <li key={p.customerId} className="crm-card mo-card" data-testid="owed-row">
                   <div className="mo-top"><b>{p.name}</b><b>{rupeesFromPaise(p.totalPaise)}</b></div>
-                  <div className="crm-sub">{p.phone ? formatPhone(p.phone) : 'No phone number'} · oldest {days(p.oldestDays).toLowerCase()}</div>
-                  <div className="mo-bills"><Bills items={p.items} /></div>
+                  <div className="mo-top crm-sub"><span>{p.phone ? formatPhone(p.phone) : 'No phone number'}</span><span>oldest {days(p.oldestDays).toLowerCase()}</span></div>
+                  {p.items.length > 0 && <div className="crm-sub">{billsLine(p.items)}</div>}
                   <div className="crm-sub">Reminded: {reminded(p)}</div>
                   <Acts p={p} mayRemind={mayRemind} />
                 </li>

@@ -19,6 +19,7 @@
 .wk-back li:first-child { border-top: none; }
 .wk-back a { color: var(--text-primary); }
 .wk-back span { color: var(--text-secondary); font-size: 13px; }
+.wk-sep { font-style: normal; }
 .wk-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
 .wk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .wk-mini { display: grid; gap: 8px; align-content: start; }

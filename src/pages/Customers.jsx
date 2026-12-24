@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, Download, UserPlus } from 'lucide-react';
+import { ChevronDown, Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, Download, UserPlus } from 'lucide-react';
 import MoreActions from '../components/common/MoreActions';
 import AddCustomerSheet from '../components/AddCustomerSheet';
 import DownloadCustomers from '../components/DownloadCustomers';
@@ -11,6 +11,7 @@ import CustomerFilters from '../components/CustomerFilters';
 import Select from '../components/common/Select';
 import { chipsOf, rangeWord, readRules, shareWord } from '../utils/customerFilters';
 import { useMerges } from '../hooks/useWork';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { usePermission } from '../hooks/usePermission';
 import LoadFailed from '../components/LoadFailed';
 import CustomerList from '../components/CustomerList';
@@ -24,6 +25,7 @@ import { TitleWithHelp } from '../components/common/PageHelp';
  */
 export default function Customers() {
   const [adding, setAdding] = useState(false);
+  const phone = useMediaQuery('(max-width: 640px)');
   const [downloading, setDownloading] = useState(false);
   const { can, isOwner } = usePermission();
   const mayMerge = can('crm:customer:merge');
@@ -121,6 +123,8 @@ export default function Customers() {
     );
   }
 
+  // On a phone the search and the list come first; the overview is one line under them that opens (24 Dec).
+  const glance = overview.data?.show && !filtered && !search && <Overview data={overview.data} onPick={setRules} folded={phone} />;
   const total = data?.total ?? 0;
   const first = total === 0 ? 0 : (data.page - 1) * data.pageSize + 1;
   const last = total === 0 ? 0 : Math.min(total, data.page * data.pageSize);
@@ -151,7 +155,7 @@ export default function Customers() {
       </div>
 
       {downloading && <DownloadCustomers total={total} filtered={filtered || !!search} query={{ search, rules: Object.keys(rules).length ? JSON.stringify(rules) : '', sort }} onClose={() => setDownloading(false)} />}
-      {overview.data?.show && !filtered && !search && <Overview data={overview.data} onPick={setRules} />}
+      {!phone && glance}
 
       <div className="cf-bar">
       <div className="crm-search">
@@ -162,7 +166,7 @@ export default function Customers() {
           value={typed}
           onChange={(e) => { setTyped(e.target.value); if (words !== null && ezy.state !== 'waiting') closeEzy(); }}
           onKeyDown={(e) => { if (e.key === 'Enter' && offersEzy && total === 0 && !result.isFetching) askEzy(typed.trim()); }}
-          placeholder={byWords ? 'Name, phone, or ask Ezy' : 'Name, phone, code, email or bill number'}
+          placeholder={byWords ? 'Name, phone, or ask Ezy' : phone ? 'Name, phone or bill number' : 'Name, phone, code, email or bill number'}
           aria-label="Search customers"
           autoComplete="off"
           enterKeyHint="search"
@@ -188,6 +192,7 @@ export default function Customers() {
       </span>
       </div>
       {byWords && <EzySearch ezy={ezy} words={words} typed={typed} filtered={filtered} onAsk={askEzy} onWrong={notRight} onClose={closeEzy} />}
+      {phone && glance}
 
       {filtered && (
         <>
@@ -267,7 +272,7 @@ export default function Customers() {
 
 /** The small overview: how many customers at each budget, by what they buy and how often. A number opens that filter. */
 const REPEAT_WORDS = { '1': 'Once', '2-4': '2 to 4 times', '5-': '5 times or more' };
-function Overview({ data, onPick }) {
+function Overview({ data, onPick, folded }) {
   const bars = (rows, words, rulesOf, title, note, id, extra) => {
     const most = Math.max(1, ...rows.map(r => r.count));
     return (
@@ -291,7 +296,7 @@ function Overview({ data, onPick }) {
   const bought = repeat.reduce((n, r) => n + r.count, 0);
   const again = repeat.filter(r => r.key !== '1').reduce((n, r) => n + r.count, 0);
   const shareWords = shareWord(again, bought);
-  return (
+  const cards = (
     <div className="cf-overview" data-testid="customer-overview">
       {data.budget.some(b => b.count > 0) && bars(data.budget, rangeWord, r => ({ budget: [r.key] }), 'By budget')}
       {data.kinds.length > 0 && bars(data.kinds, null, r => ({ boughtKinds: [r.key] }), 'By what they buy')}
@@ -307,5 +312,12 @@ function Overview({ data, onPick }) {
           </div>
         ))}
     </div>
+  );
+  if (!folded) return cards;
+  return (
+    <details className="cf-glance" data-testid="overview-fold">
+      <summary>By budget, what they buy, repeat <ChevronDown size={16} aria-hidden="true" /></summary>
+      {cards}
+    </details>
   );
 }

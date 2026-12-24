@@ -169,9 +169,11 @@ export default function LeadPanel({ id, boutique, onBack }) {
             <span className={`ld-src s-${l.source}`}>{sourceWords(l.source)}</span>
             {l.sourceDetail && <span className="crm-muted">{l.sourceDetail}</span>}
             <span className="crm-muted">asked {ago(l.askedAt)}{l.firstReplyMinutes !== null ? ` · first reply in ${l.firstReplyMinutes < 60 ? `${l.firstReplyMinutes} min` : `${Math.round(l.firstReplyMinutes / 60)} hr`}` : ''}</span>
+            <span className="lp-links">
             <Link to={`/customers/${l.customer?.id}`} className="pe-chg">Their page</Link>
             {mayWork && !l.removed && l.customer && <button type="button" className="pe-chg" onClick={() => setEditing(true)} data-testid="lead-edit">Edit</button>}
             {mayWork && !l.removed && l.stage !== 'won' && <button type="button" className="pe-chg lp-remove" onClick={() => setRemoving('')} data-testid="lead-remove">Remove</button>}
+            </span>
           </div>
         </div>
         {mayWork && !done && (

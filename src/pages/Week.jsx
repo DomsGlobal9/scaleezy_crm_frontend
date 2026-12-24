@@ -170,7 +170,7 @@ function Wishes({ wishes, today }) {
       <ul className="wk-back crm-card" data-testid="wishes">
         {shown.map(w => (
           <li key={`${w.customerId}-${w.what}`} data-testid="wish" data-state={w.state}>
-            <div><Link to={`/customers/${w.customerId}`}><b>{w.name}</b></Link> <span>· {WISH[w.what]}</span></div>
+            <div><Link to={`/customers/${w.customerId}`}><b>{w.name}</b></Link> <span><i className="wk-sep">· </i>{WISH[w.what]}</span></div>
             <span>{wishWords(w, today)}{w.state === 'byhand' && w.why === 'no_phone' && <> · <AddNumber customer={{ id: w.customerId, name: w.name }} className="si-link" /></>}</span>
           </li>
         ))}

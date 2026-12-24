@@ -115,6 +115,12 @@ async function main() {
 
     // ── On a phone ──
     const phone = await open(browser, { viewport: { width: 375, height: 812 }, mobile: true });
+    // Folded to one line under the search (24 Dec): the search first, then a tap opens the cards.
+    const fold = phone.page.getByTestId('overview-fold').locator('summary');
+    await fold.waitFor({ timeout: 20000 });
+    const [sy, fy] = [await phone.page.locator('.crm-page .crm-search').boundingBox(), await fold.boundingBox()];
+    check('phone: the search comes before the overview, which is folded', sy.y < fy.y && !(await phone.page.getByTestId('overview-repeat').isVisible()), { search: sy.y, fold: fy.y });
+    await fold.click();
     await phone.page.getByTestId('overview-repeat').waitFor({ timeout: 20000 });
     const wide = await phone.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check('phone: nothing scrolls sideways', wide <= 1, wide);
