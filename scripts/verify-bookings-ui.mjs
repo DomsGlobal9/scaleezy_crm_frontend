@@ -208,7 +208,9 @@ async function main() {
       const away = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, timezoneId: 'Asia/Dubai' });
       await away.addCookies([{ name: 'token', value: TOKEN, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
       const p2 = await away.newPage();
-      await p2.goto(`${APP}/appointments?view=tomorrow`); await settle(p2);
+      // From midnight to 1:30 in India it is still yesterday in Dubai, so India's tomorrow is not that phone's: look at the week then.
+      const sameDay = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' }) === new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      await p2.goto(`${APP}/appointments?view=${sameDay ? 'tomorrow' : 'week'}`); await settle(p2);
       await p2.getByTestId('appt').filter({ hasText: s.name }).getByTestId('appt-move').click();
       await p2.getByTestId('book-staff').fill('Priya');
       await p2.getByTestId('book-save').click();

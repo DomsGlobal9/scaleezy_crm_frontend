@@ -2,6 +2,7 @@
    it big; then each person credited in a sentence of their own. */
 .wk-page { display: grid; gap: 18px; }
 .wk-lead { padding: 26px 28px; border-radius: 18px; background: linear-gradient(140deg, rgba(22, 75, 30, .55), var(--bg-card) 60%); border: 1px solid rgba(166, 217, 43, .25); }
+[data-theme='light'] .wk-lead { background: linear-gradient(140deg, rgba(166, 217, 43, .28), var(--bg-card) 60%); border-color: rgba(22, 75, 30, .16); }
 .wk-lead p { margin: 0; font-size: clamp(20px, 2.6vw, 27px); line-height: 1.35; font-weight: 600; max-width: 32ch; }
 .wk-lead em { font-style: normal; color: var(--brand-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
 .wk-lead small { display: block; margin-top: 12px; color: var(--text-secondary); font-size: 13px; }

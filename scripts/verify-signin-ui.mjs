@@ -161,7 +161,7 @@ async function main() {
   // On a phone.
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await ctx.addInitScript(() => { try { localStorage.setItem('scale_easy_theme', 'light'); } catch {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem('crm_theme', 'light'); } catch {} });
     const page = await ctx.newPage();
     await page.goto(`${APP}/customers`);
     await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor({ timeout: 20000 });

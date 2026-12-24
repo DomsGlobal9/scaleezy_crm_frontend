@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -56,14 +56,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#fafafa" />
     <meta name="robots" content="noindex" />
     <title>Scaleezy CRM</title>
     <script>
-      // The theme before the first paint, the same key Inventory keeps it under, so switching
-      // between the two apps never flashes the other colour.
-      try { var t = localStorage.getItem('scale_easy_theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+      // Light, unless this person pressed dark (src/lib/theme.js): before the first paint, so no page flashes the other colour.
+      try { if (localStorage.getItem('crm_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000'); } } catch (e) {}
     </script>
   </head>
   <body>

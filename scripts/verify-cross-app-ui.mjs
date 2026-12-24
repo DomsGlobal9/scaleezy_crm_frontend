@@ -64,7 +64,7 @@ async function main() {
 
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
-  await ctx.addInitScript(() => { try { localStorage.setItem('scale_easy_theme', 'light'); } catch {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('crm_theme', 'light'); } catch {} });
   await ctx.addCookies([{ name: 'token', value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
   const errors = [];
   ctx.on('page', p => p.on('pageerror', e => errors.push(`${p.url()}: ${e.message}`)));

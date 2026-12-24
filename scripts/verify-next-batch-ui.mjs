@@ -26,7 +26,7 @@ const tokens = {};
 async function as(browser, who, viewport = { width: 1366, height: 900 }, theme = 'dark') {
   tokens[who] ??= tokenFor(who);
   const ctx = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, acceptDownloads: true });
-  await ctx.addInitScript((t) => { try { localStorage.setItem('scale_easy_theme', t); } catch { /* fine */ } }, theme);
+  await ctx.addInitScript((t) => { try { localStorage.setItem('crm_theme', t); } catch { /* fine */ } }, theme);
   await ctx.addCookies([{ name: 'token', value: tokens[who], domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
   const page = await ctx.newPage();
   page.setDefaultTimeout(40000);

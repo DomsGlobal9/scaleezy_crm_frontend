@@ -17,16 +17,7 @@ import SwitchApp from './SwitchApp';
 import ConfirmDialog from './common/ConfirmDialog';
 import { appsOf } from '../lib/switchApp';
 import CrmLogo from './CrmLogo';
-
-const THEME_KEY = 'scale_easy_theme'; // Inventory's key, so the two apps share one setting
-
-function readTheme() {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch { /* storage unavailable */ }
-  return document.documentElement.getAttribute('data-theme') || 'dark';
-}
+import { chooseTheme, currentTheme } from '../lib/theme';
 
 /**
  * Every CRM screen sits beside this sidebar, as Inventory's do: the brand, the places, and at the
@@ -40,7 +31,7 @@ export default function AppShell() {
   const { user, signOut, hasInventory } = useAuth();
   const { can, isOwner } = usePermission();
   const location = useLocation();
-  const [theme, setTheme] = useState(readTheme);
+  const [theme, setTheme] = useState(currentTheme);
   const [open, setOpen] = useState(false);
   // The phone's search, opened across the bar.
   const [searching, setSearching] = useState(false);
@@ -74,11 +65,6 @@ export default function AppShell() {
   const ezy = useEzy(seesCustomers).data;
   const seesEzy = !!ezy?.available && (isOwner || Object.values(ezy.on).some(Boolean));
   const ezyWaiting = useEzyWaiting(seesCustomers && seesEzy).data?.items.length ?? 0;
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try { localStorage.setItem(THEME_KEY, theme); } catch { /* fine */ }
-  }, [theme]);
 
   // A slid-in menu gets out of the way by itself: on every new page, and on Escape.
   useEffect(() => { setOpen(false); setSearching(false); }, [location.pathname]);
@@ -120,7 +106,7 @@ export default function AppShell() {
 
   const initials = (user?.name || user?.email || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const themeButton = (
-    <button type="button" className="crm-iconbtn tb-ib" onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))}
+    <button type="button" className="crm-iconbtn tb-ib" onClick={() => { const next = theme === 'dark' ? 'light' : 'dark'; chooseTheme(next); setTheme(next); }}
       aria-label={theme === 'dark' ? 'Switch to light' : 'Switch to dark'} title={theme === 'dark' ? 'Light' : 'Dark'} data-testid="theme">
       {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
     </button>

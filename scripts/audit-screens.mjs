@@ -44,7 +44,7 @@ async function visit(browser, who, view) {
   const theme = view === 'dark' ? 'dark' : 'light';
   const ctx = await browser.newContext({ viewport: vp, colorScheme: theme });
   await ctx.addCookies([{ name: 'token', value: tokenFor(who), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
-  await ctx.addInitScript((t) => { try { localStorage.setItem('scale_easy_theme', t); } catch { /* fine */ } }, theme);
+  await ctx.addInitScript((t) => { try { localStorage.setItem('crm_theme', t); } catch { /* fine */ } }, theme);
   const page = await ctx.newPage();
   for (const [name, route] of ROUTES) {
     const issues = [];

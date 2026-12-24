@@ -20,7 +20,7 @@ const browser = await chromium.launch();
 try {
   for (const [size, width, height, theme] of [['laptop', 1366, 800, 'dark'], ['tablet', 820, 1100, 'light'], ['phone', 390, 800, 'light'], ['small phone', 360, 700, 'dark']]) {
     const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024 });
-    await ctx.addInitScript(t => { try { localStorage.setItem('scale_easy_theme', t); } catch { /* fine */ } }, theme);
+    await ctx.addInitScript(t => { try { localStorage.setItem('crm_theme', t); } catch { /* fine */ } }, theme);
     await ctx.addCookies([{ name: 'token', value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
     const page = await ctx.newPage();
     const off = [];

@@ -231,7 +231,7 @@ async function main() {
     // Light theme, on a laptop.
     const lctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
     await lctx.addCookies([{ name: 'token', value: tokenFor('sales'), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
-    await lctx.addInitScript((id) => { try { localStorage.setItem('crm_counter_store', id); localStorage.setItem('scale_easy_theme', 'light'); } catch { /* fine */ } }, storeId);
+    await lctx.addInitScript((id) => { try { localStorage.setItem('crm_counter_store', id); localStorage.setItem('crm_theme', 'light'); } catch { /* fine */ } }, storeId);
     const lp = await lctx.newPage();
     await lp.goto(`${APP}/sales`);
     await lp.getByTestId('sd-stats').waitFor({ timeout: 20000 });

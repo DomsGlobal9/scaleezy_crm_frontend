@@ -210,13 +210,13 @@ async function main() {
     await page.waitForURL('**/reviews');
     check('and links to the list', true);
 
-    // Dark theme and a phone
+    // Light first (the default), then dark, and a phone
     await page.goto(`${APP}/customers/${s.anjali}?tab=reviews`);
     await page.getByTestId('reviews-tab').waitFor({ timeout: 15000 });
-    await page.screenshot({ path: path.join(shots, 'reviews-dark.png'), fullPage: true });
-    await page.locator('[data-testid="theme"]:visible').click();
-    await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'light');
     await page.screenshot({ path: path.join(shots, 'reviews-light.png'), fullPage: true });
+    await page.locator('[data-testid="theme"]:visible').click();
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'dark');
+    await page.screenshot({ path: path.join(shots, 'reviews-dark.png'), fullPage: true });
     await page.locator('[data-testid="theme"]:visible').click();
     await ctx.close();
 

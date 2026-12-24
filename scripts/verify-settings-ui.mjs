@@ -25,7 +25,7 @@ const tokenFor = (who) => execFileSync('npm', ['run', '--silent', 'login:test', 
 async function as(browser, who, viewport = { width: 1366, height: 900 }) {
   const ctx = await browser.newContext({ viewport, colorScheme: 'light' });
   await ctx.addCookies([{ name: 'token', value: tokenFor(who), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
-  await ctx.addInitScript(() => { try { localStorage.setItem('scale_easy_theme', 'light'); } catch { /* fine */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('crm_theme', 'light'); } catch { /* fine */ } });
   const page = await ctx.newPage();
   page.on('pageerror', e => { console.log('      page error:', e.message); failures += 1; });
   return { ctx, page };

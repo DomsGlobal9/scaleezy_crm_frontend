@@ -58,7 +58,7 @@ async function main() {
       const width = await side.evaluate(el => el.getBoundingClientRect().width);
       check('desktop: 240px wide, like Inventory\'s', Math.round(width) === 240, width);
       check('desktop: who is signed in is at its foot', (await side.locator('.crm-me-name').innerText()).trim().length > 0);
-      await page.screenshot({ path: path.join(shots, 'shell-desktop-dark.png') });
+      await page.screenshot({ path: path.join(shots, 'shell-desktop-light.png') });
 
       await side.locator('.crm-tab', { hasText: 'Customers' }).click();
       await page.waitForURL(/\/customers$/);
@@ -78,6 +78,29 @@ async function main() {
       check('desktop: light and dark switch from the top bar', before !== after && ['light', 'dark'].includes(after), { before, after });
       await page.screenshot({ path: path.join(shots, `shell-desktop-${after}.png`) });
       await topbar.getByRole('button', { name: /Switch to/ }).click();
+      await ctx.close();
+    }
+
+    // ── Light is the default (the owner, 24 Dec); only a press of the button is kept ──
+    for (const [label, viewport] of [['computer', { width: 1366, height: 860 }], ['phone', { width: 390, height: 844 }]]) {
+      const ctx = await browser.newContext({ viewport, colorScheme: 'dark' });
+      await ctx.addCookies([{ name: 'token', value: tokenFor('owner'), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
+      // Everybody who used CRM before has this saved, whether they chose it or not.
+      await ctx.addInitScript(() => { try { localStorage.setItem('scale_easy_theme', 'dark'); } catch { /* fine */ } });
+      // The colour in the very first thing drawn, before the app has started.
+      await ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { window.firstTheme = document.documentElement.getAttribute('data-theme'); }); });
+      const page = await ctx.newPage();
+      const now = () => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), first: window.firstTheme, bar: document.querySelector('meta[name="theme-color"]').content, page: getComputedStyle(document.body).backgroundColor, kept: localStorage.getItem('crm_theme') }));
+      const open = async () => { await page.goto(`${APP}/today`); await page.locator('main h1').first().waitFor({ timeout: 20000 }); return now(); };
+      const press = async () => { if (label === 'phone') await page.getByRole('button', { name: 'Open menu' }).click(); await page.locator('[data-testid="theme"]:visible').click(); };
+      const light = await open();
+      check(`${label}: opens in light, even on a dark device that used CRM before`, light.theme === 'light' && light.first === 'light' && light.bar === '#fafafa' && light.kept === null, light);
+      await press();
+      const dark = await open();
+      check(`${label}: dark, once pressed, is there from the first moment next time`, dark.theme === 'dark' && dark.first === 'dark' && dark.bar === '#000000' && dark.page !== light.page, dark);
+      await press();
+      const back = await open();
+      check(`${label}: and light again`, back.theme === 'light' && back.first === 'light' && back.bar === '#fafafa', back);
       await ctx.close();
     }
 

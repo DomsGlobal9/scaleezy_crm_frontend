@@ -36,7 +36,7 @@ const put = (token, p, body) => fetch(`${API}${p}`, { method: 'PUT', headers: { 
 async function as(browser, token, viewport = { width: 1366, height: 900 }) {
   const ctx = await browser.newContext({ viewport });
   await ctx.addCookies([{ name: 'token', value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
-  await ctx.addInitScript(() => { try { localStorage.setItem('scale_easy_theme', 'light'); } catch {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('crm_theme', 'light'); } catch {} });
   const page = await ctx.newPage();
   page.on('pageerror', e => { console.log('      page error:', e.message); failures += 1; });
   return { ctx, page };
