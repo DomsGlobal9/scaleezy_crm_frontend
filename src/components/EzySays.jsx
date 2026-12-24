@@ -20,6 +20,12 @@ export default function EzySays({ mood, title, words, children, testid, label = 
   );
 }
 
+/** How long the wait is when others asked first (25 Dec): it answers one after another. Nothing when nobody is before them. */
+export function inLineWords(line) {
+  if (!line?.before) return '';
+  const how = line.seconds > 90 ? `${Math.round(line.seconds / 60)} minutes` : `${Math.ceil(line.seconds / 5) * 5} seconds`;
+  return ` ${line.before === 1 ? '1 other question is' : `${line.before} other questions are`} first, so about ${how}.`;
+}
 /** What Ezy could not know, left for staff: "[open or closed?]". */
 export const gapsIn = (reply) => reply?.match(/\[[^\]]+\]/g) ?? [];
 /** Its words put into a box: instead of what it put there before, and after anything a person typed. */

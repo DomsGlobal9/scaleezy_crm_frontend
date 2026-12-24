@@ -72,7 +72,7 @@ export function useAskEzy(kind) {
   return {
     ask: (body) => send.mutateAsync(body), draft,
     state: send.isPending ? 'waiting' : send.isError ? 'failed' : answer.isError ? 'failed' : draft?.state ?? null,
-    off: !!draft?.off, said: send.error?.message ?? null,
+    off: !!draft?.off, line: draft?.line ?? null, said: send.error?.message ?? null,
     clear: () => { setId(null); send.reset(); }
   };
 }

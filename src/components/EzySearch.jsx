@@ -1,4 +1,4 @@
-import EzySays from './EzySays';
+import EzySays, { inLineWords } from './EzySays';
 
 /** Three words or more, and not a phone number: somebody may be describing people, not typing a name. */
 export const isSentence = (typed) => { const w = typed.trim().split(/\s+/); return w.length >= 3 && /\p{L}{2}/u.test(typed) && typed.trim().length <= 300; };
@@ -18,7 +18,7 @@ export default function EzySearch({ ezy, words, typed, filtered, onAsk, onWrong,
   }
   if (ezy.state === 'waiting') return ezy.off
     ? <EzySays testid="ezy-search" mood="sleep" title="Ezy is resting just now. Please use Filters."><Close onClose={onClose} /></EzySays>
-    : <EzySays testid="ezy-search" mood="read" title="Ezy is reading your words. It usually takes a few seconds." words={`“${words}”`}><Close onClose={onClose} label="Stop" /></EzySays>;
+    : <EzySays testid="ezy-search" mood="read" title={`Ezy is reading your words.${inLineWords(ezy.line) || ' It usually takes a few seconds.'}`} words={`“${words}”`}><Close onClose={onClose} label="Stop" /></EzySays>;
   const byCrm = ezy.draft?.answer?.by === 'crm';
   if (ezy.state === 'ready' || ezy.state === 'used') return filtered ? (
     <EzySays testid="ezy-search" mood="ready" plain={byCrm} title={byCrm ? 'Filters set from your words' : <><b>Ezy</b> looked for</>} words={`“${words}”`}>

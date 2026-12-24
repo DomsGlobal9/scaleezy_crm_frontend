@@ -150,6 +150,16 @@ async function does(browser, P) {
   check('Another one, then Use this: in the message box, with a name', msg !== first && /^Hi \{name\}/.test(msg) && msg.includes(SHOP_NAME) && !/\{shop\}/.test(msg) && (await p.getByLabel('Name (only the shop sees it)').inputValue()) !== '', msg);
   check('the phone picture names nobody who is not real', !/Meena/.test(await p.locator('main').innerText()) && !/[{}]/.test(await p.locator('.ms-phone').innerText()), await p.locator('.ms-phone').innerText());
   await shot(p, 'campaign-laptop');
+  // Many staff at once (25 Dec): somebody who asks while three others wait is told how many are first, and it counts down.
+  await stub('mode', { mode: 'slow', ms: 2500 });
+  execFileSync('docker', ['exec', '-i', 'inventory-local-db', 'psql', '-q', '-U', 'postgres', '-d', 'inventory'], { input: `insert into crm.ezy_drafts (id, client_id, kind, about, asked_by_id, asked_at, next_try_at) select 'line-' || g, 'verify-suites-tenant', 'campaign', '{"about":"New silks from Friday"}', 'line-staff-' || g, (now() at time zone 'utc') - interval '5 seconds', (now() at time zone 'utc') - interval '5 seconds' from generate_series(1, 3) g on conflict (id) do update set state = 'waiting', about = excluded.about, tries = 0, asked_at = excluded.asked_at, next_try_at = excluded.next_try_at;` });
+  await p.getByTestId('ezy-about').fill('Lehengas for weddings from Friday'); await p.getByTestId('ezy-write').click();
+  const ahead3 = p.getByText(/Ezy is writing\. 3 other questions are first, so about 25 seconds\. You can carry on/), fewer = p.getByText(/Ezy is writing\. (2 other questions are|1 other question is) first, so about (20|15) seconds\./);
+  check('others asked first: how many, and about how long', await ahead3.waitFor({ timeout: 6000 }).then(() => true, () => false), await cp.innerText().catch(() => ''));
+  check('...it counts down', await fewer.waitFor({ timeout: 9000 }).then(() => true, () => false), await cp.innerText().catch(() => ''));
+  await p.locator('[data-testid=ezy-campaign][data-mood=ready]').waitFor({ timeout: 25_000 }); check('...and the answer comes', true);
+  execFileSync('docker', ['exec', '-i', 'inventory-local-db', 'psql', '-q', '-U', 'postgres', '-d', 'inventory'], { input: "delete from crm.ezy_drafts where id like 'line-%' and client_id = 'verify-suites-tenant';" });
+  await stub('mode', { mode: 'normal' });
   await p.getByTestId('ezy-about').fill('Visit www.other.com'); await stub('answer', { has: 'Visit www', json: { name: 'x', text: 'See www.other.com' } });
   await p.getByTestId('ezy-write').click(); await p.locator('[data-testid=ezy-campaign][data-mood=unsure]').waitFor();
   check('nothing usable: it says so, what was written stays', (await p.getByLabel('Message', { exact: true }).inputValue()) === msg);

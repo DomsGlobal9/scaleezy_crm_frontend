@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import EzySays from './EzySays';
+import EzySays, { inLineWords } from './EzySays';
 import { FilledWords, withShop } from './MessageBubble';
 import { useAskEzy, useEzyDecide, useEzyOn } from '../hooks/useEzy';
 
@@ -37,7 +37,7 @@ export default function EzyWriter({ onUse, shop, name }) {
       </div>
       {used ? <EzySays testid="ezy-campaign" mood="done" title="It is in the message box below. Change what you like." />
         : busy ? (ezy.off ? <EzySays testid="ezy-campaign" mood="sleep" title="Ezy is resting just now. Please write this one yourself." />
-          : <EzySays testid="ezy-campaign" mood="write" title="Ezy is writing. You can carry on with the rest." />)
+          : <EzySays testid="ezy-campaign" mood="write" title={`Ezy is writing.${inLineWords(ezy.line)} You can carry on with the rest.`} />)
           : ezy.state === 'ready' && answer?.text ? (
             <EzySays testid="ezy-campaign" mood="ready" label="A message suggested by Ezy" title={<>Suggested by <b>Ezy</b></>} words={<FilledWords text={answer.text} name={name} shop={shop} />}>
               {/\{name\}/.test(answer.text) && <p className="ez-hint">{name ? `This is what ${name} gets. Each customer sees their own name.` : 'Each customer sees their own name.'}</p>}
