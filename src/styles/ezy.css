@@ -2,6 +2,9 @@
 .ezy { display: block; flex: none; pointer-events: none; }
 .ezy.ezy-tap { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ez { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 12px; border: 1px solid var(--border-focus); border-radius: 12px; background: var(--bg-card); }
+.ez.plain { grid-template-columns: minmax(0, 1fr); }
+.ez.plain .ez-in { min-height: 0; }
+.ms-slot { font-style: normal; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; white-space: nowrap; font-size: .94em; }
 .ez-in { min-width: 0; display: grid; gap: 8px; align-content: center; min-height: 56px; }
 .ez p { margin: 0; }
 .ez-by { font-size: 13px; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }

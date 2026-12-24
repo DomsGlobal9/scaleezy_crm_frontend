@@ -1,26 +1,28 @@
 import React from 'react';
 
+/** The shop's real name in place of {shop}; {name} stays, because it is different for each customer. */
+export const withShop = (text, shop) => (shop ? (text || '').replaceAll('{shop}', shop) : text || '');
+
+const Slot = ({ children }) => <i className="ms-slot">{children}</i>;
 /**
- * The message as a customer sees it on WhatsApp: the picture, the words with {name}, {link}, {points} and
- * {points_value} filled in for an example customer, and the STOP line that always goes at the end.
+ * A message's words as people read them, never "{name}" or "{shop}". `name` is one real customer who gets it. What is
+ * different for each customer and not known here is marked, never invented (the owner, 24 Dec: "no fake things").
  */
-export function fillIn(text, { name = 'Meena', shop = 'your shop', link = null, points = '1,250', pointsValue = '₹125' } = {}) {
-  return (text || '')
-    .replace(/\{name\}/g, name)
-    .replace(/\{shop\}/g, shop)
-    .replace(/\{link\}/g, link ?? '')
-    .replace(/\{points\}/g, points)
-    .replace(/\{points_value\}/g, pointsValue);
+export function FilledWords({ text, name, shop, link = <Slot>their link</Slot> }) {
+  const words = {
+    '{name}': name || <Slot>customer’s name</Slot>, '{shop}': shop || <Slot>shop’s name</Slot>, '{link}': link,
+    '{points}': <Slot>their points</Slot>, '{points_value}': <Slot>what their points are worth</Slot>
+  };
+  return (text || '').split(/(\{(?:name|shop|link|points|points_value)\})/).map((p, i) => <React.Fragment key={i}>{p in words ? words[p] : p}</React.Fragment>);
 }
 
-export default function MessageBubble({ text, media, link, shop, name = 'Meena' }) {
-  const words = fillIn(text, { name, shop, link: link ? 'shop.link/d7Kq' : null });
-  const parts = words.split(/(shop\.link\/d7Kq)/);
+/** The message as a customer sees it on WhatsApp: the picture, its words filled in, and the STOP line that always goes at the end. */
+export default function MessageBubble({ text, media, link, shop, name }) {
   return (
-    <div className="ms-phone" aria-label={`What ${name} sees`}>
+    <div className="ms-phone" aria-label={`What ${name || 'a customer'} sees`}>
       <div className="ms-bub">
         {media?.url && <img className="ms-pic" src={media.url} alt="" />}
-        <div className="ms-words">{parts.map((p, i) => (p === 'shop.link/d7Kq' ? <span key={i} className="ms-link">{p}</span> : <React.Fragment key={i}>{p}</React.Fragment>))}</div>
+        <div className="ms-words"><FilledWords text={text} name={name} shop={shop} link={link ? <span className="ms-link">shop.link/d7Kq</span> : null} /></div>
         <div className="ms-stop">{shop || 'Your shop'}. Reply STOP to stop these messages.</div>
       </div>
     </div>

@@ -137,7 +137,7 @@ async function main() {
     await page.getByRole('button', { name: 'Add a link' }).click();
     await page.getByLabel("The page's address").fill('https://example.com/silk');
     const bubble = page.locator('.ms-bub');
-    check('the bubble shows what Meena sees, the link and the STOP line', /Hi Meena, our Diwali silk week starts Friday\. shop\.link/.test(await bubble.innerText()) && /Reply STOP to stop these messages/.test(await bubble.innerText()), await bubble.innerText());
+    check('the bubble shows what one real person who gets it sees, the link and the STOP line', /What \S+ sees\./.test(await page.getByTestId('sees').innerText()) && !/Meena|[{}]/.test(await bubble.innerText()) && new RegExp(`Hi ${(await page.getByTestId('sees').innerText()).match(/What (\S+) sees/)?.[1]}, our Diwali silk week starts Friday\\. shop\\.link`).test(await bubble.innerText()) && /Reply STOP to stop these messages/.test(await bubble.innerText()), await bubble.innerText());
     await page.screenshot({ path: path.join(shots, 'messages-editor.png') });
     await page.getByRole('button', { name: 'Save draft' }).click();
     await page.waitForURL(/\/campaigns\/[0-9a-f-]{36}$/, { timeout: 15000 });

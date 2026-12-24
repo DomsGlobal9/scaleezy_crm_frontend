@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, X, Upload, Search, Trash2 } from 'lucide-react';
 import LoadFailed from './LoadFailed';
+import { FilledWords } from './MessageBubble';
 import { useAddPicture, useChangeTemplate, useDeleteTemplate, usePictures, useProductPhotos, useSaveTemplate, useTemplates } from '../hooks/useMessages';
 import { shrinkPhoto } from '../utils/shrinkPhoto';
 
@@ -129,7 +130,7 @@ function UsedTab({ onPick }) {
 }
 
 /** "Start from a template": fills the words, picture and link; the name and who gets it stay the shop's. */
-export function TemplatesDialog({ onUse, onClose }) {
+export function TemplatesDialog({ onUse, onClose, shop }) {
   const list = useTemplates();
   const del = useDeleteTemplate();
   const [asking, setAsking] = useState(null);
@@ -158,7 +159,7 @@ export function TemplatesDialog({ onUse, onClose }) {
                   </>
                 ) : (
                   <>
-                    <div style={{ minWidth: 0 }}><b>{t.name}</b><small>{t.text}</small></div>
+                    <div style={{ minWidth: 0 }}><b>{t.name}</b><small><FilledWords text={t.text} shop={shop} /></small></div>
                     <div className="pe-btns"><button type="button" className="btn-primary" onClick={() => onUse(t)} data-testid="template-use">Use</button>{!t.starter && <button type="button" className="btn-secondary" onClick={() => { setAsking(null); setEditing(t.id); }} aria-label={`Edit ${t.name}`} data-testid="template-edit">Edit</button>}{!t.starter && <button type="button" className="btn-secondary mp-del" onClick={() => setAsking(t.id)} aria-label={`Delete ${t.name}`}><Trash2 size={14} /> Delete</button>}</div>
                   </>
                 )}

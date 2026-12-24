@@ -18,9 +18,10 @@ export default function EzySearch({ ezy, words, typed, filtered, onAsk, onWrong,
   }
   if (ezy.state === 'waiting') return ezy.off
     ? <EzySays testid="ezy-search" mood="sleep" title="Ezy is resting just now. Please use Filters."><Close onClose={onClose} /></EzySays>
-    : <EzySays testid="ezy-search" mood="read" title="Ezy is reading your words. It can take a minute." words={`“${words}”`}><Close onClose={onClose} label="Stop" /></EzySays>;
+    : <EzySays testid="ezy-search" mood="read" title="Ezy is reading your words. It usually takes a few seconds." words={`“${words}”`}><Close onClose={onClose} label="Stop" /></EzySays>;
+  const byCrm = ezy.draft?.answer?.by === 'crm';
   if (ezy.state === 'ready' || ezy.state === 'used') return filtered ? (
-    <EzySays testid="ezy-search" mood="ready" title={<><b>Ezy</b> looked for</>} words={`“${words}”`}>
+    <EzySays testid="ezy-search" mood="ready" plain={byCrm} title={byCrm ? 'Filters set from your words' : <><b>Ezy</b> looked for</>} words={`“${words}”`}>
       <p className="ez-hint">Take off any filter below that is not what you meant.</p>
       <div className="ez-acts"><button type="button" className="btn-secondary cp-btn" onClick={onWrong} data-testid="ezy-wrong">Not right</button></div>
     </EzySays>

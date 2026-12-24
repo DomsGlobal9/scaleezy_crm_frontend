@@ -182,7 +182,7 @@ function Arrivals({ shop }) {
 }
 
 /** A4: regulars not seen lately get the shop's own offer, once each; and the weekly limit for all of these. */
-function WinBack() {
+function WinBack({ shop }) {
   const s = useWinbackSettings();
   const save = useSaveWinback();
   const [offer, setOffer] = useState(null);
@@ -215,7 +215,7 @@ function WinBack() {
           )}
         </div>
       </label>
-      <p className="pe-hint" data-testid="winback-preview">They get: {d.text.replace('{name}', 'Meena').replace('{shop}', 'your shop').replace('{code}', 'MEENA4821').replace('{until}', `${d.validDays} days from sending`)} Reply STOP to stop offers.</p>
+      <p className="pe-hint" data-testid="winback-preview">They get: {d.text.replace('{name}', '(their name)').replace('{shop}', shop || 'your shop').replace('{code}', '(their own code)').replace('{until}', `${d.validDays} days from sending`)} Reply STOP to stop offers.</p>
       <div className="pe-sw-row">
         <div>
           <h3 id="pe-valid">Valid for</h3>

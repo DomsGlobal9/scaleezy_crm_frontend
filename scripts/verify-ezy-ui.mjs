@@ -34,6 +34,7 @@ const mood = (loc) => loc.locator('canvas').first().getAttribute('data-ezy');
 const drawn = (loc) => loc.locator('canvas').first().evaluate(async c => { for (let i = 0; i < 40; i++) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let j = 3; j < d.length; j += 4) if (d[j] > 200) n++; if (n > d.length / 4 * 0.1) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
 
 async function does(browser, P) {
+  const SHOP_NAME = (await api('GET', '/messages/overview')).data.shopName; check('the shop has a real name here', !!SHOP_NAME, SHOP_NAME);
   // ── The page and the switches ──
   const o = await as(browser, 'owner', 1366, 900), p = o.page;
   await p.goto(`${APP}/settings`); await p.getByTestId('st-go-ezy').waitFor();
@@ -72,6 +73,7 @@ async function does(browser, P) {
   const words = await box.getByTestId('ezy-words').innerText();
   check('the lead opens with a reply ready, and its gap', /green kanchi saree/.test(words) && /\[open or closed\?\]/.test(words) && (await mood(box)) === 'ready', words);
   const side = p.locator('.lp-side'), field = (l) => side.locator('label.lp-field').filter({ hasText: l }).locator('input');
+  check('the reply begins with the customer\'s name; no {name} or {shop} to be seen', /^Hi Kavya! /.test(words) && !/[{}]/.test(await box.innerText()), words);
   check('What they want is filled in from their words, not saved', (await field('Budget').inputValue()) === '₹15,000' && /wedding/.test(await field('Occasion').inputValue()) && (await p.getByTestId('ezy-filled').count()) === 1 && !(await api('GET', `/leads/${P.lead}`)).data.lead.interest?.budget);
   check('nothing is in the reply box by itself', (await p.getByTestId('lead-text').inputValue()) === '' && await p.getByTestId('lead-send').isDisabled());
   check('laptop: the reply box and Send are in view under it', await p.evaluate(() => { const lp = document.querySelector('.lp').getBoundingClientRect(); return ['lead-text', 'lead-send', 'ezy-use'].every(t => { const r = document.querySelector(`[data-testid=${t}]`).getBoundingClientRect(); return r.top >= lp.top && r.bottom <= Math.min(lp.bottom, innerHeight); }); }));
@@ -80,7 +82,9 @@ async function does(browser, P) {
   await box.getByTestId('ezy-use').click();
   check('Use this: after what was typed; Ezy jumps', (await p.getByTestId('lead-text').inputValue()) === `Hello Kavya. ${words}` && (await mood(box)) === 'done');
   check('Send waits for the gap, and says so', await p.getByTestId('lead-send').isDisabled() && /\[open or closed\?\]/.test(await p.getByTestId('ezy-gap').innerText()));
-  await wait(1200); await p.reload(); await p.getByTestId('lead-text').fill(words);
+  await wait(1200); await p.reload(); await box.getByTestId('ezy-use').waitFor();
+  check('used but not sent, and the page opened again: the reply is still offered', (await box.getByTestId('ezy-words').innerText()) === words && (await p.getByTestId('lead-text').inputValue()) === '');
+  await p.getByTestId('lead-text').fill(words);
   check('...also after opening the page again', await p.getByTestId('lead-send').isDisabled());
   await p.getByTestId('lead-text').fill(words.replace('[open or closed?]', 'open [till 8]'));
   check('filled in (their own brackets are fine): Send works', await p.getByTestId('lead-send').isEnabled() && !(await p.getByTestId('ezy-gap').count()));
@@ -94,8 +98,21 @@ async function does(browser, P) {
   check('they wrote again: a new reply', /red saree/.test(await box.getByTestId('ezy-words').innerText()));
   await box.getByTestId('ezy-wrong').click();
   check('Not right: sorry, and the box is empty', (await mood(box)) === 'sorry' && (await p.getByTestId('lead-text').inputValue()) === '');
-  await wait(800); await p.reload(); await p.getByTestId('lead-text').waitFor(); await wait(1200);
-  check('...and it stays away', (await box.count()) === 0);
+  await wait(800); await p.reload(); await box.getByTestId('ezy-again').waitFor();
+  check('...the wrong words do not come back; another one can be asked for', !(await box.getByTestId('ezy-words').count()) && /not right/.test(await box.innerText()));
+  await box.getByTestId('ezy-again').click(); await box.getByTestId('ezy-use').waitFor({ timeout: 20_000 });
+  check('Another one: a different reply', /to us today/.test(await box.getByTestId('ezy-words').innerText()), await box.innerText());
+  await box.getByTestId('ezy-wrong').click(); await wait(400);
+  // A photo alone, and a reply that could not be written.
+  people('photo', P.lead); await p.reload(); await box.waitFor();
+  check('only a photo: it says it cannot see it', /They sent a photo\. Ezy cannot see/.test(await box.innerText()) && !(await box.getByTestId('ezy-use').count()), await box.innerText());
+  // The reviews first: one still waiting would get the nonsense meant for the lead.
+  for (let i = 0; i < 60; i++) { const { asked } = await (await fetch(`${AI}/_stub/asked`)).json(); if (asked.filter(x => x.system.startsWith('You help an Indian')).length >= P.reviews.length) break; await new Promise(r => setTimeout(r, 1000)); }
+  await stub('mode', { mode: 'nonsense' }); people('say', P.lead, '"Do you have a white kurta?"'); await p.reload(); await box.getByTestId('ezy-again').waitFor({ timeout: 60_000 });
+  check('it could not be written: it says so, with Try again', /could not write/.test(await box.innerText()) && /Try again/.test(await box.innerText()));
+  await stub('mode', { mode: 'normal' }); await box.getByTestId('ezy-again').click(); await box.getByTestId('ezy-use').waitFor({ timeout: 20_000 });
+  check('...and Try again works', /white kurta/.test(await box.getByTestId('ezy-words').innerText()));
+  await box.getByTestId('ezy-wrong').click(); await wait(400);
 
   // ── A review, by a salesperson on a phone if they may, else the owner ──
   const ph = await as(browser, 'owner', 390, 844, true), q = ph.page;
@@ -128,8 +145,10 @@ async function does(browser, P) {
   await cp.getByTestId('ezy-use').waitFor(); const first = await cp.getByTestId('ezy-words').innerText();
   await stub('mode', { mode: 'normal' });
   await cp.getByTestId('ezy-another').click(); await p.waitForFunction((w) => { const e = document.querySelector('[data-testid=ezy-campaign] [data-testid=ezy-words]'); return e && e.innerText !== w; }, first);
+  check('the words show the shop\'s real name and no {name} or {shop}', !/[{}]/.test(await cp.innerText()) && (await cp.innerText()).includes(SHOP_NAME), await cp.innerText());
   await cp.getByTestId('ezy-use').click(); const msg = await p.getByLabel('Message', { exact: true }).inputValue();
-  check('Another one, then Use this: in the message box, with a name', msg !== first && /^Hi \{name\}/.test(msg) && (await p.getByLabel('Name (only the shop sees it)').inputValue()) !== '', msg);
+  check('Another one, then Use this: in the message box, with a name', msg !== first && /^Hi \{name\}/.test(msg) && msg.includes(SHOP_NAME) && !/\{shop\}/.test(msg) && (await p.getByLabel('Name (only the shop sees it)').inputValue()) !== '', msg);
+  check('the phone picture names nobody who is not real', !/Meena/.test(await p.locator('main').innerText()) && !/[{}]/.test(await p.locator('.ms-phone').innerText()), await p.locator('.ms-phone').innerText());
   await shot(p, 'campaign-laptop');
   await p.getByTestId('ezy-about').fill('Visit www.other.com'); await stub('answer', { has: 'Visit www', json: { name: 'x', text: 'See www.other.com' } });
   await p.getByTestId('ezy-write').click(); await p.locator('[data-testid=ezy-campaign][data-mood=unsure]').waitFor();
@@ -142,7 +161,8 @@ async function does(browser, P) {
   await p.getByTestId('filters-on').waitFor({ timeout: 20_000 });
   const chips = (await p.getByTestId('filter-chip').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
   check('a sentence becomes filters, every one shown', chips.length === 2 && chips.some(c => /Spent from ₹1,000/.test(c)) && chips.some(c => /Not back in 2 months/.test(c)), chips);
-  check('...and Ezy says what it looked for', /have not come for 2 months/.test(await es.innerText()) && (await search.inputValue()) === '');
+  check('...at once, by CRM itself: no bunny, and it says so', /Filters set from your words/.test(await es.innerText()) && !(await es.locator('canvas').count()), await es.innerText());
+  check('...with the words it read', /have not come for 2 months/.test(await es.innerText()) && (await search.inputValue()) === '');
   await shot(p, 'search-laptop');
   await es.getByTestId('ezy-wrong').click(); await p.locator('[data-testid=ezy-search][data-mood=sorry]').waitFor(); await p.getByTestId('filters-on').waitFor({ state: 'detached' }); await wait(700);
   check('Not right: the filters go, the words come back, Ezy is sorry', !(await p.getByTestId('filters-on').count()) && /not come for 2 months/.test(await search.inputValue()));

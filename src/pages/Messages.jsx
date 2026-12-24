@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Loader2, Megaphone, Plus, ShieldOff, CircleCheck, CircleAlert, Clock, Users, Copy } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
+import { FilledWords } from '../components/MessageBubble';
 import { useMessages, useMessagesOverview, useSaveWishes, useWishes, useCopyMessage } from '../hooks/useMessages';
 import { formatRupees } from '../utils/money';
 import { formatDay } from '../utils/dates';
@@ -89,7 +90,7 @@ function Facts({ o }) {
   );
 }
 
-function List({ tab, navigate }) {
+function List({ tab, navigate, shop }) {
   const { can } = usePermission();
   const mayCopy = tab === 'shop' && can('crm:messages:send');
   const copy = useCopyMessage();
@@ -122,7 +123,7 @@ function List({ tab, navigate }) {
             </div>
             <StatusPill status={m.status} />
           </div>
-          <div className="ms-snip">{m.text}</div>
+          <div className="ms-snip"><FilledWords text={m.text} shop={shop} /></div>
           <Progress n={m.numbers} status={m.status} />
           {mayCopy && m.kind === 'manual' && (
             <div className="ms-row-end"><button type="button" className="btn-secondary ms-small" disabled={copy.isPending} data-testid="message-copy"
@@ -223,7 +224,7 @@ export default function Messages() {
           and the weekly limit. Switching them is the owner's; Settings sends you here. */}
       {tab === 'automatic' && <Wishes mayChange={can('crm:messages:send')} />}
       {tab === 'automatic' && isOwner && <section className="crm-card st-card ms-auto-all"><FeedbackSettings shop={o?.shopName ?? null} /></section>}
-      <List tab={tab} navigate={navigate} />
+      <List tab={tab} navigate={navigate} shop={o?.shopName} />
     </main>
   );
 }

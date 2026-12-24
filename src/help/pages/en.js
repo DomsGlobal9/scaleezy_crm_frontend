@@ -107,7 +107,7 @@ export const PAGES = {
     good: [
       'A reply goes from the shop\'s WhatsApp number and stays on their record.',
       { only: 'boutique', text: 'Enquiries from the Boutique app land here too.' },
-      { only: 'ezyLeads', text: 'Ezy, the AI helper, writes a reply for you to check. If it leaves words in [ ], fill them in. It is sent only when you press Send.' }
+      { only: 'ezyLeads', text: 'Ezy, the AI helper, writes a reply for you to check. If it leaves words in [ ], fill them in. The customer\'s name, and in a first reply to an enquiry your shop\'s name, are already in it. It is sent only when you press Send.' }
     ],
     who: 'all'
   },

@@ -73,7 +73,7 @@ async function main() {
     const sw = page.getByTestId('winback-switch');
     check('off to start', (await sw.getAttribute('aria-checked')) === 'false');
     const preview = page.getByTestId('winback-preview');
-    check('what the customer gets: the default offer, their code, how long, and STOP', /Meena, we've missed you at your shop\. ₹500 off anything\. Show this message at the counter\.\s+Code MEENA4821 · valid till 30 days from sending Reply STOP/.test(await preview.innerText()), await preview.innerText());
+    check('what the customer gets: the default offer, their code, how long, and STOP', /\(their name\), we've missed you at (?!your shop)[^.]+\. ₹500 off anything\. Show this message at the counter\.\s+Code \(their own code\) · valid till 30 days from sending Reply STOP/.test(await preview.innerText()), await preview.innerText());
     const valid = page.getByRole('combobox', { name: 'How long the offer lasts' });
     check('"Valid for" shows 30 days', /30 days/.test(await valid.innerText()), await valid.innerText());
     await valid.click();

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast';
 import { Loader2, ImagePlus, Link2, X, ShieldOff, BookmarkPlus, LayoutTemplate } from 'lucide-react';
 import Select from '../components/common/Select';
-import MessageBubble from '../components/MessageBubble';
+import MessageBubble, { withShop } from '../components/MessageBubble';
 import LoadFailed from '../components/LoadFailed';
 import { usePermission } from '../hooks/usePermission';
 import { useSegments } from '../hooks/useSegments';
@@ -79,6 +79,8 @@ export default function MessageEditor() {
   const preview = useMessagePreview(audience);
   const perDay = overview.data?.perDay ?? 20;
   const willGet = preview.data?.willGet ?? 0;
+  // One real person who gets it, so the shop reads what they will read.
+  const someone = preview.data?.firstName ?? null, shop = overview.data?.shopName;
   const days = Math.max(1, Math.ceil(willGet / perDay));
 
   if (!can('crm:messages:send')) {
@@ -126,7 +128,7 @@ export default function MessageEditor() {
             </Select>
           </div>
           <Who audience={audience} />
-          <EzyWriter onUse={(a, before) => { setText(t => putIn(t, before, a.text)); if (!name.trim() && a.name) setName(a.name); }} />
+          <EzyWriter shop={shop} name={someone} onUse={(a, before) => { setText(t => putIn(t, before, a.text)); if (!name.trim() && a.name) setName(a.name); }} />
           <label className="pe-field"><span>Message</span>
             <textarea className="ms-area" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder="Hi {name}, our Diwali silk week starts Friday." aria-label="Message" />
           </label>
@@ -156,13 +158,13 @@ export default function MessageEditor() {
           </div>
         </form>
         <div className="ms-side">
-          <MessageBubble text={text || 'Hi {name}, …'} media={media} link={!!link} shop={overview.data?.shopName} />
-          <p className="pe-hint">What a customer called Meena sees.</p>
+          <MessageBubble text={text || 'Hi {name}, …'} media={media} link={!!link} shop={shop} name={someone} />
+          <p className="pe-hint" data-testid="sees">{someone ? `What ${someone} sees.` : 'What each customer sees, with their own name.'}</p>
         </div>
       </div>
       {picking && <PicturePicker onClose={() => setPicking(false)} onPick={(p) => { setMedia(p); setPicking(false); }} />}
-      {templates && <TemplatesDialog onClose={() => setTemplates(false)} onUse={(t) => {
-        setText(t.text); setMedia(t.media); setLink(t.link ? { type: t.link.type, url: t.link.type === 'EXTERNAL' ? t.link.target : '' } : null);
+      {templates && <TemplatesDialog shop={shop} onClose={() => setTemplates(false)} onUse={(t) => {
+        setText(withShop(t.text, shop)); setMedia(t.media); setLink(t.link ? { type: t.link.type, url: t.link.type === 'EXTERNAL' ? t.link.target : '' } : null);
         if (!name.trim()) setName(t.name);
         setTemplates(false); toast.success(`Filled in from "${t.name}". Choose who gets it, then save.`);
       }} />}
