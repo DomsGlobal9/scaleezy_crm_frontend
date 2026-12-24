@@ -3,11 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import { Loader2, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';
-import { useAddFollowUp, useAddNote, useChangeFollowUp, useChangeNote, useDeleteFollowUp, useDeleteNote, useFollowUpDone, useFollowUps, useNotes, useStaff } from '../hooks/useWork';
+import { useAddFollowUp, useAddNote, useAddSuggestion, useChangeFollowUp, useChangeNote, useDeleteFollowUp, useDeleteNote, useFollowUpDone, useFollowUps, useNotes, useStaff } from '../hooks/useWork';
 import ConfirmDialog from './common/ConfirmDialog';
 import { addDays, dayWords, localToday } from '../utils/days';
 import Select from './common/Select';
 import FollowUpTag from './FollowUpTag';
+import NoteSuggestion from './NoteSuggestion';
 
 /**
  * The customer page's follow-ups and notes (approved mockup, 27 Oct; shorter, 28 Oct): open
@@ -38,6 +39,8 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
   const [writing, setWriting] = useState(false);
   // The one open for changing (its id), and what is being asked about: { kind: 'note' | 'followup', id, body }.
   const [editing, setEditing] = useState(null);
+  // A suggestion from a note being changed before it is added (24 Dec).
+  const [changing, setChanging] = useState(null);
   const [all, setAll] = useState(false);
   const [asking, setAsking] = useState(null);
   const deleteNote = useDeleteNote();
@@ -72,13 +75,13 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
       <section className="crm-card wk-card" aria-labelledby="fu-h">
         <div className="wk-head">
           <h2 id="fu-h">Follow-ups{followUps.data && open.length > 0 ? <span className="wk-count">{open.length}</span> : null}</h2>
-          {canWrite && !adding && <button type="button" className="si-link wk-add" onClick={() => setAdding(true)} aria-label="New follow-up"><Plus size={14} aria-hidden="true" /> Add</button>}
+          {canWrite && !adding && !changing && <button type="button" className="si-link wk-add" onClick={() => setAdding(true)} aria-label="New follow-up"><Plus size={14} aria-hidden="true" /> Add</button>}
         </div>
         {followUps.isLoading ? <p className="crm-muted"><Loader2 size={14} className="animate-spin" /> Loading…</p> : followUps.isError ? (
           <p className="crm-muted wk-none" role="alert" data-testid="fu-error">Follow-ups could not be loaded. <button type="button" className="si-link" onClick={() => followUps.refetch()}>Try again</button></p>
         ) : (
           <>
-            {open.length === 0 && !adding && <p className="crm-muted wk-none">Nothing to do for them.</p>}
+            {open.length === 0 && !adding && !changing && <p className="crm-muted wk-none">Nothing to do for them.</p>}
             {open.length > 0 && (
               <div className="fu-list">
                 {open.map(f => (editing === f.id
@@ -92,7 +95,8 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
             )}
           </>
         )}
-        {canWrite && adding && <FollowUpForm customerId={customerId} today={today} me={user} staff={staff.data ?? []} onClose={() => setAdding(false)} />}
+        {canWrite && changing && <FollowUpForm key={changing.id} customerId={customerId} suggested={changing} today={today} me={user} staff={staff.data ?? []} onClose={() => setChanging(null)} />}
+        {canWrite && adding && !changing && <FollowUpForm customerId={customerId} today={today} me={user} staff={staff.data ?? []} onClose={() => setAdding(false)} />}
         {(followUps.data?.recentlyDone ?? []).length > 0 && (
           <details className="wk-done">
             <summary>Done lately ({followUps.data.recentlyDone.length})</summary>
@@ -128,6 +132,9 @@ export default function FollowUpsAndNotes({ customerId, after = null }) {
                     <button type="button" className="si-link" onClick={() => setEditing(n.id)} aria-label={`Edit note: ${n.body.slice(0, 60)}`} data-testid="note-edit">Edit</button>
                     <button type="button" className="si-link" onClick={() => setAsking({ kind: 'note', id: n.id, body: n.body })} aria-label={`Delete note: ${n.body.slice(0, 60)}`} data-testid="note-delete">Delete</button>
                   </span>
+                )}
+                {canWrite && n.suggestion && changing?.id !== n.suggestion.id && (
+                  <NoteSuggestion customerId={customerId} suggestion={n.suggestion} today={today} me={user} onChange={() => { setAdding(false); setChanging(n.suggestion); }} />
                 )}
               </div>
             )))}
@@ -173,15 +180,19 @@ function EditNote({ note, onClose }) {
   );
 }
 
-/** A follow-up, added; or, given one, its words, day and person changed. */
-function FollowUpForm({ customerId, followUp: was = null, today, me, staff, onClose }) {
+/** A follow-up, added; or, given one, its words, day and person changed; or one suggested from a note, corrected and added. */
+function FollowUpForm({ customerId, followUp: was = null, suggested = null, today, me, staff, onClose }) {
   const change = useChangeFollowUp();
   const add = useAddFollowUp(customerId);
-  const [body, setBody] = useState(was?.body ?? '');
-  const [when, setWhen] = useState(was ? 'pick' : 'tomorrow');
-  const [day, setDay] = useState(was?.dueOn ?? addDays(today, 1));
-  const [who, setWho] = useState(was && was.assigneeId !== me?.id ? was.assigneeId ?? '' : '');
-  const formId = was?.id ?? customerId;
+  const addSuggested = useAddSuggestion(customerId);
+  const [body, setBody] = useState(was?.body ?? suggested?.body ?? '');
+  const [when, setWhen] = useState(was ? 'pick' : suggested ? WHEN.find(w => addDays(today, w.days) === suggested.dueOn)?.key ?? 'pick' : 'tomorrow');
+  const [day, setDay] = useState(was?.dueOn ?? suggested?.dueOn ?? addDays(today, 1));
+  const [who, setWho] = useState(was ? (was.assigneeId !== me?.id ? was.assigneeId ?? '' : '')
+    // For whoever wrote the note, while they are in the shop.
+    : suggested && suggested.forId !== me?.id && staff.some(s => s.id === suggested.forId) ? suggested.forId : '');
+  const formId = was?.id ?? suggested?.id ?? customerId;
+  const saving = add.isPending || change.isPending || addSuggested.isPending;
   const [error, setError] = useState('');
   // Opened by "Add" (or arriving from Today's "Add follow-up"): the box is ready to type in.
   const box = useRef(null);
@@ -208,13 +219,17 @@ function FollowUpForm({ customerId, followUp: was = null, today, me, staff, onCl
       change.mutate({ id: was.id, ...next }, { onSuccess: onClose, onError: (x) => setError(x?.message || 'The follow-up could not be changed. Try again.') });
       return;
     }
+    if (suggested) {
+      addSuggested.mutate({ id: suggested.id, body: body.trim(), dueOn, assigneeId: who || me?.id }, { onSuccess: onClose, onError: (x) => setError(x?.message || 'The follow-up could not be saved. Try again.') });
+      return;
+    }
     add.mutate({ body: body.trim(), dueOn, ...(who ? { assigneeId: who } : {}) }, {
       onSuccess: () => { setBody(''); setWhen('tomorrow'); setWho(''); }
     });
   };
 
   return (
-    <form className="wk-form" onSubmit={submit} noValidate data-testid={was ? 'fu-form' : undefined}>
+    <form className="wk-form" onSubmit={submit} noValidate data-testid={was ? 'fu-form' : suggested ? 'ns-form' : undefined}>
       <label className="wk-label" htmlFor={`fu-body-${formId}`}>{was ? 'Change this follow-up' : 'Add a follow-up'}</label>
       <textarea ref={box} id={`fu-body-${formId}`} className="input-field" rows={2} maxLength={500} value={body}
         onChange={(e) => setBody(e.target.value)} placeholder="For example: call when the maroon Kanchipuram in L arrives" />
@@ -235,7 +250,7 @@ function FollowUpForm({ customerId, followUp: was = null, today, me, staff, onCl
       </Select>
       {error && <p className="si-error" role="alert">{error}</p>}
       <div className="wk-buttons">
-        <button type="submit" className="btn-primary wk-save" disabled={add.isPending || change.isPending}>{add.isPending || change.isPending ? 'Saving…' : was ? 'Save' : 'Save follow-up'}</button>
+        <button type="submit" className="btn-primary wk-save" disabled={saving}>{saving ? 'Saving…' : was ? 'Save' : 'Save follow-up'}</button>
         <button type="button" className="btn-secondary wk-save" onClick={onClose}>{was ? 'Cancel' : 'Close'}</button>
       </div>
     </form>

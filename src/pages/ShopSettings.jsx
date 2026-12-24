@@ -6,13 +6,13 @@ import { QRCodeSVG } from 'qrcode.react';
 import toast from 'react-hot-toast';
 import {
   LayoutGrid, Store, UserCog, Ruler, CalendarHeart, Sparkles, Users, ShieldOff, Loader2, ExternalLink,
-  Printer, CheckCircle2, CircleDashed, AlertCircle, ChevronRight, MessageCircle, Star
+  Printer, CheckCircle2, CircleDashed, AlertCircle, ChevronRight, MessageCircle, Star, NotebookPen
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { INVENTORY_URL } from '../lib/config';
 import { usePermission } from '../hooks/usePermission';
 import { useMoved, useSetProfileMoved } from '../hooks/useProfileEdit';
-import { useFeedbackSettings, usePriceBands, useReviewAskSettings, useArrivalsSettings, useWinbackSettings, useMessagesOverview } from '../hooks/useMessages';
+import { useFeedbackSettings, useNoteSuggestionSettings, usePriceBands, useSetNoteSuggestions, useReviewAskSettings, useArrivalsSettings, useWinbackSettings, useMessagesOverview } from '../hooks/useMessages';
 import { useStores } from '../hooks/useCounter';
 import { rangeWord, rangesOf } from '../utils/customerFilters';
 import Select from '../components/common/Select';
@@ -42,6 +42,7 @@ const ALL_SECTIONS = [
   { key: 'prices', group: 'Customers', label: 'Price ranges', icon: Ruler, sub: 'Your budget bands' },
   { key: 'levels', group: 'Customers', label: 'Customer levels', icon: Star, sub: 'Silver, Gold… and their points' },
   { key: 'festivals', group: 'Customers', label: 'Festivals', icon: CalendarHeart, sub: "Your shop's calendar" },
+  { key: 'notes', group: 'Customers', label: 'Follow-ups from notes', icon: NotebookPen, sub: 'Suggested from new notes' },
   { key: 'automatic', group: 'Campaigns', label: 'Automatic messages', icon: Sparkles, sub: 'In Campaigns, with the wishes' },
   { key: 'team', group: 'People', label: 'Team and access', icon: Users, sub: 'Who can do what' }
 ];
@@ -274,6 +275,38 @@ function Row({ id, title, children, on, onFlip, busy, testid, refusal }) {
   );
 }
 
+/** Follow-ups suggested from notes: the switch, and whether staff use them (the owner decides if it is worth it). */
+function NotesSection({ notes }) {
+  const save = useSetNoteSuggestions();
+  const [refused, setRefused] = useState(null);
+  const { data } = notes;
+  const c = data?.counts;
+  const flip = async () => {
+    setRefused(null);
+    try { await save.mutateAsync(!data.on); toast.success(data.on ? 'Follow-ups are not suggested any more.' : 'Follow-ups will be suggested from new notes.'); }
+    catch (err) { setRefused(err?.message || 'The setting could not be changed. Try again.'); }
+  };
+  return (
+    <section className="crm-card pe-settings st-card" data-testid="st-notes">
+      <Head icon={NotebookPen} title="Follow-ups from notes" sub="CRM reads new notes and suggests what to do next." />
+      {notes.isLoading ? <div className="crm-row crm-muted" aria-busy="true"><Loader2 size={16} className="animate-spin" /> Loading…</div>
+        : notes.isError ? <LoadFailed what="this setting" error={notes.error} onRetry={() => notes.refetch()} />
+          : !data.available ? <p className="crm-muted">This is not set up for your shop yet.</p>
+            : (
+              <>
+                <HowSteps testid="notes-steps" help="notes-steps" />
+                <Row id="st-notes-on" title="Suggest follow-ups from notes" on={data.on} onFlip={flip} busy={save.isPending} testid="notes-switch" refusal={refused}>
+                  <p>When a new note names a day, a follow-up is suggested under it. Nothing is added until somebody presses Add follow-up.</p>
+                </Row>
+                {c.suggested > 0 && (
+                  <p className="pe-gap" data-testid="notes-counts">Last 30 days: {c.suggested} suggested, {c.added} added as they were, {c.changed} changed first, {c.notUsed} not used{c.waiting ? `, ${c.waiting} waiting for an answer` : ''}.</p>
+                )}
+              </>
+            )}
+    </section>
+  );
+}
+
 export default function ShopSettings() {
   const { isOwner } = usePermission();
   const [params, setParams] = useSearchParams();
@@ -302,8 +335,11 @@ export default function ShopSettings() {
 
 function Owner({ section, go }) {
   const { hasInventory } = useAuth();
+  // Only where the AI model that reads notes is set up (24 Dec): nobody is shown a switch that does nothing.
+  const notes = useNoteSuggestionSettings();
   // Without Inventory there is nothing to hand over from it, and fewer automatic messages.
-  const SECTIONS = hasInventory ? ALL_SECTIONS : ALL_SECTIONS.filter(x => x.key !== 'changes').map(x => x.key === 'automatic' ? { ...x, sub: 'Thank-you and win-back' } : x);
+  const SOME = ALL_SECTIONS.filter(x => x.key !== 'notes' || notes.data?.available);
+  const SECTIONS = hasInventory ? SOME : SOME.filter(x => x.key !== 'changes').map(x => x.key === 'automatic' ? { ...x, sub: 'Thank-you and win-back' } : x);
   const st = useState_();
   const setProfile = useSetProfileMoved();
   const [refused, setRefused] = useState({});
@@ -322,6 +358,7 @@ function Owner({ section, go }) {
     if (key === 'prices') return st.bandsSet === false ? 'warn' : st.bandsSet ? 'ok' : null;
     if (key === 'team') return st.staff === 0 ? 'warn' : st.staff ? 'ok' : null;
     if (key === 'automatic') return st.autoOn > 0 ? 'ok' : null;
+    if (key === 'notes') return notes.data?.on ? 'ok' : null;
     if (key === 'changes') return m.profile === true ? 'ok' : null;
     return null;
   };
@@ -368,6 +405,8 @@ function Owner({ section, go }) {
         <Festivals embedded />
       </section>
     );
+  } else if (section === 'notes') {
+    body = <NotesSection notes={notes} />;
   } else if (section === 'levels') {
     body = <section className="crm-card st-card"><LevelsSettings /></section>;
   } else if (section === 'automatic') {

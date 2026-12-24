@@ -49,6 +49,25 @@ export function useAddFollowUp(customerId) {
     onError: failed('The follow-up could not be saved.')
   });
 }
+/** A follow-up suggested from a note (24 Dec): added as it is, or with the person's own { body, dueOn, assigneeId }. */
+export function useAddSuggestion(customerId) {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async ({ id, ...input }) => (await api.post(`/note-suggestions/${id}/add`, input)).data,
+    onSuccess: () => toast.success('Follow-up saved'),
+    onError: failed('The follow-up could not be saved.'),
+    // Refused too: somebody else may have decided, or the note changed, so what is on screen is old.
+    onSettled: () => refresh(customerId)
+  });
+}
+export function useDismissSuggestion(customerId) {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (id) => (await api.post(`/note-suggestions/${id}/dismiss`)).data,
+    onError: failed('That could not be saved.'),
+    onSettled: () => refresh(customerId)
+  });
+}
 export function useFollowUpDone() {
   const refresh = useRefresh();
   return useMutation({

@@ -104,6 +104,17 @@ export function useSavePriceBands() {
     onSuccess: (data) => { qc.setQueryData(['shop', 'price-bands'], data); qc.invalidateQueries({ queryKey: ['segmentChoices'] }); qc.invalidateQueries({ queryKey: ['customers'] }); }
   });
 }
+/** Follow-ups suggested from notes (24 Dec): the owner's switch, and how many were used. */
+export function useNoteSuggestionSettings() {
+  return useQuery({ queryKey: ['shop', 'note-suggestions'], queryFn: async () => (await api.get('/shop/note-suggestions')).data });
+}
+export function useSetNoteSuggestions() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (on) => (await api.put('/shop/note-suggestions', { on })).data,
+    onSuccess: (data) => qc.setQueryData(['shop', 'note-suggestions'], data)
+  });
+}
 export function useWinbackSettings(enabled = true) {
   return useQuery({ queryKey: ['shop', 'winback'], queryFn: async () => (await api.get('/shop/winback')).data, enabled });
 }
