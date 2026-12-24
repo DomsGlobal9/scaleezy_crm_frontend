@@ -17,7 +17,7 @@ import SwitchApp from './SwitchApp';
 import ConfirmDialog from './common/ConfirmDialog';
 import { appsOf } from '../lib/switchApp';
 import CrmLogo from './CrmLogo';
-import { chooseTheme, currentTheme } from '../lib/theme';
+import { currentTheme, switchTheme } from '../lib/theme';
 
 /**
  * Every CRM screen sits beside this sidebar, as Inventory's do: the brand, the places, and at the
@@ -106,7 +106,7 @@ export default function AppShell() {
 
   const initials = (user?.name || user?.email || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const themeButton = (
-    <button type="button" className="crm-iconbtn tb-ib" onClick={() => { const next = theme === 'dark' ? 'light' : 'dark'; chooseTheme(next); setTheme(next); }}
+    <button type="button" className="crm-iconbtn tb-ib" onClick={e => switchTheme(e.currentTarget, setTheme)}
       aria-label={theme === 'dark' ? 'Switch to light' : 'Switch to dark'} title={theme === 'dark' ? 'Light' : 'Dark'} data-testid="theme">
       {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
     </button>

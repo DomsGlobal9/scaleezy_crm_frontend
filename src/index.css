@@ -70,6 +70,12 @@ html, body, #root {
 }
 html[data-theme='light'] { color-scheme: light; }
 html[data-theme='dark'] { color-scheme: dark; }
+/* The theme button (lib/theme.js): the new colours spread out in a circle. Colour fades are held still while the two
+   pictures are taken. */
+html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after { transition: none !important; }
+html.theme-wipe::view-transition-old(root), html.theme-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-wipe::view-transition-old(root) { z-index: 1; }
+html.theme-wipe::view-transition-new(root) { z-index: 2; }
 
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }

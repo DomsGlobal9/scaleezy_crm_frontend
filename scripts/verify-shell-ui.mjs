@@ -74,6 +74,7 @@ async function main() {
       // Light and dark moved to the top bar, on the right (the owner, 29 Oct).
       const topbar = page.locator('.crm-topbar');
       await topbar.getByRole('button', { name: /Switch to/ }).click();
+      await page.waitForFunction(t => document.documentElement.getAttribute('data-theme') !== t, before, { timeout: 3000 }).catch(() => {});
       const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
       check('desktop: light and dark switch from the top bar', before !== after && ['light', 'dark'].includes(after), { before, after });
       await page.screenshot({ path: path.join(shots, `shell-desktop-${after}.png`) });
@@ -101,6 +102,53 @@ async function main() {
       await press();
       const back = await open();
       check(`${label}: and light again`, back.theme === 'light' && back.first === 'light' && back.bar === '#fafafa', back);
+      await ctx.close();
+    }
+
+    // ── The new colours spread out in a circle from the button, as in Inventory (the owner, 25 Dec) ──
+    for (const [label, viewport, reducedMotion] of [['computer', { width: 1366, height: 860 }, 'no-preference'], ['phone', { width: 390, height: 844 }, 'no-preference'], ['less motion', { width: 1366, height: 860 }, 'reduce']]) {
+      const ctx = await browser.newContext({ viewport, reducedMotion });
+      await ctx.addCookies([{ name: 'token', value: tokenFor('owner'), domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
+      const page = await ctx.newPage();
+      page.on('pageerror', e => { console.log('      page error:', e.message); failures += 1; });
+      await page.goto(`${APP}/today`); await page.locator('main h1').first().waitFor({ timeout: 20000 });
+      if (label === 'phone') { await page.getByRole('button', { name: 'Open menu' }).click(); await page.waitForTimeout(400); }
+      const button = page.locator('[data-testid="theme"]:visible');
+      // Hold the circle still halfway, to look at it and to measure where it starts.
+      const half = await button.evaluate(async (b) => {
+        const r = b.getBoundingClientRect(), at = [r.left + r.width / 2, r.top + r.height / 2];
+        b.click();
+        for (let i = 0; i < 60; i++) {
+          const a = document.getAnimations().find(x => x.effect?.pseudoElement === '::view-transition-new(root)' && x.effect.getKeyframes()[0]?.clipPath);
+          if (a) { a.pause(); a.currentTime = 300; const f = a.effect.getKeyframes(); return { at, from: f[0].clipPath, to: f[1].clipPath, ms: a.effect.getTiming().duration }; }
+          await new Promise(requestAnimationFrame);
+        }
+        return null;
+      });
+      const now = () => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), wiping: document.documentElement.classList.contains('theme-wipe'), kept: localStorage.getItem('crm_theme') }));
+      if (reducedMotion === 'reduce') {
+        const n = await now();
+        check('less motion: it simply switches, no circle', half === null && n.theme === 'dark' && !n.wiping && n.kept === 'dark', { half, n });
+      } else {
+        const [x, y] = (half?.from.match(/at ([\d.]+)px ([\d.]+)px/) ?? []).slice(1).map(Number), far = Number(half?.to.match(/circle\(([\d.]+)px/)?.[1]);
+        check(`${label}: the circle starts at the button and reaches the furthest corner`, !!half && Math.abs(x - half.at[0]) < 1 && Math.abs(y - half.at[1]) < 1 && far >= Math.hypot(Math.max(x, viewport.width - x), Math.max(y, viewport.height - y)) - 1, half);
+        await page.screenshot({ path: path.join(shots, `theme-circle-${label}.png`) }).catch(() => {});
+        await page.evaluate(() => document.getAnimations().forEach(a => { if (a.effect?.pseudoElement) a.play(); }));
+        await page.waitForFunction(() => !document.documentElement.classList.contains('theme-wipe'), null, { timeout: 5000 });
+        const n = await now();
+        check(`${label}: then the page is dark, and dark is kept`, n.theme === 'dark' && n.kept === 'dark', n);
+        await button.evaluate(b => { b.click(); b.click(); });
+        await page.waitForFunction(() => !document.documentElement.classList.contains('theme-wipe'), null, { timeout: 5000 });
+        const twice = await now();
+        check(`${label}: two quick presses end where they began`, twice.theme === 'dark' && twice.kept === 'dark', twice);
+        // The page is not frozen while the circle grows.
+        await button.click();
+        await page.waitForFunction(() => document.documentElement.classList.contains('theme-wipe'));
+        const link = page.locator('#crm-sidebar .crm-tab', { hasText: 'All customers' });
+        const b = await link.boundingBox(), during = await page.evaluate(() => document.documentElement.classList.contains('theme-wipe'));
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+        check(`${label}: a press while the circle grows is not lost`, during && await page.waitForURL(/\/customers$/, { timeout: 5000 }).then(() => true, () => false), { during, url: page.url() });
+      }
       await ctx.close();
     }
 

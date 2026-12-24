@@ -101,6 +101,7 @@ async function main() {
     console.log('\n3. Light and dark');
     const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     await page.locator('.crm-topbar').getByTestId('theme').click();
+    await page.waitForFunction(t => document.documentElement.getAttribute('data-theme') !== t, before, { timeout: 3000 }).catch(() => {});
     const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     check('the switch on the right changes light and dark', before !== after && ['light', 'dark'].includes(after), { before, after });
     await page.locator('.crm-topbar').getByTestId('theme').click();
@@ -132,6 +133,7 @@ async function main() {
     const inMenu = pp.locator('.crm-sidebar').getByTestId('theme');
     const was = await pp.evaluate(() => document.documentElement.getAttribute('data-theme'));
     await inMenu.click();
+    await pp.waitForFunction(t => document.documentElement.getAttribute('data-theme') !== t, was, { timeout: 3000 }).catch(() => {});
     check('light/dark is in the menu there, and works', !(await bar.getByTestId('theme').isVisible()) && (await pp.evaluate(() => document.documentElement.getAttribute('data-theme'))) !== was, was);
     await inMenu.click();
     await pp.keyboard.press('Escape');
