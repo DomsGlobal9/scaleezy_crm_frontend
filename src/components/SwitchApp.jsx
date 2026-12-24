@@ -11,7 +11,8 @@ const Picture = ({ app }) => <span className={`sa-chip sa-app-${app}`} aria-hidd
 /**
  * "Switch app" (23 Dec, the owner's one sign-in; Inventory's mockups-23dec-one-login.html). Only for a person with two or
  * more apps. It lists only the other apps: the one you are in is no choice (the owner, 23 Dec). Made for each device:
- *   side  computer: a block under the logo, with a list beside it
+ *   side  computer: a block under the logo; its list is exactly as wide, so it stays inside the side menu (the owner,
+ *         25 Dec: it spread out over the page)
  *   menu  phone and tablet: the other apps as pictures at the top of the slide-out menu, one tap to open. The owner looked
  *         for it there; four squares without words in a phone's top bar were not found
  *   bar   tablet as well: a button with its words in the top bar
@@ -46,13 +47,13 @@ export default function SwitchApp({ place, onGo }) {
 
   if (apps.length < 2) return null;
 
-  const show = () => { const r = trigger.current.getBoundingClientRect(); setAt({ '--sa-top': `${Math.round(r.bottom + 6)}px`, '--sa-left': `${Math.round(r.left)}px`, '--sa-right': `${Math.round(window.innerWidth - r.right)}px` }); };
+  const show = () => { const r = trigger.current.getBoundingClientRect(); setAt({ '--sa-top': `${Math.round(r.bottom + 6)}px`, '--sa-left': `${Math.round(r.left)}px`, '--sa-right': `${Math.round(window.innerWidth - r.right)}px`, '--sa-width': `${Math.round(r.width)}px` }); };
   const go = (app) => {
     setAt(null);
     if (app === 'pos') setPos(true); else { onGo?.(); openInventory(user); }
   };
   const others = apps.filter(a => a !== 'crm');
-  const lineOf = (a) => (a === 'pos' && isPhone() ? 'Open it on the counter computer or tablet' : APP_INFO[a].line);
+  const lineOf = (a) => (place === 'side' ? APP_INFO[a].short : a === 'pos' && isPhone() ? 'Open it on the counter computer or tablet' : APP_INFO[a].line);
 
   const posBox = pos && (isPhone()
     ? <ConfirmDialog title="Open POS on the counter" yes="OK, got it" no={null} onYes={() => setPos(false)} onClose={() => setPos(false)} testid="pos-phone"><p>POS works on the counter computer or tablet, not on a phone.</p></ConfirmDialog>
@@ -91,7 +92,7 @@ export default function SwitchApp({ place, onGo }) {
               <button key={a} type="button" className="sa-row" onClick={() => go(a)} data-testid={`switch-to-${a}`}>
                 <Picture app={a} />
                 <span className="sa-words"><b>{APP_INFO[a].name}</b><small>{lineOf(a)}</small></span>
-                <ArrowRight size={17} aria-hidden="true" />
+                {place !== 'side' && <ArrowRight size={17} aria-hidden="true" />}
               </button>
             ))}
           </div>

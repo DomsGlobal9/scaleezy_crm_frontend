@@ -87,6 +87,13 @@ async function main() {
       check(`${name}: ${sheet ? 'a sheet across the bottom' : 'a menu by the button'}, inside the screen`, p.x >= 0 && p.y >= 0 && p.x + p.width <= device.viewport.width + 1 && p.y + p.height <= device.viewport.height + 1 && (sheet ? Math.abs(p.y + p.height - device.viewport.height) < 2 && Math.abs(p.width - device.viewport.width) < 2 : p.width < 360 && p.y >= b.y + b.height), p);
       const rows = await panel.locator('.sa-row').evaluateAll(els => els.map(e => ({ h: e.getBoundingClientRect().height, text: e.innerText.replace(/\s+/g, ' ') })));
       check(`${name}: only the other apps, tall enough to tap; CRM, where you are, is not listed`, rows.length > 0 && rows.every(r => r.h >= 56 && !/CRM|You are here/.test(r.text)) && rows.some(r => /Inventory/.test(r.text)), rows);
+      if (place === 'side') {
+        // The owner, 25 Dec: it spread out over the page. As wide as its button, so inside the side menu; short words on one line.
+        const menu = await page.locator('#crm-sidebar').boundingBox();
+        check(`${name}: the list is exactly as wide as its button, inside the side menu`, Math.abs(p.x - b.x) <= 1 && Math.abs(p.width - b.width) <= 1 && p.x + p.width <= menu.x + menu.width, { list: p, button: b });
+        const words = await panel.locator('.sa-words > *').evaluateAll(els => els.map(e => ({ text: e.innerText, cut: e.scrollWidth > e.clientWidth, lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) })));
+        check(`${name}: its words are whole, each on one line`, words.some(w => w.text === 'Your stock') && words.every(w => !w.cut && w.lines === 1), words);
+      }
       check(`${name}: every picture loaded`, await page.locator('.sa-chip img').evaluateAll(els => els.length > 0 && els.every(e => e.complete && e.naturalWidth > 0)));
       await page.screenshot({ path: path.join(shots, `${name.replace(' ', '-')}-open.png`) });
       await page.keyboard.press('Escape');
@@ -95,6 +102,19 @@ async function main() {
       await page.mouse.click(device.viewport.width - 4, 4);
       check(`${name}: so does a tap outside`, (await panel.count()) === 0);
       check(`${name}: no page errors`, page.errors.length === 0, page.errors);
+      await ctx.close();
+    }
+    // The owner, 25 Dec: the menu's words showed through while the other app's colour came in. It is solid at the first moment.
+    for (const [name, device] of [['phone', PHONE], ['tablet', TABLET]]) {
+      const { ctx, page } = await fresh(browser, device, { crm: owner });
+      await page.goto(`${CRM}/customers`); await crmReady(page);
+      await page.getByRole('button', { name: 'Open menu' }).click(); await page.waitForTimeout(400);
+      const first = await page.evaluate(() => {
+        document.querySelector('[data-testid="menu-to-inventory"]').click();
+        const look = q => getComputedStyle(document.querySelector(q)), all = look('#app-splash');
+        return { shown: all.display, opacity: all.opacity, fades: all.animationName, colour: all.backgroundImage, picture: look('#app-splash i').animationName };
+      });
+      check(`${name}: opening Inventory, its colour covers the menu at once and the picture still moves`, first.shown === 'grid' && first.opacity === '1' && first.fades === 'none' && /gradient/.test(first.colour) && /app-float/.test(first.picture), first);
       await ctx.close();
     }
     // Phones, narrow to wide and sideways, and a tablet: the other apps are pictures at the top of the menu (23 Dec).
