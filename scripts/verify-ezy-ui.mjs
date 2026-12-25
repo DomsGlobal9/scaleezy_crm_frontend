@@ -71,7 +71,7 @@ async function does(browser, P) {
   await p.locator('[data-testid=ezy-item][data-kind=lead]').filter({ hasText: 'Kavya Ezycheck' }).getByRole('link').click();
   const box = p.getByTestId('ezy-lead'); await box.getByTestId('ezy-use').waitFor();
   const words = await box.getByTestId('ezy-words').innerText();
-  check('the lead opens with a reply ready, and its gap', /green kanchi saree/.test(words) && /\[open or closed\?\]/.test(words) && (await mood(box)) === 'ready', words);
+  check('the lead opens with a reply ready, and its gap', /green kanchi saree/.test(words) && /\[open or closed\?\]/.test(words) && /We \[have or do not have\?\] it\./.test(words) && (await mood(box)) === 'ready', words);
   const side = p.locator('.lp-side'), field = (l) => side.locator('label.lp-field').filter({ hasText: l }).locator('input');
   check('the reply begins with the customer\'s name; no {name} or {shop} to be seen', /^Hi Kavya! /.test(words) && !/[{}]/.test(await box.innerText()), words);
   check('What they want is filled in from their words, not saved', (await field('Budget').inputValue()) === '₹15,000' && /wedding/.test(await field('Occasion').inputValue()) && (await p.getByTestId('ezy-filled').count()) === 1 && !(await api('GET', `/leads/${P.lead}`)).data.lead.interest?.budget);
@@ -87,6 +87,8 @@ async function does(browser, P) {
   await p.getByTestId('lead-text').fill(words);
   check('...also after opening the page again', await p.getByTestId('lead-send').isDisabled());
   await p.getByTestId('lead-text').fill(words.replace('[open or closed?]', 'open [till 8]'));
+  check('one of the two is still not filled in: Send waits', await p.getByTestId('lead-send').isDisabled() && /have or do not have/.test(await p.getByTestId('ezy-gap').innerText()));
+  await p.getByTestId('lead-text').fill(words.replace('[open or closed?]', 'open [till 8]').replace('[have or do not have?]', 'have'));
   check('filled in (their own brackets are fine): Send works', await p.getByTestId('lead-send').isEnabled() && !(await p.getByTestId('ezy-gap').count()));
   await p.getByTestId('wants-save').click(); await p.getByTestId('ezy-filled').waitFor({ state: 'detached' });
   check('Save keeps what they want', (await api('GET', `/leads/${P.lead}`)).data.lead.interest?.budget === '₹15,000');
