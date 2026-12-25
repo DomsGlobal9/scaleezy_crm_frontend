@@ -167,6 +167,32 @@ async function main() {
     check('...gone from Inventory', sql(`select count(*) from customers where id = '${gone}'`) === '0');
     check('...and forgotten in CRM', sql(`select name from crm.customers where id = '${id(gone)}'`) === 'Removed customer');
 
+    // An old link to them (25 Dec): it says they were deleted, with nothing to press on them.
+    const goneId = id(gone);
+    await page.goto(`${APP}/customers/${goneId}`);
+    const wiped = page.getByTestId('customer-deleted');
+    await wiped.waitFor({ timeout: 15000 });
+    const nothing = async (p) => (await p.locator('main button').evaluateAll(l => l.map(b => b.innerText.trim() || b.getAttribute('aria-label')))).filter(t => !/^All customers$|^Back/.test(t));
+    check('an old link to them says they were deleted, and when', /This customer was deleted/.test(await wiped.innerText()) && /Deleted on \d+ \w+\./.test(await wiped.innerText()), await wiped.innerText());
+    check('...no Note, Add number, offers or tabs', (await nothing(page)).length === 0 && (await page.getByTestId('profile').count()) === 0 && (await page.locator('[role=tab]').count()) === 0, await nothing(page));
+    check('...no bills, so none are spoken of', !/GST/.test(await page.locator('main').innerText()));
+    await page.screenshot({ path: path.join(shots, 'deleted-customer.png') });
+    sql(`insert into crm.timeline_events (id, client_id, customer_id, identity_id, source, ref, kind, occurred_at, title, detail, amount, unit, counts_spend, channel, updated_at)
+         select 'profui-${STAMP}-bill', '${SHOP}', customer_id, id, 'inventory', 'sale:profui-${STAMP}', 'bill', now(), 'Bill PUI-${STAMP}', '1 x Saree', 4200, 'rupees', true, 'in_store', now() from crm.identities where source = 'inventory' and external_id = '${gone}'`);
+    for (const [w, h] of [[1366, 900], [820, 1180], [360, 740]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(`${APP}/customers/${goneId}`);
+      const kept = page.getByTestId('deleted-bills');
+      await kept.getByText(`Bill PUI-${STAMP}`).waitFor({ timeout: 15000 }).catch(() => {});
+      const says = await page.locator('main').innerText();
+      check(`with a bill, ${w} wide: deleted, their bill stays to see, and it fits`, says.includes('The shop keeps their bills for GST.') && says.includes(`Bill PUI-${STAMP}`) && (await nothing(page)).length === 0 && await noOverflow(page), says.slice(0, 400));
+      await page.screenshot({ path: path.join(shots, `deleted-customer-bills-${w}.png`) });
+    }
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await page.getByTestId('customer-deleted').getByRole('link', { name: 'All customers' }).click();
+    await page.waitForURL(/\/customers$/, { timeout: 15000 });
+    check('...and "All customers" goes to the list', true);
+
     await page.goto(`${APP}/customers/${id(credit)}`);
     await page.getByTestId('delete-open').click();
     const blocked = page.getByTestId('delete-blocked');

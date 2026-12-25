@@ -15,13 +15,14 @@ const closed = sql(`select id from crm.leads where client_id='${SHOP}' order by 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  -- ${JSON.stringify(detail)}`}`); if (!ok) failed += 1; };
 
-const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
+const open = () => chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
+let browser = await open();
 const at = async (width, height, run, mouse = false) => {
   const c = await browser.newContext({ viewport: { width, height }, isMobile: width < 700, hasTouch: !mouse, reducedMotion: 'reduce' });
   await c.addCookies([{ name: 'token', value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
   await c.route('**/api/**', r => (['GET', 'HEAD', 'OPTIONS'].includes(r.request().method()) ? r.continue() : r.abort()));
   const p = await c.newPage(); p.setDefaultTimeout(15000);
-  try { await run(p); } catch (e) { check(`${width}: finished`, false, e.message.split('\n')[0]); } finally { await c.close(); }
+  try { await run(p); } catch (e) { check(`${width}: finished`, false, `${e.message.split('\n')[0]} after ${p.url()}`); } finally { await c.close(); }
 };
 
 await at(390, 844, async p => {
@@ -64,6 +65,20 @@ for (const [width, words] of [[390, 'Add a picture'], [820, 'Add a picture'], [1
   const said = await p.getByTestId('pp-drop').locator('b').innerText();
   check(`${width}: the picture box says "${words}"`, said === words, said);
 }, width === 1366);
+
+// A link that looks like a button: its words stand in the middle, as a real button's do (25 Dec: high on tablets only).
+const someone = sql(`select id from crm.customers where client_id='${SHOP}' and removed_at is null and merged_into_id is null and phone is not null limit 1`);
+const PAGES = ['/today', '/sales', '/leads', '/customers', `/customers/${someone}`, '/customers/nobody-here', '/duplicates', '/lists', '/lists?kind=auto', '/money-owed', '/reviews', '/festivals', '/campaigns', '/campaigns/new', '/week', '/settings', '/ezy', '/door-qr'];
+// A fresh browser for each width keeps it light. The whole suite takes about 2 min 20 s: cut short, it says "Page crashed".
+for (const width of [390, 820, 1366]) { await browser.close(); browser = await open(); await at(width, 900, async p => {
+  const off = []; let seen = 0;
+  for (const to of PAGES) {
+    await p.goto(`${APP}${to}`); await p.waitForLoadState('networkidle', { timeout: 2500 }).catch(() => {});
+    const found = await p.evaluate(() => [...document.querySelectorAll('a.btn-primary, a.btn-secondary')].filter(e => e.getBoundingClientRect().height && e.innerText.trim()).map(e => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return { is: e.innerText.trim(), off: Math.round((t.top + t.bottom - b.top - b.bottom) / 2) }; }));
+    seen += found.length; off.push(...found.filter(f => Math.abs(f.off) > 1).map(f => ({ to, ...f })));
+  }
+  check(`${width}: ${seen} links that look like buttons on ${PAGES.length} pages: the words of each in its middle`, seen > 0 && off.length === 0, off);
+}, width === 1366); }
 
 await browser.close();
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed');

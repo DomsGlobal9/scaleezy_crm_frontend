@@ -3,6 +3,8 @@
 
 /* "Change" / "Add" beside a date in the header. */
 .pe-chg { color: var(--brand-ink); font-weight: 600; font-size: 13px; padding: 0 2px; border-radius: 4px; }
+/* A link among buttons: its words sit in the middle of the 44 px, as a button's do ("Their page" stood higher, 25 Dec). */
+a.pe-chg { display: inline-flex; align-items: center; }
 .pe-chg:hover { text-decoration: underline; }
 .pe-chg:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 

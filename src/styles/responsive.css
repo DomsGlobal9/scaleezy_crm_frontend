@@ -66,5 +66,9 @@
 .tk-btn.ghost { color: var(--text-primary); }
 .tk-btn.ghost:disabled, .tk-btn:disabled { opacity: .5; cursor: not-allowed; }
 
+/* A link that looks like a button keeps its words in the middle on every screen: with the 44 px of a tablet they stood high
+   (25 Dec). A default (:where weighs nothing): a button whose own class says how it is laid out keeps that. */
+:where(a.btn-primary, a.btn-secondary) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
 /* Button rows wrap as whole buttons, never squeezing a label onto two lines. */
 .btn-primary, .btn-secondary, .cp-btn, .tk-btn { white-space: nowrap; }

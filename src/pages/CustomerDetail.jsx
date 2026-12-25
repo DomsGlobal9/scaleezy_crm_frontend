@@ -128,6 +128,7 @@ export default function CustomerDetail() {
   const short = !!customer.data?.summary && !brief.isError && brief.data?.on !== false;
   // An old link to someone since merged into another customer: open the one they are now.
   const movedTo = customer.data?.mergedInto;
+  const deleted = customer.data?.profile?.removedAt;
   React.useEffect(() => { if (movedTo) navigate(`/customers/${movedTo}`, { replace: true }); }, [movedTo, navigate]);
 
   // The open tab is in the address, so Back and a shared link keep it. Arriving to add a follow-up
@@ -178,7 +179,7 @@ export default function CustomerDetail() {
 
   return (
     <main className="crm-page cp-page">
-      {!(customer.data && !movedTo && !customer.isLoading) && (
+      {!(customer.data && !movedTo && !deleted && !customer.isLoading) && (
         <button type="button" className="cp-back" onClick={back} data-testid="cp-back" aria-label={`Back to ${backLabel}`}><ArrowLeft size={14} /> {backLabel}</button>
       )}
 
@@ -195,6 +196,8 @@ export default function CustomerDetail() {
         </div>
       ) : customer.isError ? (
         <div className="crm-card"><LoadFailed what="this customer" error={customer.error} onRetry={() => customer.refetch()} /></div>
+      ) : deleted ? (
+        <DeletedCustomer id={customer.data.profile.id} at={deleted} numbers={customer.data.numbers} />
       ) : (
         <>
           <Header profile={customer.data.profile} numbers={customer.data.numbers} short={short} onNote={narrow && can('crm:customer:update') ? writeNote : null} back={{ onClick: back, label: backLabel, testid: 'cp-back' }} />
@@ -240,6 +243,24 @@ export default function CustomerDetail() {
         </>
       )}
     </main>
+  );
+}
+
+/** An old link to someone since deleted (25 Dec): it says so, with nothing to press on them. Their bills stay for GST. */
+function DeletedCustomer({ id, at, numbers: n }) {
+  const bills = n.bills > 0 || n.returns > 0 || n.hasPast;
+  return (
+    <>
+      <div className="crm-card">
+        <div className="crm-empty" data-testid="customer-deleted">
+          <UserX size={26} aria-hidden="true" />
+          <h3>This customer was deleted</h3>
+          <p>Deleted on {formatDay(at)}. Their name, number and notes are gone.{bills ? ' The shop keeps their bills for GST.' : ''} If they come back, add them as a new customer.</p>
+          <Link className="btn-secondary" to="/customers">All customers</Link>
+        </div>
+      </div>
+      {bills && <div className="crm-card" data-testid="deleted-bills"><div className="wk-head"><h2>Bills kept for GST</h2></div><Timeline id={id} filters={false} /></div>}
+    </>
   );
 }
 
@@ -469,7 +490,7 @@ function FestivalsTab({ customerId }) {
   return <FestivalBuying data={card.data.festivals} />;
 }
 
-function Timeline({ id }) {
+function Timeline({ id, filters = true }) {
   const [kind, setKind] = useState('all');
   const phone = useMediaQuery('(max-width: 640px), (max-height: 500px)');
   const timeline = useTimeline(id, kind);
@@ -491,7 +512,7 @@ function Timeline({ id }) {
 
   return (
     <section className="cp-timeline" data-testid="timeline">
-      <div className="cp-tl-head">
+      {filters && <div className="cp-tl-head">
         {/* On a phone one "Show" choice, never a row that scrolls aside (the owner's rule 2); on a computer the chips wrap. */}
         {phone ? (
           <label className="cp-tl-show"><span>Show</span>
@@ -509,7 +530,7 @@ function Timeline({ id }) {
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       {timeline.isLoading ? (
         <div className="crm-row crm-muted" aria-busy="true" style={{ padding: '12px 0' }}><Loader2 size={16} className="animate-spin" /> Loading the timeline…</div>
