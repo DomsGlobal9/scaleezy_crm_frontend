@@ -232,7 +232,7 @@ async function main() {
     await ctx.close();
 
     console.log('\n7. Every device');
-    for (const [label, width, height] of [['small phone', 360, 760], ['phone', 390, 844], ['tablet', 768, 1024], ['laptop', 1280, 900]]) {
+    for (const [label, width, height] of [['small phone', 360, 760], ['phone', 390, 844], ['tablet', 768, 1024], ['tablet', 820, 1180], ['laptop', 1280, 900], ['computer', 1920, 1080]]) {
       ({ ctx, page } = await signedIn(browser, { width, height }));
       await page.goto(`${APP}/appointments?view=tomorrow`); await settle(page);
       const a = await fits(page);
@@ -251,7 +251,9 @@ async function main() {
       const c = await fits(page);
       // "Their page" is a link, "Edit" and "Remove" are buttons: the words of each sit in the middle of what is pressed (25 Dec).
       const offCentre = await page.evaluate(() => [...document.querySelectorAll('.lp-links .pe-chg')].map(el => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(), b = el.getBoundingClientRect(); return [el.innerText, Math.round((t.top + t.height / 2) - (b.top + b.height / 2))]; }).filter(([, d]) => Math.abs(d) > 1));
-      check(`${label} (${width}): "Their page" stands in line with Edit and Remove`, opened && offCentre.length === 0, offCentre);
+      // The longer "asked 19 hours ago" pushed Edit and Remove down without "Their page" at 820 and 1920 (25 Dec).
+      const rows = await page.evaluate(() => { const asked = [...document.querySelectorAll('.lp-meta > .crm-muted')].pop(); if (asked) asked.textContent = 'asked 19 hours ago'; return [...document.querySelectorAll('.lp-links .pe-chg')].map(el => [el.innerText, Math.round(el.getBoundingClientRect().top)]); });
+      check(`${label} (${width}): "Their page", Edit and Remove stand on one row, their words in the middle`, opened && offCentre.length === 0 && rows.length === 3 && rows.every(([, top]) => Math.abs(top - rows[0][1]) <= 1), { offCentre, rows });
       const listHidden = wide || (await page.getByTestId('lead').count()) === 0;
       const panelSmall = await page.evaluate(() => [...document.querySelectorAll('.lp-acts button, .lp-acts a, .lp-t')].filter(el => el.getBoundingClientRect().height && el.getBoundingClientRect().height < 36).length);
       if (width === 390) await page.screenshot({ path: path.join(shots, 'leads-phone.png'), fullPage: true });

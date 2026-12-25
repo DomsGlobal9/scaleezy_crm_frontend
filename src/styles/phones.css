@@ -3,7 +3,8 @@
  * One block, loaded after the pages' own styles: one title size, small even gaps, even button rows, nothing in a card
  * inside a card. A computer or a tablet reads none of it. Pictures before and after: scripts/look-phones.mjs.
  */
-.lp-links { display: contents; }
+/* A lead's Their page, Edit and Remove move to the next row together, never one without the others (25 Dec). */
+.lp-links { display: inline-flex; gap: 0 10px; margin-left: -2px; }
 
 /* The overview of All customers, folded to one line under the search. */
 .cf-glance > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-card); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
@@ -83,7 +84,7 @@
   .lp-head { gap: 8px; padding-top: 10px; }
   .lp-who { flex: 1 1 0; gap: 2px; }
   .lp-back { width: 44px; height: 44px; margin-left: -8px; }
-  .lp-links { flex: 1 1 100%; display: flex; gap: 0 20px; margin-bottom: -8px; }
+  .lp-links { flex: 1 1 100%; display: flex; gap: 0 20px; margin: 0 0 -8px; }
   .lp-links .pe-chg { min-width: 0; display: inline-flex; align-items: center; padding: 0; }
   .lp-ctrls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .lp-ctrls > div:not(.lp-temp) { min-width: 0; }
