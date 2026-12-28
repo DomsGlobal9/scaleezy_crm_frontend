@@ -17,6 +17,7 @@ import SwitchApp from './SwitchApp';
 import ConfirmDialog from './common/ConfirmDialog';
 import { appsOf } from '../lib/switchApp';
 import CrmLogo from './CrmLogo';
+import ShopBrand from './ShopBrand';
 import { currentTheme, switchTheme } from '../lib/theme';
 
 /**
@@ -145,7 +146,7 @@ export default function AppShell() {
       <aside id="crm-sidebar" className={`crm-sidebar${open ? ' open' : ''}`} aria-label="CRM">
         <div className="crm-sidebar-brand">
           <Link className="crm-brand" to={home} aria-label={`Scaleezy CRM, go to ${home === '/sales' ? 'Shop floor' : 'Today'}`}>
-            <CrmLogo height={30} />
+            <ShopBrand className="in-sidebar"><CrmLogo height={30} /></ShopBrand>
           </Link>
           <button type="button" className="crm-iconbtn crm-sidebar-close" onClick={() => setOpen(false)} aria-label="Close menu">
             <X size={20} />
