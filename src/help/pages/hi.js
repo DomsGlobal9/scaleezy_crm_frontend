@@ -167,7 +167,7 @@ export const PAGES = {
       'जो फ़िल्टर आप अक्सर इस्तेमाल करते हैं, उसे "Saved list" बनाकर रख सकते हैं।',
       'Inventory में या टिल पर जोड़ा गया व्यक्ति यहाँ अपने आप दिखता है।',
       { only: 'boutique', text: 'Boutique ऐप में जोड़ा गया व्यक्ति भी।' },
-      { only: 'ezySearch', text: 'आप यह भी लिख सकते हैं कि किसे ढूँढ रहे हैं, जैसे "silk buyers who have not come for 3 months", और "Ask Ezy" दबाएँ।' },
+      { only: 'ezySearch', text: 'आप यह भी लिख सकते हैं कि किसे ढूँढ रहे हैं, जैसे "silk buyers who have not come for 3 months", और "Ask Ezy" दबाएँ। अगर आपका कोई शब्द इस्तेमाल नहीं हो पाया, तो वह बताता है कि कौन सा।' },
       { only: 'ezyVoice', text: 'या माइक दबाकर तेलुगु, हिन्दी या अंग्रेज़ी में बोलें। पहले शब्द पढ़ें, ग़लत शब्द बदलें, फिर "Find customers" दबाएँ।' }
     ],
     who: 'all'

@@ -182,6 +182,16 @@ async function does(browser, P) {
   await p.goto(`${APP}/customers?rules=${encodeURIComponent(JSON.stringify({ spentAtLeast: 1000 }))}`); await p.getByTestId('filters-on').waitFor();
   await search.fill('Gay'); await p.getByRole('button', { name: 'Clear all' }).click(); await wait(900);
   check('a filter taken off while typing stays off, and the words stay', !(await p.getByTestId('filters-on').count()) && (await search.inputValue()) === 'Gay' && /q=Gay/.test(p.url()) && !/rules=/.test(p.url()), p.url());
+  // Asked for and not used: said, never a longer list without a word about it (28 Dec: Kanjivaram in a shop without it).
+  await p.goto(`${APP}/customers`); const left = p.getByTestId('ezy-unused');
+  await search.fill('regular customers who bought Kanjivaram and spent over 1,000'); await wait(900); await es.getByTestId('ezy-ask').click(); await p.getByTestId('filters-on').waitFor({ timeout: 20_000 });
+  const lines = await left.innerText().catch(() => '');
+  check('a cloth the shop does not have, and a word with no filter: both said', /“Kanjivaram” is not in your shop’s lists, so it was not used\./.test(lines) && /There is no filter for “regular”, so it was not used\./.test(lines), lines);
+  await shot(p, 'search-unused-laptop');
+  await es.getByTestId('ezy-wrong').click(); await p.getByTestId('filters-on').waitFor({ state: 'detached' }); await search.fill('spent over 1000 and have not come for 2 months'); await wait(900); await es.getByTestId('ezy-ask').click(); await p.getByTestId('filters-on').waitFor({ timeout: 20_000 });
+  check('everything used: nothing extra is said', !(await left.count())); await es.getByTestId('ezy-wrong').click(); await p.getByTestId('filters-on').waitFor({ state: 'detached' });
+  await search.fill('who has a Kanjivaram please'); await wait(900); await es.getByTestId('ezy-ask').click(); await p.locator('[data-testid=ezy-search][data-mood=unsure]').waitFor({ timeout: 20_000 });
+  check('nothing to filter by: which word it was', /“Kanjivaram” is not in your shop’s lists/.test(await left.innerText().catch(() => ''))); await es.getByTestId('ezy-close').click();
   await search.fill('people who like rainy days'); await wait(900); await es.getByTestId('ezy-ask').click(); await p.locator('[data-testid=ezy-search][data-mood=unsure]').waitFor({ timeout: 20_000 });
   check('words that are no filter: it is not sure, nothing is cut', !(await p.getByTestId('filters-on').count()));
   await es.getByTestId('ezy-close').click(); check('Close puts it away', (await es.count()) === 0);

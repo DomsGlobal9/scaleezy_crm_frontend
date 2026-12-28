@@ -167,7 +167,7 @@ export const PAGES = {
       'మీరు తరచుగా వాడే ఫిల్టర్‌ను "Saved list"గా సేవ్ చేయవచ్చు.',
       'Inventoryలో లేదా టిల్ వద్ద జోడించిన వ్యక్తి ఇక్కడ వాటంతట అవే కనిపిస్తారు.',
       { only: 'boutique', text: 'Boutique యాప్‌లో జోడించిన వ్యక్తి కూడా.' },
-      { only: 'ezySearch', text: 'ఎవరి కోసం వెతుకుతున్నారో కూడా రాయవచ్చు, "silk buyers who have not come for 3 months" లాగా, తర్వాత "Ask Ezy" నొక్కండి.' },
+      { only: 'ezySearch', text: 'ఎవరి కోసం వెతుకుతున్నారో కూడా రాయవచ్చు, "silk buyers who have not come for 3 months" లాగా, తర్వాత "Ask Ezy" నొక్కండి. మీరు రాసిన ఏదైనా పదాన్ని వాడలేకపోతే, అది ఏ పదమో చెబుతుంది.' },
       { only: 'ezyVoice', text: 'లేదా మైక్ నొక్కి తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో చెప్పండి. ముందు పదాలు చదవండి, తప్పు ఉంటే మార్చండి, తర్వాత "Find customers" నొక్కండి.' }
     ],
     who: 'all'

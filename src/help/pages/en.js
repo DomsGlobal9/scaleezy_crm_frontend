@@ -173,7 +173,7 @@ export const PAGES = {
       'A filter you use often can be saved as a Saved list.',
       'A person added in Inventory or at the till shows here by themselves.',
       { only: 'boutique', text: 'So does a person added in the Boutique app.' },
-      { only: 'ezySearch', text: 'You can also type who you are looking for, like "silk buyers who have not come for 3 months", and press Ask Ezy.' },
+      { only: 'ezySearch', text: 'You can also type who you are looking for, like "silk buyers who have not come for 3 months", and press Ask Ezy. If it could not use one of your words, it tells you which.' },
       { only: 'ezyVoice', text: 'Or press the microphone and say it in Telugu, Hindi or English. Read the words first, change any that are wrong, then press "Find customers".' }
     ],
     who: 'all'

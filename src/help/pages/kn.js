@@ -167,7 +167,7 @@ export const PAGES = {
       'ನೀವು ಆಗಾಗ ಬಳಸುವ ಫಿಲ್ಟರ್ ಅನ್ನು "Saved list" ಆಗಿ ಉಳಿಸಬಹುದು.',
       'Inventoryನಲ್ಲಿ ಅಥವಾ ಟಿಲ್‌ನಲ್ಲಿ ಸೇರಿಸಿದವರು ಇಲ್ಲಿ ತಾವಾಗಿಯೇ ಕಾಣುತ್ತಾರೆ.',
       { only: 'boutique', text: 'Boutique ಆ್ಯಪ್‌ನಲ್ಲಿ ಸೇರಿಸಿದವರೂ ಹಾಗೆಯೇ.' },
-      { only: 'ezySearch', text: 'ಯಾರನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಿ ಎಂದೂ ಬರೆಯಬಹುದು, "silk buyers who have not come for 3 months" ಎಂಬಂತೆ, ನಂತರ "Ask Ezy" ಒತ್ತಿ.' },
+      { only: 'ezySearch', text: 'ಯಾರನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಿ ಎಂದೂ ಬರೆಯಬಹುದು, "silk buyers who have not come for 3 months" ಎಂಬಂತೆ, ನಂತರ "Ask Ezy" ಒತ್ತಿ. ನಿಮ್ಮ ಯಾವುದಾದರೂ ಪದವನ್ನು ಬಳಸಲು ಆಗದಿದ್ದರೆ, ಅದು ಯಾವುದು ಎಂದು ಹೇಳುತ್ತದೆ.' },
       { only: 'ezyVoice', text: 'ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ ತೆಲುಗು, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ. ಮೊದಲು ಪದಗಳನ್ನು ಓದಿ, ತಪ್ಪಿದ್ದರೆ ಬದಲಿಸಿ, ನಂತರ "Find customers" ಒತ್ತಿ.' }
     ],
     who: 'all'
