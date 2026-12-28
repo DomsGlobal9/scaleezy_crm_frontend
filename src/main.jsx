@@ -17,6 +17,7 @@ import './styles/messages.css';
 import './styles/reviews.css';
 import './styles/winback.css';
 import './styles/sales.css';
+import './styles/visit.css';
 import './styles/filters.css';
 import './styles/door-qr.css';
 import './styles/settings.css';

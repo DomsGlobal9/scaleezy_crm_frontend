@@ -1,0 +1,158 @@
+/* Serving a customer: the screens turned to them (28 Dec: swipe one by one, or all together, then try on). From the
+   owner's approved sample. Each kind of screen has its own arrangement, never one page squeezed. */
+.sv-her { position: fixed; inset: 0; z-index: 1000; background: var(--bg-card); color: var(--text-primary); height: 100dvh; -webkit-tap-highlight-color: transparent; }
+body.sv-her-open { overflow: hidden; }
+.sv-show { --sv-like: #c62f3a; --sv-fill: color-mix(in srgb, var(--text-secondary) 13%, var(--bg-card));
+  display: grid; grid-template: "head" auto "stage" minmax(0, 1fr) "acts" auto "liked" auto "foot" auto / minmax(0, 1fr); }
+.sv-her-head { grid-area: head; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px 8px; }
+.sv-her-who { min-width: 0; }
+.sv-her-shop { font-size: 12.5px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+.sv-her-title { font-size: 19px; font-weight: 650; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+.sv-view { display: flex; flex-shrink: 0; padding: 3px; border-radius: 12px; background: var(--sv-fill); }
+.sv-view button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
+.sv-view button[aria-pressed="true"] { background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.sv-her button:focus-visible { outline: 3px solid var(--brand-solid); outline-offset: 2px; }
+
+/* One by one */
+.sv-stage { grid-area: stage; position: relative; margin: 4px 16px 0; min-height: 0; }
+.sv-card { position: absolute; inset: 0; margin: auto; max-width: 520px; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: 22px; overflow: hidden; background: var(--bg-card);
+  box-shadow: 0 6px 22px -8px rgba(0, 0, 0, .32), 0 0 0 1px var(--border-light); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
+.sv-card.held { cursor: grabbing; }
+.sv-card.next { transform: scale(.955) translateY(12px); pointer-events: none; }
+.sv-card.moving { transition: transform 200ms ease-out, opacity 200ms ease-out; }
+.sv-card-pic { background: var(--sv-fill) center 4% / cover no-repeat; display: grid; place-items: center; color: var(--text-secondary); font-weight: 600; min-height: 0; }
+.sv-card-info { position: relative; padding: 12px 16px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
+.sv-card-info b { font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.sv-card-sub { font-size: 13.5px; color: var(--text-secondary); }
+.sv-card-price { font-size: 18px; font-weight: 700; text-align: right; }
+.sv-card-price .sv-was, .sv-mini-words .sv-was { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+.sv-card-offer { grid-column: 2; font-size: 13px; font-weight: 600; color: var(--accent-primary); text-align: right; }
+.sv-card-tag { position: absolute; left: 14px; bottom: calc(100% + 12px); background: #fff; color: #18181b; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+.sv-stamp { position: absolute; top: 18px; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 16px; color: #fff; opacity: 0; pointer-events: none; }
+.sv-stamp.yes { left: 18px; background: var(--sv-like); }
+.sv-stamp.no { right: 18px; background: #3a3a40; }
+.sv-acts { grid-area: acts; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 14px 16px 6px; }
+.sv-acts button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; font-size: 13px; font-weight: 600; border-radius: 14px; min-width: 64px; }
+.sv-acts i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--sv-fill); transition: transform 100ms ease-out; }
+.sv-acts button:active:not(:disabled) i { transform: scale(.92); }
+.sv-acts .undo i { width: 46px; height: 46px; margin: 7px 0; }
+.sv-acts .like i { background: var(--sv-like); color: #fff; }
+.sv-acts button:disabled { opacity: .35; cursor: default; }
+.sv-end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; }
+.sv-end h2 { font-size: 22px; font-weight: 650; margin: 0; }
+.sv-end p { color: var(--text-secondary); max-width: 32ch; margin: 0 0 8px; }
+
+/* What they liked */
+.sv-liked { grid-area: liked; display: flex; gap: 8px; align-items: center; padding: 8px 16px 0; min-height: 66px; overflow-x: auto; scrollbar-width: none; }
+.sv-liked::-webkit-scrollbar { display: none; }
+.sv-liked h2, .sv-liked .sv-mini-words { display: none; }
+.sv-liked p { margin: 0; font-size: 14px; color: var(--text-secondary); width: 100%; text-align: center; }
+.sv-liked ul { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.sv-mini { width: 46px; height: 58px; flex: none; border-radius: 9px; display: block; background: color-mix(in srgb, var(--text-secondary) 15%, transparent) center 20% / cover no-repeat; }
+.sv-liked li { animation: sv-land 200ms ease-out; }
+@keyframes sv-land { from { transform: scale(.6); opacity: 0; } }
+.sv-mini-words { min-width: 0; flex: 1; }
+.sv-mini-words b { display: block; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.sv-mini-words > span { display: block; font-size: 14px; color: var(--text-secondary); }
+
+.sv-her-foot { grid-area: foot; display: flex; gap: 8px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
+.sv-her-foot button { min-height: 50px; border-radius: 14px; padding: 0 18px; font-weight: 650; white-space: nowrap; justify-content: center; }
+.sv-main { flex: 1; }
+.sv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* All together */
+.sv-grid { grid-area: stage; list-style: none; margin: 0; padding: 6px 16px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; overflow-y: auto; align-content: start; }
+.sv-piece-btn { all: unset; box-sizing: border-box; display: grid; gap: 3px; cursor: pointer; width: 100%; border-radius: 16px; }
+.sv-photo { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; background: var(--sv-fill) center 4% / cover no-repeat; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); margin-bottom: 4px; }
+.sv-piece.on .sv-photo { box-shadow: 0 0 0 3px var(--sv-like); }
+.sv-nophoto { font-size: 13px; font-weight: 600; }
+.sv-heart { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .94); color: #55555c; display: grid; place-items: center; }
+.sv-heart.on { background: var(--sv-like); color: #fff; }
+.sv-piece-name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.sv-piece-sub { font-size: 12.5px; color: var(--text-secondary); }
+.sv-piece-price { font-size: 14.5px; font-weight: 700; }
+
+/* Trying on: the QR for their phone, and the pieces */
+.sv-room { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+.sv-room-in { overflow-y: auto; padding: 20px 16px 24px; display: grid; gap: 18px; align-content: start; }
+.sv-room > .sv-her-foot { grid-area: auto; }
+/* Three buttons on a phone: the main one on its own row, on top */
+@media (max-width: 599px) and (orientation: portrait) { .sv-room > .sv-her-foot { flex-wrap: wrap; } .sv-room > .sv-her-foot button { flex: 1 1 0; } .sv-room > .sv-her-foot .sv-main:nth-child(3) { flex-basis: 100%; order: -1; } }
+.sv-room h1 { font-size: 23px; font-weight: 650; line-height: 1.2; margin: 2px 0 4px; overflow-wrap: anywhere; }
+.sv-room header p { margin: 0; font-size: 15px; min-height: 1.4em; }
+.sv-qr { display: grid; justify-items: center; align-self: start; }
+.sv-qr-card { background: #fff; padding: 16px; border-radius: 20px; box-shadow: 0 0 0 1px var(--border-light); }
+.sv-qr-card svg { display: block; width: min(240px, 60vw); height: auto; }
+.sv-qr-wait { min-height: 200px; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; max-width: 36ch; }
+.sv-qr-wait p { margin: 0; }
+.sv-room-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; align-content: start; }
+.sv-room-list li, .sv-room-pick { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.sv-room-pick { all: unset; display: flex; gap: 14px; align-items: center; width: 100%; cursor: pointer; border-radius: 12px; }
+.sv-room-pick:disabled { opacity: .45; cursor: default; }
+.sv-room-list .sv-mini { width: 60px; height: 78px; border-radius: 12px; }
+.sv-left-out { margin-top: 2px; }
+.sv-tried { flex: none; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 5px 11px; background: color-mix(in srgb, var(--text-secondary) 15%, transparent); white-space: nowrap; }
+.sv-tried.yes { background: #c62f3a; color: #fff; }
+.sv-room-list .sv-mini-words .sv-tried { display: table; margin-top: 6px; font-size: 12.5px; padding: 3px 10px; } .sv-room-list .sv-tried:not(.yes) { color: var(--text-primary); }
+.sv-words { min-width: 0; flex: 1; display: grid; gap: 2px; } .sv-words strong { line-height: 1.3; overflow-wrap: break-word; }
+.sv-words-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .sv-words-line .sv-tried { padding: 3px 10px; font-size: 12.5px; } .sv-price { white-space: nowrap; }
+.sv-list .sv-thumb { width: 56px; height: 72px; background-position: center 6%; border-radius: 10px; }
+.sv-list button.btn-secondary { flex: none; }
+/* How each went: the answers under the piece, on a phone in one row across it */
+.sv-how-row { flex-wrap: wrap; align-items: center !important; } .sv-how-row .sv-words { flex: 1 1 0; } .sv-answers { flex: 1 0 100%; padding-left: 66px; } .sv-answers .sv-why { margin-top: 8px; }
+@media (max-width: 640px) { .sv-answers { padding-left: 0; margin-top: 2px; } .sv-went { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 6px; } .sv-went .sd-chip { justify-content: center; text-align: center; padding-inline: 4px; line-height: 1.2; } }
+@media (max-width: 640px) { .sv-rh .rh-title { font-size: 18px; text-wrap: balance; } }
+.sv-also { display: grid; gap: 4px; }
+.sv-also h3 { font-size: 14px; margin: 0; }
+
+/* Five steps on a phone: one row of equal steps, the number over its word */
+@media (max-width: 640px) {
+  .sv-steps { overflow: visible; } .sv-step { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 5px 2px; border-radius: 14px; font-size: 12.5px; }
+}
+/* A tick box stays a box; the finger's 44 px is around it */
+.sv-list button.sv-box { min-height: 26px; position: relative; } .sv-list button.sv-box::after { content: ''; position: absolute; inset: -10px; }
+
+@media (max-width: 359px) { .sv-her-foot button { padding: 0 11px; font-size: 14px; } .sv-card-info b { font-size: 15.5px; } .sv-view button { padding: 0 9px; font-size: 12.5px; } .sv-her-title { font-size: 17px; } }
+/* A short phone: the photo is what matters */
+@media (max-height: 640px) and (max-width: 899px) {
+  .sv-acts { padding-top: 8px; padding-bottom: 0; } .sv-acts i { width: 50px; height: 50px; } .sv-acts .undo i { width: 42px; height: 42px; margin: 4px 0; }
+  .sv-liked { min-height: 0; padding-top: 4px; } .sv-liked .sv-mini { width: 34px; height: 42px; }
+  .sv-her-foot { padding-top: 6px; padding-bottom: 8px; } .sv-her-foot button { min-height: 44px; }
+}
+/* A tablet standing up */
+@media (min-width: 600px) {
+  .sv-her-head { padding: 20px 28px 12px; } .sv-her-title { font-size: 24px; } .sv-stage { margin: 4px 28px 0; } .sv-card { max-width: 600px; } .sv-card-info { padding: 16px 20px 18px; } .sv-card-info b { font-size: 20px; } .sv-card-price { font-size: 21px; }
+  .sv-acts i { width: 72px; height: 72px; } .sv-acts .undo i { width: 54px; height: 54px; margin: 9px 0; } .sv-acts { gap: 30px; padding-top: 18px; }
+  .sv-liked { justify-content: safe center; } .sv-grid { padding: 6px 28px 20px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; } .sv-her-foot { padding-inline: 28px; }
+}
+/* A computer, or a tablet lying down: what they liked stands beside the photo */
+@media (min-width: 900px) and (orientation: landscape) {
+  .sv-show { grid-template: "head head" auto "stage liked" minmax(0, 1fr) "acts liked" auto "acts foot" auto / minmax(0, 1fr) clamp(300px, 30vw, 420px); }
+  .sv-show.all { grid-template: "head head" auto "stage liked" minmax(0, 1fr) "stage foot" auto / minmax(0, 1fr) clamp(300px, 30vw, 420px); }
+  .sv-acts { padding-bottom: 22px; } .sv-card { max-width: min(100%, 60vh); }
+  .sv-liked { flex-direction: column; align-items: stretch; justify-content: flex-start; background: var(--bg-hover); padding: 22px 24px; overflow: hidden auto; border-radius: 24px 0 0 0; }
+  .sv-liked h2 { display: block; font-size: 18px; font-weight: 650; margin: 0 0 6px; } .sv-liked p { text-align: left; }
+  .sv-liked ul { flex-direction: column; gap: 14px; } .sv-liked li { display: flex; gap: 12px; align-items: center; } .sv-liked .sv-mini { width: 60px; height: 76px; } .sv-liked .sv-mini-words { display: block; }
+  .sv-show .sv-her-foot { background: var(--bg-hover); padding: 14px 20px 24px; } .sv-show .sv-her-foot button { padding: 0 14px; }
+}
+/* The Try on step side by side, wherever there is room for two */
+@media (min-width: 760px) {
+  .sv-room-in { width: 100%; max-width: 924px; margin: 0 auto; padding: 36px 32px; grid-template: "head head" auto "qr list" auto / 300px minmax(0, 1fr); gap: 22px 44px; }
+  .sv-room header { grid-area: head; } .sv-qr { grid-area: qr; justify-items: start; } .sv-room-list { grid-area: list; } .sv-room-list:nth-child(2) { grid-column: 1 / -1; }
+  .sv-room h1 { font-size: 28px; } .sv-room .sv-her-foot { width: 100%; max-width: 924px; margin: 0 auto; padding-inline: 32px; }
+}
+/* A phone on its side: the photo takes the whole height, everything else stands beside it */
+@media (max-height: 520px) and (orientation: landscape) {
+  .sv-show, .sv-show.all { grid-template: "stage head" auto "stage liked" minmax(0, 1fr) "stage acts" auto "stage foot" auto / minmax(0, 1fr) 330px; }
+  .sv-show .sv-her-head { flex-direction: column; align-items: flex-start; padding: 12px 16px 4px 0; gap: 8px; } .sv-her-title { font-size: 18px; }
+  .sv-stage { margin: 12px 16px; } .sv-card { max-width: 300px; } .sv-card-info { padding: 8px 12px 10px; } .sv-card-info b, .sv-card-price { font-size: 15px; } .sv-card-offer { display: none; }
+  .sv-acts { padding: 4px 16px 4px 0; justify-content: flex-start; gap: 12px; } .sv-acts i { width: 46px; height: 46px; } .sv-acts .undo i { width: 40px; height: 40px; margin: 3px 0; }
+  .sv-liked { flex-direction: row; align-items: center; justify-content: flex-start; background: none; padding: 4px 16px 4px 0; min-height: 0; border-radius: 0; } .sv-liked p { text-align: left; }
+  .sv-liked h2, .sv-liked .sv-mini-words { display: none; } .sv-liked ul { flex-direction: row; } .sv-liked .sv-mini { width: 34px; height: 44px; }
+  .sv-show .sv-her-foot { padding: 6px 16px 12px 0; background: none; } .sv-her-foot button { min-height: 44px; } .sv-show .sv-her-foot button { padding: 0 13px; }
+  .sv-grid { padding: 12px 16px; }
+  .sv-room-in { padding: 14px 16px; grid-template: "head qr" auto "list qr" auto / minmax(0, 1fr) auto; gap: 12px 24px; } .sv-room header { grid-area: head; } .sv-room h1 { font-size: 20px; }
+  .sv-qr { grid-area: qr; align-content: start; } .sv-qr-card { padding: 12px; } .sv-qr-card svg { width: min(240px, 56vh); } .sv-room-list { grid-area: list; }
+  .sv-room .sv-her-foot { padding: 6px 16px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .sv-card.moving { transition: opacity 100ms linear; } .sv-liked li { animation: none; } .sv-acts i { transition: none; } }

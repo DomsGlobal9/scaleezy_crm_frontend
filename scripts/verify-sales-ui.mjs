@@ -112,10 +112,12 @@ async function main() {
     const covered = await page.evaluate(() => { const el = document.elementFromPoint(20, 400); return !!el?.closest('[data-testid="sv-her"]'); });
     check('...it covers the whole screen, menu included', covered);
     await page.screenshot({ path: path.join(shots, 'sales-show-her.png') });
+    // One by one comes first since 28 Dec (verify-visit-swipe-ui); the hearts are in See all.
+    await page.getByTestId('sv-view-all').click();
     const pieces = page.getByTestId('sv-piece');
     await pieces.nth(0).click();
     await pieces.nth(1).click();
-    check('she taps 2 hearts', /Done, bring 2/.test(await page.getByTestId('sv-picked').innerText()));
+    check('she taps 2 hearts', /bring 2/i.test(await page.getByTestId('sv-picked').innerText()));
     await page.getByTestId('sv-picked').click();
 
     // Bring them.
@@ -214,6 +216,7 @@ async function main() {
     await page.getByTestId('sv-show').click();
     await page.getByTestId('sv-her').waitFor({ timeout: 15000 });
     check('her view without a name: "Picked for you"', /Picked for you\b/.test(await page.getByTestId('sv-her').innerText()) && !/Picked for you,/.test(await page.getByTestId('sv-her').innerText()));
+    await page.getByTestId('sv-view-all').click();
     await page.getByTestId('sv-piece').first().click();
     await page.getByTestId('sv-picked').click();
     await page.getByTestId('sv-bring').waitFor({ timeout: 15000 });

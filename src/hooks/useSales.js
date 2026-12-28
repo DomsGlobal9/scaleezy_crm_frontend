@@ -57,6 +57,29 @@ function useVisitWrite(fn) {
 }
 export const useSetPicks = (id) => useVisitWrite(async (variantIds) => (await api.put(`/sales/visits/${id}/picks`, { variantIds })).data);
 export const useSetItem = (id) => useVisitWrite(async ({ itemId, ...body }) => (await api.patch(`/sales/visits/${id}/items/${itemId}`, body)).data);
+/** Try-On for a visit (28 Dec): whether it is offered, opening their pieces in it, and what has happened there since. */
+export function useTryOnOffered(id, enabled) {
+  return useQuery({ queryKey: ['sales', 'try-on', id], queryFn: async () => (await api.get(`/sales/visits/${id}/try-on`)).data, enabled: !!id && enabled, staleTime: 5 * 60_000, retry: false, meta: { quiet: true } });
+}
+export const useOpenTryOn = (id) => useVisitWrite(async (variantIds) => (await api.post(`/sales/visits/${id}/try-on`, { variantIds })).data);
+/** Asked every 4 seconds, only while the screen is open and in front; it stops when the link ends. Written onto the visit. */
+export function useTryOnNow(id, enabled, every = 4_000) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ['sales', 'try-on', id, 'now'],
+    queryFn: async () => {
+      const now = (await api.get(`/sales/visits/${id}/try-on/now`)).data;
+      qc.setQueryData(['sales', 'visit', id], (v) => {
+        // An answer about another set of pieces (they chose more in the meantime) waits for the next one.
+        if (!v?.tryOn || v.tryOn.variantIds.join() !== now.tryOn.variantIds.join()) return v;
+        const by = new Map(now.items.map(i => [i.id, i]));
+        return { ...v, tryOn: now.tryOn, items: v.items.map(i => ({ ...i, ...by.get(i.id) })) };
+      });
+      return now;
+    },
+    enabled: !!id && enabled, refetchInterval: every, retry: false, staleTime: 0, gcTime: 0, meta: { quiet: true }
+  });
+}
 export const useFinishVisit = (id) => useVisitWrite(async () => (await api.post(`/sales/visits/${id}/finish`)).data);
 
 /** Closing a card in In the shop now (the owner, 12 Nov): "She left", or "Started by mistake". */

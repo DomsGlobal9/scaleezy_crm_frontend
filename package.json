@@ -19,6 +19,7 @@
     "verify:blocked-storage-ui": "node scripts/verify-blocked-storage-ui.mjs",
     "verify:days": "node scripts/verify-days.mjs",
     "verify:shop-brand-ui": "node scripts/verify-shop-brand-ui.mjs",
+    "verify:visit-swipe-ui": "node scripts/verify-visit-swipe-ui.mjs",
     "verify:signin-ui": "node scripts/verify-signin-ui.mjs",
     "verify:shops-ui": "node scripts/verify-shops-ui.mjs",
     "verify:work-ui": "node scripts/verify-work-ui.mjs"

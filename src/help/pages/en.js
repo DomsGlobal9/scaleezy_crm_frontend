@@ -46,12 +46,14 @@ export const PAGES = {
     lede: 'One customer, from hello to what they picked.',
     steps: [
       ['Ask what they want', 'Note the occasion, colours and budget.'],
-      ['Show them', '"Show them" fills the screen with the pieces in stock here, and nothing else. They pick on the phone.'],
+      ['Show them', '"Show them" fills the screen with the pieces in stock here, and nothing else. They swipe right to like and left for no, or tap "See all". "Undo" brings one back.'],
       ['Note how it went', 'Mark what they tried and liked, then Finish.']
     ],
     good: [
       'Find a piece by its photo or the number on its price tag.',
-      'A bill at the counter ends the visit by itself.'
+      'A bill at the counter ends the visit by itself.',
+      '"Try on": they scan the QR and see the pieces on their own photo, on their own phone. What they try and love shows on your screen. You see it only if your shop has Try-On and the piece has a photo.',
+      'What they liked is kept if the page is reloaded or you go back.'
     ],
     who: 'sales'
   },

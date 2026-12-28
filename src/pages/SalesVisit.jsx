@@ -1,27 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAddFollowUp } from '../hooks/useWork';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Heart, Loader2, Check, Store } from 'lucide-react';
-import { useFinishVisit, usePieces, useSetItem, useSetPicks, useVisit } from '../hooks/useSales';
+import { ArrowLeft, Loader2, Check } from 'lucide-react';
+import { useFinishVisit, usePieces, useSetItem, useSetPicks, useTryOnNow, useTryOnOffered, useVisit } from '../hooks/useSales';
+import { forgetPicks, useVisitPicks } from '../hooks/useVisitPicks';
 import { useStores } from '../hooks/useCounter';
 import { readStore } from '../components/WhatTheyWear';
-import { formatRupees } from '../utils/money';
 import { rangeWord, rangesOf } from '../utils/customerFilters';
 import LoadFailed from '../components/LoadFailed';
 import SalesCues from '../components/SalesCues';
 import RecordHeader from '../components/common/RecordHeader';
+import Price from '../components/visit/Price';
+import ShowThem from '../components/visit/ShowThem';
+import TryOnRoom, { TriedTag } from '../components/visit/TryOnRoom';
+import { photoStyle } from '../components/visit/photo';
 
 /**
  * Serving one customer (the owner's OK, 11 Nov): ask what she wants, show her the pieces in stock in this
- * store, she picks on the phone, bring them, and note how each went. "Show her" fills the screen with the
- * shop's name and the pieces only: no menu, no stock counts, nothing about her. No shelves: a piece is
- * found by its photo and the number on its price tag.
+ * store (swiped one by one, or all together), try them on in Try-On on their own phone where the shop has it, bring them,
+ * and note how each went. The screens they look at (components/visit) have the shop's name and the pieces only: no menu, no
+ * stock counts, nothing about them. No shelves: a piece is found by its photo and the number on its price tag.
  */
 /** A day from today, as the shop's calendar says it (YYYY-MM-DD). */
 const dayFromToday = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 // Each step's name, and the short one a phone shows so the four fit on one row (the owner's rule 5; 18 Dec).
-const STEPS = [['ask', 'What they want', 'Want'], ['show', 'Show them', 'Show'], ['bring', 'Bring these', 'Bring'], ['how', 'How did it go', 'Result']];
+const STEPS = [['ask', 'What they want', 'Want'], ['show', 'Show them', 'Show'], ['try', 'Try on', 'Try'], ['bring', 'Bring these', 'Bring'], ['how', 'How did it go', 'Result']];
 const SWATCH = { Pink: '#e0569b', Orange: '#ee8a3c', Red: '#c62f3a', Gold: '#c9a227', Yellow: '#e8c93b', Green: '#3f9d4e', Blue: '#2f6fd0', Purple: '#7d4bc4', Brown: '#8a5a3b', White: '#f4f1ea', Grey: '#8b8f96', Black: '#1b1b1b', Maroon: '#7a1f33', Beige: '#d8c3a5', Cream: '#efe4c8', Multicolour: 'conic-gradient(#e0569b,#e8c93b,#3f9d4e,#2f6fd0,#e0569b)' };
 const REASONS = [['price', 'Price'], ['colour', 'Colour'], ['fit', 'Fit'], ['fabric', 'Fabric'], ['think', 'Will think']];
 
@@ -31,12 +35,19 @@ export default function SalesVisit() {
   const visit = useVisit(id);
   const v = visit.data;
   const stores = useStores();
-  const [step, setStep] = useState('ask');
+  // The step is in the address, so a reload stays on it.
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('step');
+  const step = STEPS.some(([k]) => k === asked) ? asked : 'ask';
+  const setStep = useCallback((k) => setParams({ step: k }, { replace: true }), [setParams]);
+  const [fresh, setFresh] = useState(false); // "Try on" was pressed with a new choice of pieces
+  const kept = useVisitPicks(id, v?.items);
+  const tryOn = useTryOnOffered(id, !!v && !v.endedAt);
   const [ask, setAsk] = useState(null);
   const [locationId, setLocationId] = useState(null);
   useEffect(() => { if (v && ask === null) setAsk(v.ask ?? {}); }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (v && locationId === null) setLocationId(v.locationId || readStore() || ''); }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (v?.items?.some(i => i.picked) && step === 'ask' && ask === null) setStep('bring'); }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (v?.items?.some(i => i.picked) && !asked && ask === null) setStep('bring'); }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
   const pieces = usePieces(id, ask, locationId && !v?.locationId ? locationId : undefined, !!v && ask !== null && !!(v.locationId || locationId));
   const finish = useFinishVisit(id);
   const addFollowUp = useAddFollowUp(visit.data?.customer?.id);
@@ -49,7 +60,7 @@ export default function SalesVisit() {
     try {
       // "Follow up?" (the owner's flows, 18 Dec): a yes puts them on To do today on that day.
       if (follow && v.customer) await addFollowUp.mutateAsync({ body: 'Follow up after their visit', dueOn: dayFromToday(follow === 'week' ? 7 : 1) });
-      await finish.mutateAsync(); toast.success(v.customer ? `Saved on ${v.customer.firstName}'s timeline.` : 'Finished.'); navigate('/sales'); }
+      await finish.mutateAsync(); forgetPicks(id); toast.success(v.customer ? `Saved on ${v.customer.firstName}'s timeline.` : 'Finished.'); navigate('/sales'); }
     catch (err) { toast.error(err?.message || 'Could not finish. Try again.'); }
   };
   if (v.endedAt) {
@@ -61,6 +72,9 @@ export default function SalesVisit() {
     );
   }
   const noStore = !v.locationId && !locationId;
+  const steps = STEPS.filter(([k]) => k !== 'try' || tryOn.data?.available || v.tryOn);
+  // A step that has nothing to work with (an old address, or the picks were taken off): back to what they want.
+  const now = (step === 'show' && noStore) || ((step === 'bring' || step === 'how') && !picked.length) || (step === 'try' && !picked.length && !v.tryOn) ? 'ask' : step;
 
   return (
     <main className="crm-page sv-page">
@@ -71,8 +85,8 @@ export default function SalesVisit() {
       </div>
 
       <nav className="sv-steps" aria-label="Serving steps">
-        {STEPS.map(([k, long, short], i) => (
-          <button key={k} type="button" className={`sv-step${step === k ? ' on' : ''}`} aria-current={step === k ? 'step' : undefined} onClick={() => setStep(k)} disabled={(k === 'bring' || k === 'how') && picked.length === 0}>
+        {steps.map(([k, long, short], i) => (
+          <button key={k} type="button" className={`sv-step${now === k ? ' on' : ''}`} aria-current={now === k ? 'step' : undefined} onClick={() => setStep(k)} disabled={(k === 'show' && noStore) || (['try', 'bring', 'how'].includes(k) && picked.length === 0)}>
             <span>{i + 1}</span><b className="sv-long">{long}</b><b className="sv-short" aria-hidden="true">{short}</b>
           </button>
         ))}
@@ -88,20 +102,13 @@ export default function SalesVisit() {
         </div>
       )}
 
-      {step === 'ask' && ask !== null && !noStore && <Ask ask={ask} setAsk={setAsk} pieces={pieces} onShow={() => setStep('show')} />}
-      {step === 'show' && <ShowHer v={v} pieces={pieces} ask={ask} onDone={() => setStep('bring')} onBack={() => setStep('ask')} />}
-      {step === 'bring' && <Bring v={v} onAdd={() => setStep('ask')} onNext={() => setStep('how')} />}
-      {step === 'how' && <How v={v} onFinish={done} finishing={finish.isPending} />}
+      {now === 'ask' && ask !== null && !noStore && <Ask ask={ask} setAsk={setAsk} pieces={pieces} onShow={() => setStep('show')} note={tryOn.data?.message} />}
+      {now === 'show' && kept.picks && <ShowThem v={v} pieces={pieces} kept={kept} tryOn={tryOn.data} onBack={() => setStep('ask')} onBring={() => setStep('bring')} onTry={() => { setFresh(true); setStep('try'); }} />}
+      {now === 'try' && <TryOnRoom v={v} max={tryOn.data?.max} fresh={fresh} onOpened={() => setFresh(false)} onMore={() => { setFresh(false); setStep('show'); }} onBring={(visitNow) => { setFresh(false); kept.saved(visitNow.items); setStep('bring'); }} />}
+      {now === 'bring' && <Bring v={v} onAdd={() => setStep('ask')} onNext={() => setStep('how')} onPicks={kept.saved} />}
+      {now === 'how' && <How v={v} onFinish={done} finishing={finish.isPending} />}
     </main>
   );
-}
-
-/** A price: today's after its running offer with the full one crossed out, the same on every step of a visit. */
-function Price({ p }) {
-  if (p.price === null) return null;
-  const per = p.per ? ` / ${p.per}` : '';
-  if (p.priceToday == null) return <>{formatRupees(p.price)}{per}</>;
-  return <><span className="sv-now">{formatRupees(p.priceToday)}{per}</span> <s className="sv-was" aria-label={`was ${formatRupees(p.price)}`}>{formatRupees(p.price)}</s></>;
 }
 
 /** The same word, whatever its capitals: "saree" remembered from a customer lights the "Saree" chip. */
@@ -126,7 +133,7 @@ function Chips({ label, values, chosen, onToggle, word = (x) => x, swatch = fals
 }
 
 /** What she is looking for: filled in from what she buys, changed as she speaks; the count updates as you tap. */
-function Ask({ ask, setAsk, pieces, onShow }) {
+function Ask({ ask, setAsk, pieces, onShow, note }) {
   const o = pieces.data?.options;
   const toggle = (key) => (x) => setAsk(a => { const cur = a[key] ?? []; return { ...a, [key]: cur.some(y => same(y, x)) ? cur.filter(y => !same(y, x)) : [...cur, x] }; });
   const bands = rangesOf(o?.bands ?? []);
@@ -150,73 +157,42 @@ function Ask({ ask, setAsk, pieces, onShow }) {
         {pieces.data ? (pieces.data.count === 0 ? 'Nothing in this store fits. Take something off.' : `Show them ${pieces.data.count} ${pieces.data.count === 1 ? 'piece' : 'pieces'}`) : 'Show them'}
       </button>
       <p className="crm-muted sd-small">Only pieces in stock in this store.</p>
+      {note && <p className="crm-muted sd-small" data-testid="sv-try-note">{note}</p>}
     </section>
   );
 }
 
-/** The phone turned to her: the shop's name, big photos and prices; she taps the heart on what she likes. */
-function ShowHer({ v, pieces, onDone, onBack }) {
-  const setPicks = useSetPicks(v.id);
-  const [chosen, setChosen] = useState(() => new Set(v.items.filter(i => i.picked).map(i => i.variantId)));
-  // Her screen shows pieces with a photo first (owner's test, 18 Dec: cards with only a grey letter).
-  const list = useMemo(() => { const all = pieces.data?.pieces ?? []; return [...all.filter(p => p.photo), ...all.filter(p => !p.photo)]; }, [pieces.data]);
-  const toggle = (vid) => setChosen(s => { const n = new Set(s); n.has(vid) ? n.delete(vid) : n.add(vid); return n; });
-  // Her screen: any staff message still showing ("added", "the till finds her") goes first.
-  useEffect(() => { toast.remove(); document.body.classList.add('sv-her-open'); return () => document.body.classList.remove('sv-her-open'); }, []);
-  // Escape goes back, as Back does.
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onBack(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onBack]);
-  const save = async () => {
-    try { await setPicks.mutateAsync([...chosen]); onDone(); }
-    catch (err) { toast.error(err?.message || 'The picks could not be saved. Try again.'); }
-  };
+/**
+ * A piece in the staff's lists, one thing to a line: its name with the whole width, then the price with what happened on
+ * their phone, the colour and size, and the number on its price tag (28 Dec: side by side, a phone broke all of them).
+ */
+function PieceWords({ i, more }) {
+  const kind = [i.colour, i.size].filter(Boolean).join(', ');
   return (
-    <div className="sv-her" role="dialog" aria-modal="true" aria-label="Pieces for the customer" data-testid="sv-her">
-      <header className="sv-her-head">
-        <div><div className="sv-her-shop"><Store size={14} aria-hidden="true" /> {v.shopName ?? 'Our shop'}</div><div className="sv-her-title">{v.customer ? `Picked for you, ${v.customer.firstName}` : 'Picked for you'}</div></div>
-        <span className="sv-her-count" aria-live="polite"><Heart size={15} aria-hidden="true" /> {chosen.size}</span>
-      </header>
-      {list.length === 0 && (
-        <div className="crm-empty" data-testid="sv-her-empty">
-          <p>{pieces.isLoading ? 'Finding the pieces…' : 'Nothing in this store fits just now. Go back and take something off.'}</p>
-        </div>
-      )}
-      <ul className="sv-grid">
-        {list.map(p => {
-          const on = chosen.has(p.variantId);
-          return (
-            <li key={p.variantId} className={`sv-piece${on ? ' on' : ''}`}>
-              <button type="button" className="sv-piece-btn" aria-pressed={on} onClick={() => toggle(p.variantId)} data-testid="sv-piece">
-                <div className="sv-photo" style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined}>{!p.photo && <span className="sv-nophoto">No photo yet</span>}
-                  <span className={`sv-heart${on ? ' on' : ''}`}><Heart size={16} aria-hidden="true" fill={on ? 'currentColor' : 'none'} /></span></div>
-                <div className="sv-piece-name">{p.title}</div>
-                <div className="sv-piece-sub">{[p.colour, p.size].filter(Boolean).join(' · ')}</div>
-                {/* The price in the shop today, after its running offer (owner's test, 18 Dec), the full price crossed out. */}
-                <div className="sv-piece-price" data-testid="sv-price"><Price p={p} /></div>
-                {p.priceToday != null && p.offerName && <div className="sv-piece-offer" data-testid="sv-offer">{p.offerName}</div>}
-                {(p.hearted || p.newIn) && <div className="sv-piece-tags">{p.hearted && <span>You liked this online</span>}{p.newIn && <span>New in</span>}</div>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <footer className="sv-her-foot">
-        <button type="button" className="btn-secondary" onClick={onBack}>Back</button>
-        <button type="button" className="btn-primary" disabled={setPicks.isPending || chosen.size === 0} onClick={save} data-testid="sv-picked">{setPicks.isPending ? <Loader2 size={14} className="animate-spin" /> : `Done, bring ${chosen.size}`}</button>
-      </footer>
+    <div className="sv-words">
+      <strong>{i.title}</strong>
+      {(i.price !== null || i.triedOn || i.loved) && <div className="sv-words-line">{i.price !== null && <span className="sv-price"><Price p={i} /></span>}<TriedTag i={i} /></div>}
+      {more && kind && <div className="crm-muted sd-small">{kind}</div>}
+      {more && i.sku && <div className="crm-muted sd-small">Tag {i.sku}</div>}
     </div>
   );
 }
 
 /** Bring these: photo, name and the number on its price tag; tick each as you bring it. */
-function Bring({ v, onAdd, onNext }) {
+function Bring({ v, onAdd, onNext, onPicks }) {
   const setItem = useSetItem(v.id);
+  const setPicks = useSetPicks(v.id);
+  // What they tried on since the QR was put away: looked at once, when this step opens.
+  useTryOnNow(v.id, !!v.tryOn && !v.tryOn.ended, false);
+  // Tried on or loved, but not being brought: one tap away, and never lost.
+  const also = v.items.filter(i => !i.picked && (i.triedOn || i.loved));
   const picked = v.items.filter(i => i.picked);
   const all = picked.length > 0 && picked.every(i => i.brought);
   const tick = (i) => setItem.mutate({ itemId: i.id, brought: !i.brought }, { onError: (e) => toast.error(e?.message || 'Could not save that.') });
+  const bringToo = async (i) => {
+    try { onPicks((await setPicks.mutateAsync([...picked.map(x => x.variantId), i.variantId])).items); }
+    catch (e) { toast.error(e?.message || 'Could not save that.'); }
+  };
   return (
     <section className="crm-card sv-bring" data-testid="sv-bring">
       <h2>Bring {picked.length} for {v.customer?.firstName ?? 'them'}</h2>
@@ -224,12 +200,23 @@ function Bring({ v, onAdd, onNext }) {
       <ul className="sv-list">
         {picked.map(i => (
           <li key={i.id} className={i.brought ? 'done' : ''}>
-            <button type="button" className={`sv-box${i.brought ? ' on' : ''}`} role="checkbox" aria-checked={i.brought} aria-label={`Brought ${i.title}`} onClick={() => tick(i)} data-testid="sv-brought">{i.brought && <Check size={14} />}</button>
-            <div className="sv-thumb" style={i.photo ? { backgroundImage: `url(${i.photo})` } : undefined} />
-            <div style={{ minWidth: 0 }}><strong>{i.title}</strong>{i.price !== null && <> · <Price p={i} /></>}<div className="crm-muted sd-small">{[i.colour, i.size, i.sku ? `Tag ${i.sku}` : null].filter(Boolean).join(' · ')}</div></div>
+            <button type="button" className={`sv-box corner${i.brought ? ' on' : ''}`} role="checkbox" aria-checked={i.brought} aria-label={`Brought ${i.title}`} onClick={() => tick(i)} data-testid="sv-brought">{i.brought && <Check size={14} />}</button>
+            <div className="sv-thumb" style={photoStyle(i.photo)} />
+            <PieceWords i={i} more />
           </li>
         ))}
       </ul>
+      {also.length > 0 && (
+        <div className="sv-also" data-testid="sv-also">
+          <h3>Also tried on</h3>
+          <ul className="sv-list">
+            {also.map(i => (
+              <li key={i.id}><div className="sv-thumb" style={photoStyle(i.photo)} /><PieceWords i={i} />
+                <button type="button" className="btn-secondary" disabled={setPicks.isPending} onClick={() => bringToo(i)} data-testid="sv-bring-too">Bring too</button></li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="sd-actions">
         <button type="button" className="btn-secondary" onClick={onAdd}>Add more</button>
         <button type="button" className="btn-primary" onClick={onNext} data-testid="sv-to-how">{all ? 'Brought them all' : 'Trying them on'}</button>
@@ -251,10 +238,10 @@ function How({ v, onFinish, finishing }) {
       <ul className="sv-list">
         {picked.map(i => (
           <li key={i.id} className="sv-how-row">
-            <div className="sv-thumb" style={i.photo ? { backgroundImage: `url(${i.photo})` } : undefined} />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <strong>{i.title}</strong>{i.price !== null && <> · <Price p={i} /></>}
-              <div className="sd-chips" role="radiogroup" aria-label={`How ${i.title} went`}>
+            <div className="sv-thumb" style={photoStyle(i.photo)} />
+            <PieceWords i={i} />
+            <div className="sv-answers">
+              <div className="sd-chips sv-went" role="radiogroup" aria-label={`How ${i.title} went`}>
                 {[['bought', 'Bought'], ['not_for_her', 'Tried, not for them'], ['not_tried', "Didn't try"]].map(([k, l]) => (
                   <button key={k} type="button" role="radio" aria-checked={i.outcome === k} className={`sd-chip${i.outcome === k ? ' on' : ''}`} onClick={() => put(i, { outcome: k })} data-testid={`sv-${k}`}>{l}</button>
                 ))}
