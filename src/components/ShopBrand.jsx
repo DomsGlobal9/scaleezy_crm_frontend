@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import '@fontsource/fraunces/600.css';
@@ -11,8 +11,8 @@ const LETTERS = 'Fraunces, "Nirmala UI", Georgia, serif'; // the same list as in
 
 /**
  * How the shop's name is written when it stands alone: large when short, a step smaller until it fits on one line, and
- * small enough for two lines when it does not. Only a very long name ends in dots. Measured, not guessed from the number of letters: "WOMMWW" is far wider than
- * "SPHL" is, and lost its last letter. `room` is the widest one line may be, in px.
+ * small enough for two lines when it does not. Only a very long name ends in dots. Measured, not guessed from the number
+ * of letters: "WOMMWW" is far wider than "SPHL", and lost its last letter. `room` is the widest one line may be, in px.
  */
 async function sizeOf(name, room) {
   const indian = INDIAN.test(name), letters = name.replace(/\p{M}/gu, '').length;
@@ -23,15 +23,18 @@ async function sizeOf(name, room) {
   const pen = document.createElement('canvas').getContext('2d');
   const fits = (px, text) => { pen.font = `600 ${px}px ${LETTERS}`; return pen.measureText(text).width <= room; };
   const one = pen && steps.find(px => fits(px, name));
-  if (one) return { name, size: one, one: true };
-  const words = name.split(/\s+/), last = steps.at(-1);
+  if (one) return { name, size: one, lines: 'one' };
+  const words = name.split(/\s+/), last = indian ? 15 : steps.at(-1); // two lines: a little smaller, or the top of "Sri" in Telugu is cut
   const twoLines = (px) => words.some((_, i) => i > 0 && fits(px, words.slice(0, i).join(' ')) && fits(px, words.slice(i).join(' ')));
-  return { name, size: (pen && [last, last - 1, last - 2, last - 3].find(twoLines)) || last, one: false };
+  // It is then held to `room` (maxWidth below): a name a hair too wide would stay on one line, in half the height.
+  const two = pen && [last, last - 1, last - 2, last - 3].find(twoLines);
+  // Made smaller for two lines, it may fit on one after all. '' is a name too long for both: it ends in dots.
+  return { name, size: two || last, lines: two ? (fits(two, name) ? 'one' : 'two') : '' };
 }
 
 /**
- * Our logo and the shop's own, taking turns every 3 seconds (the owner, 28 Dec): at the top of the side menu, the same as in
- * Inventory. `children` is our logo.
+ * Our logo and the shop's own, taking turns every 3 seconds (the owner, 28 Dec): at the top of the side menu. `children` is our
+ * logo. Inventory and POS have the same file: a change here goes to them too.
  *
  * A shop with no logo, or one whose picture will not open, has its name set like a shop sign in its place (the owner,
  * 28 Dec: "some better font"; a plain name beside a green letter was taken for a fault). Ours is alone until the picture
@@ -40,12 +43,14 @@ async function sizeOf(name, room) {
  * A timer turns them, and nothing runs in between: an animation without an end kept slow computers busy. It rests while the
  * page is hidden. For people who asked for less motion the shop's stands still.
  */
-export default function ShopBrand({ children, className = '', room = 166 }) {
+export default function ShopBrand({ children, className = '' }) {
   const { data: branding, isPending } = useQuery({ queryKey: ['shop', 'brand'], queryFn: async () => (await api.get('/shop/brand')).data, staleTime: 10 * 60_000, retry: 1, meta: { quiet: true } });
   const url = branding?.logoUrl || null;
   const name = String(branding?.name || '').trim();
   const [picture, setPicture] = useState(null); // { url, ratio }; ratio 0 when it would not open
-  const [sign, setSign] = useState(null); // { name, size, one }
+  const [sign, setSign] = useState(null); // { name, size, lines }
+  const box = useRef(null);
+  const [room, setRoom] = useState(0); // the widest one line of the name may be, in px: what the place it stands in has
   const [calm, setCalm] = useState(() => !!window.matchMedia?.(CALM).matches);
   const [theirs, setTheirs] = useState(false); // whose turn it is
 
@@ -61,7 +66,15 @@ export default function ShopBrand({ children, className = '', room = 166 }) {
   }, [url]);
 
   useEffect(() => {
-    if (!name) return undefined;
+    // Nothing to measure while the menu is closed: then the width it has when it is open.
+    const measure = () => setRoom(box.current?.clientWidth ? box.current.clientWidth - 14 : 166);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  useEffect(() => {
+    if (!name || !room) return undefined;
     let here = true;
     sizeOf(name, room).then(s => here && setSign(s));
     return () => { here = false; };
@@ -88,13 +101,13 @@ export default function ShopBrand({ children, className = '', room = 166 }) {
   }, [ready, calm]);
 
   return (
-    <span className={`shop-brand${ready ? ' turns' : ''}${ready && (theirs || calm) ? ' theirs' : ''} ${className}`} data-testid="shop-brand">
+    <span ref={box} className={`shop-brand${ready ? ' turns' : ''}${ready && (theirs || calm) ? ' theirs' : ''} ${className}`} data-testid="shop-brand">
       <span className="shop-brand-ours">{children}</span>
       {ready && (
         <span className={`shop-brand-shop ${kind}`}>
           {ratio > 0 && <img src={url} alt={kind === 'wide' || !name ? name || 'Shop logo' : ''} />}
           {kind !== 'wide' && name && (
-            <b className={`${INDIAN.test(name) ? 'indian' : ''}${kind === 'sign' && sign.one ? ' one' : ''}`} style={kind === 'sign' ? { fontSize: sign.size } : undefined}>{name}</b>
+            <b className={`${INDIAN.test(name) ? 'indian' : ''}${kind === 'sign' ? ` ${sign.lines}` : ''}`} style={kind === 'sign' ? { fontSize: sign.size, maxWidth: sign.lines === 'one' ? undefined : room + 8 } : undefined}>{name}</b>
           )}
         </span>
       )}
