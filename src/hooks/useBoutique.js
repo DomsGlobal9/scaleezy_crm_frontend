@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { daysAgo } from '../utils/dates.js';
 
 /**
  * Work a module does for the shop's customers (19 Nov, the Boutique module): whether the shop uses it at all, one
@@ -22,6 +23,5 @@ export function useOpenWork(enabled = true) {
 }
 
 export const rupees = (paise) => (paise === null || paise === undefined ? null : `₹${Math.round(paise / 100).toLocaleString('en-IN')}`);
-const DAY = 86_400_000;
-/** Whole days from now to a date (negative = in the past). */
-export const daysFrom = (iso, now = Date.now()) => (iso ? Math.round((Date.parse(iso) - now) / DAY) : null);
+/** Days on the calendar from now to a date (negative = in the past). */
+export const daysFrom = (iso, now = Date.now()) => (iso ? 0 - daysAgo(iso, now) : null);

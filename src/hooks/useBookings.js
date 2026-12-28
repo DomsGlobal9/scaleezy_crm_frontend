@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { daysAgo } from '../utils/dates.js';
 
 /**
  * A boutique's appointments and leads (the mockup approved 20 Nov). Only a shop that uses Boutique has them: the
@@ -126,12 +127,12 @@ export const dayName = (iso) => new Date(iso).toLocaleDateString('en-IN', { week
 export const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const addDays = (key, n) => { const [y, m, d] = key.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 export const howLong = (m) => (m >= 60 ? `${m / 60 === Math.floor(m / 60) ? m / 60 : (m / 60).toFixed(1)} hr` : `${m} min`);
-export const ago = (iso) => {
-  const mins = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+export const ago = (iso, now = Date.now()) => {
+  const mins = Math.round((now - Date.parse(iso)) / 60_000);
   if (mins < 60) return mins <= 1 ? 'just now' : `${mins} minutes ago`;
   const hours = Math.round(mins / 60);
   if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-  const days = Math.round(hours / 24);
+  const days = Math.max(1, daysAgo(iso, now));
   return days === 1 ? 'yesterday' : `${days} days ago`;
 };
 export const STATUS_WORDS = { booked: 'Booked', confirmed: 'Confirmed', came: 'Came', missed: 'Missed', cancelled: 'Cancelled' };

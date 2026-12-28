@@ -7,16 +7,25 @@ export function formatDay(iso) {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(thisYear ? {} : { year: 'numeric' }) });
 }
 
+/**
+ * How many days on the calendar from one moment to now: 6 in the evening on the 26th is 2 days before the afternoon of the
+ * 28th, though not yet 48 hours. Counted in whole 24 hours it said "yesterday" (28 Dec). Below 0 for a day to come.
+ */
+export function daysAgo(iso, now = Date.now()) {
+  const day = (t) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  return Math.round((day(now) - day(iso)) / 86_400_000);
+}
+
 /** "today", "yesterday", "3 days ago", "2 months ago" -- how long since the last visit. */
-export function since(iso) {
+export function since(iso, now = Date.now()) {
   if (!iso) return '';
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  const days = daysAgo(iso, now);
   if (days <= 0) return 'today';
   if (days === 1) return 'yesterday';
   if (days < 30) return `${days} days ago`;
   const months = Math.floor(days / 30);
   if (months < 12) return `${months} month${months === 1 ? '' : 's'} ago`;
-  const years = Math.floor(days / 365);
+  const years = Math.max(1, Math.floor(days / 365)); // 360 to 364 days: twelve months of 30, not yet 365
   return `${years} year${years === 1 ? '' : 's'} ago`;
 }
 

@@ -1,6 +1,6 @@
 import { ExternalLink, Loader2, Phone, Ruler, Scissors, ChevronRight } from 'lucide-react';
 import { useCustomerWork, rupees } from '../hooks/useBoutique';
-import { formatDay } from '../utils/dates';
+import { formatDay, daysAgo } from '../utils/dates';
 import LoadFailed from './LoadFailed';
 
 /**
@@ -28,7 +28,7 @@ function tone(w) {
 }
 function pillWords(w) {
   if (w.overdue) {
-    const late = Math.max(1, Math.round((Date.now() - Date.parse(w.dates.due)) / 86_400_000));
+    const late = Math.max(1, daysAgo(w.dates.due));
     return `Overdue ${late} day${late === 1 ? '' : 's'}`;
   }
   return w.statusWords.charAt(0).toUpperCase() + w.statusWords.slice(1);
