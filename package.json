@@ -16,6 +16,7 @@
     "verify:apple-signin-ui": "node scripts/verify-apple-signin-ui.mjs",
     "verify:speak-ui": "node scripts/verify-speak-ui.mjs",
     "verify:apple-switch-ui": "node scripts/verify-apple-switch-ui.mjs",
+    "verify:blocked-storage-ui": "node scripts/verify-blocked-storage-ui.mjs",
     "verify:signin-ui": "node scripts/verify-signin-ui.mjs",
     "verify:shops-ui": "node scripts/verify-shops-ui.mjs",
     "verify:work-ui": "node scripts/verify-work-ui.mjs"

@@ -30,6 +30,9 @@ function Door({ title, error, children }) {
 }
 
 const LATER = 'CRM could not be opened just now. Please try again.';
+const AGAIN = 'scaleezy:again';
+const triedAgain = () => { try { return !!sessionStorage.getItem(AGAIN); } catch { return false; } };
+const forgetTry = () => { try { sessionStorage.removeItem(AGAIN); } catch { /* storage blocked: nothing was kept */ } };
 // A ticket works once: React's double run in development, or a quick reload, must not spend it twice.
 const opening = new Map();
 const openWith = (ticket, verifier) => {
@@ -64,14 +67,14 @@ export function OpenPage({ onArrive }) {
       }
       if (!from.kept?.verifier || !SECRET.test(from.ticket)) {
         // The secret is not in this tab (another tab, a copied link): once from the start, then said, never round and round.
-        if (sessionStorage.getItem('scaleezy:again')) { sessionStorage.removeItem('scaleezy:again'); setSaid({ message: LATER }); return; }
-        sessionStorage.setItem('scaleezy:again', '1');
+        if (triedAgain()) { forgetTry(); setSaid({ message: LATER }); return; }
+        try { sessionStorage.setItem(AGAIN, '1'); } catch { /* storage blocked: askForCrm says so */ }
         await askForCrm(null);
         return;
       }
       const here = await openWith(from.ticket, from.kept.verifier);
       joinedInventory(here?.user?.id);
-      sessionStorage.removeItem('scaleezy:again');
+      forgetTry();
       try { new BroadcastChannel('scaleezy-crm-signin').postMessage('changed'); } catch { /* an old browser: its other tabs ask again by themselves */ }
       // A fresh page: nothing the person before had on this screen stays.
       keepSplash('crm');
@@ -82,7 +85,7 @@ export function OpenPage({ onArrive }) {
   if (!said) return <Door title="Opening CRM…" />;
   return (
     <Door title={said.notTheirs ? 'CRM is not switched on for you' : 'CRM did not open'} error={said.message}>
-      {!said.notTheirs && <button type="button" className="btn-primary" onClick={() => { setSaid(null); showSplash('crm'); askForCrm(from.kept?.next ?? from.next).catch(() => setSaid({ message: LATER })); }} data-testid="door-again">Try again</button>}
+      {!said.notTheirs && <button type="button" className="btn-primary" onClick={() => { setSaid(null); showSplash('crm'); askForCrm(from.kept?.next ?? from.next).catch(e => setSaid({ message: e?.message || LATER })); }} data-testid="door-again">Try again</button>}
       <a className="btn-secondary" href={INVENTORY_APP}>Back to Inventory</a>
     </Door>
   );

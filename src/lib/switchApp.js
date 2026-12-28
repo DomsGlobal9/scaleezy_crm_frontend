@@ -60,10 +60,12 @@ export async function openInventory(user) {
   window.location.assign(`${INVENTORY_APP}/open${who ? `?soft=1&who=${who}` : ''}`);
 }
 
+const NOTHING_KEPT = 'This browser keeps nothing for this page, so CRM cannot open. Allow cookies for this page in the browser’s settings, or open CRM in another browser.';
 /** CRM's /open: make the secret and go to ask Inventory, where the person is signed in. */
 export async function askForCrm(next, again = false) {
   const { verifier, challenge } = await newSecret();
-  sessionStorage.setItem(KEEP, JSON.stringify({ verifier, next: ownPath(next), again }));
+  // The secret must still be here when Inventory sends the person back: a browser that keeps nothing cannot switch, and is told why.
+  try { sessionStorage.setItem(KEEP, JSON.stringify({ verifier, next: ownPath(next), again })); } catch { throw new Error(NOTHING_KEPT); }
   window.location.replace(`${INVENTORY_APP}/connect?app=crm&c=${challenge}`);
 }
 /** The secret kept for the ticket that just came back, once. */
