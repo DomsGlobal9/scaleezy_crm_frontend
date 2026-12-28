@@ -59,3 +59,29 @@
   .ez-acts > button { min-height: 44px; }
 }
 @media (pointer: coarse) and (max-height: 500px) { .ez-acts > button, .ez-list .cp-btn, .ez-sw-head .cp-btn { min-height: 44px; } }
+
+/* Speak to Ezy (28 Dec; mockups/speak-to-ezy.html). The microphone stands in the search box; the rest is Ezy's box under it. */
+[data-testid=ezy-speak] { scroll-margin: 80px 0 24px; }
+@media (max-width: 640px) { [data-testid=ezy-speak] { scroll-margin-bottom: 84px; } }
+.crm-search.can-speak input { padding-right: 52px; }
+.crm-search.can-speak.has-more input { padding-right: 92px; }
+.crm-search.can-speak .crm-search-end { right: 2px; }
+.es-mic { width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 11px; background: none; color: var(--text-primary); display: grid; place-items: center; cursor: pointer; }
+.es-mic:hover { background: var(--bg-hover); }
+.es-mic.on, .es-mic.on:hover { background: var(--brand-solid); color: var(--bg-card); }
+.crm-search .es-words { display: block; box-sizing: border-box; width: 100%; min-height: 48px; padding: 12px 92px 12px 44px; border-radius: 12px; font-size: 15px; line-height: 1.5; resize: none; overflow: hidden; }
+.crm-search.checking .crm-search-icon { top: 24px; }
+.crm-search.checking .crm-search-end { top: 2px; transform: none; }
+.es-langs { display: grid; gap: 8px; }
+.es-langs button { min-height: 52px; justify-content: flex-start; gap: 12px; font-size: 17px; }
+.es-langs small { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+.es-wave { --loud: 0; height: 44px; display: flex; align-items: center; gap: 4px; }
+.es-wave i { flex: 1; max-width: 7px; height: 100%; border-radius: 4px; background: var(--brand-ink); transform: scaleY(calc(.1 + .9 * min(1, var(--loud) * (.45 + .75 * var(--n))))); transition: transform .09s linear; }
+.es-seg { display: flex; gap: 4px; padding: 4px; border-radius: 11px; background: var(--bg-input); max-width: 420px; }
+.es-seg button { display: grid; place-items: center; text-align: center; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; color: var(--text-primary); cursor: pointer; }
+.es-seg [aria-pressed=true] { background: var(--bg-card); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+.es-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 4px 10px; border-radius: 9px; background: var(--bg-input); font-size: 13.5px; line-height: 1.5; color: var(--text-primary); }
+.es-fix span { overflow-wrap: anywhere; }
+.es-fix button { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--text-primary); text-decoration: underline; cursor: pointer; }
+@media (min-width: 641px) { .es-langs { grid-template-columns: repeat(3, minmax(0, 200px)); } }
+.ez-sw .ez-credit { font-size: 12.5px; margin-top: 6px; }

@@ -28,7 +28,7 @@ export default function PageHelp({ id, has }) {
   const apps = appsOf(user);
   const boutique = useUsesServices();
   const ezy = useEzy().data?.on ?? {};
-  const h = pageHelp(id, words, { ezyNotes: ezy.notes, ezyLeads: ezy.leads, ezySearch: ezy.search, ezyCampaigns: ezy.campaigns, ezyReviews: ezy.reviews, boutique, logistics: hasLogistics, inventory: apps.length > 1 && apps.includes('inventory'), ...has });
+  const h = pageHelp(id, words, { ezyNotes: ezy.notes, ezyLeads: ezy.leads, ezySearch: ezy.search, ezyCampaigns: ezy.campaigns, ezyReviews: ezy.reviews, ezyVoice: ezy.voice, boutique, logistics: hasLogistics, inventory: apps.length > 1 && apps.includes('inventory'), ...has });
   if (!h) return null;
   return (
     <>

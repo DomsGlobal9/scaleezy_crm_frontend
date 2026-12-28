@@ -173,7 +173,8 @@ export const PAGES = {
       'A filter you use often can be saved as a Saved list.',
       'A person added in Inventory or at the till shows here by themselves.',
       { only: 'boutique', text: 'So does a person added in the Boutique app.' },
-      { only: 'ezySearch', text: 'You can also type who you are looking for, like "silk buyers who have not come for 3 months", and press Ask Ezy.' }
+      { only: 'ezySearch', text: 'You can also type who you are looking for, like "silk buyers who have not come for 3 months", and press Ask Ezy.' },
+      { only: 'ezyVoice', text: 'Or press the microphone and say it in Telugu, Hindi or English. Read the words first, change any that are wrong, then press "Find customers".' }
     ],
     who: 'all'
   },
@@ -345,7 +346,8 @@ export const PAGES = {
     good: [
       'It can be wrong. Read its words before you use them.',
       'It does not know your prices, stock or opening hours. It leaves [ ] for you to fill in.',
-      'Everything is read on ScaleEzy\'s own server.'
+      'Everything is read on ScaleEzy\'s own server.',
+      { only: 'ezyVoice', text: 'What staff say is turned into words on ScaleEzy\'s own server. The recording is not kept.' }
     ],
     who: 'all'
   },

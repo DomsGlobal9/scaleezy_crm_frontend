@@ -24,6 +24,11 @@ const SWITCHES = [
   { key: 'campaigns', title: 'Write campaigns', where: 'In New campaign, “Write it for me”.' },
   { key: 'reviews', title: 'Replies to reviews', where: 'On the customer’s page, under a review that needs a reply.' }
 ];
+/** Shown only where there is a speech service. It is part of the search: that one comes first. */
+const VOICE = {
+  key: 'voice', title: 'Speak to Ezy', where: 'Staff can speak a search in Telugu, Hindi or English, on the Customers page. Kannada and Tamil come later, when they are heard well enough.',
+  credit: 'The recording is turned into words on the ScaleEzy server and is not kept. Speech models: Koyal by Adalat AI and Parakeet by NVIDIA.', needs: 'search', first: 'Switch on “Search in your own words” first.'
+};
 const things = (n) => `${n} ${n === 1 ? 'thing' : 'things'}`;
 
 export default function EzyPage() {
@@ -72,7 +77,7 @@ export default function EzyPage() {
                         : items.length === 0 ? <p className="crm-muted" data-testid="ezy-clear">Nothing just now.</p>
                           : <ul className="ez-list">{items.map(i => <Item key={`${i.kind}:${i.id}`} item={i} />)}</ul>}
                   </section>
-                  {isOwner && <Switches on={ezy.data.on} onGlad={() => setGlad(n => n + 1)} onRest={() => setGlad(0)} />}
+                  {isOwner && <Switches list={ezy.data.canHear ? [...SWITCHES.slice(0, 4), VOICE, ...SWITCHES.slice(4)] : SWITCHES} on={ezy.data.on} onGlad={() => setGlad(n => n + 1)} onRest={() => setGlad(0)} />}
                 </div>
               </>
             )}
@@ -96,13 +101,13 @@ function Item({ item: i }) {
   );
 }
 
-function Switches({ on, onGlad, onRest }) {
+function Switches({ list, on, onGlad, onRest }) {
   const save = useEzySwitch();
   const counts = useEzyCounts(true).data;
   const summary = useCustomerSummarySettings().data?.counts;
   const notes = useNoteSuggestionSettings().data?.counts;
   const [refused, setRefused] = useState(null);
-  const all = SWITCHES.every(s => on[s.key]);
+  const all = list.every(s => on[s.key]);
   const flip = async (which, next, words) => {
     setRefused(null);
     try { await save.mutateAsync({ which, on: next }); toast.success(words); if (next) onGlad(); else onRest(); }
@@ -112,6 +117,7 @@ function Switches({ on, onGlad, onRest }) {
   const lately = (k) => {
     if (k === 'summary') return summary && summary.added + summary.later + summary.wrong > 0 ? `${summary.added} added from it, ${summary.later} put away, ${summary.wrong} marked wrong` : null;
     if (k === 'notes') return notes?.suggested > 0 ? `${notes.suggested} suggested, ${notes.added} added as they were, ${notes.changed} changed first, ${notes.notUsed} not used${notes.waiting ? `, ${notes.waiting} waiting` : ''}` : null;
+    if (k === 'voice') return counts?.voice && counts.voice.heard + counts.voice.nothing > 0 ? `${counts.voice.heard} heard, ${counts.voice.nothing} not heard` : null;
     const c = counts?.[k];
     return c && c.used + c.wrong > 0 ? `${c.used} used, ${c.wrong} not right` : null;
   };
@@ -123,16 +129,18 @@ function Switches({ on, onGlad, onRest }) {
       </div>
       <p className="crm-muted ez-only">Only you, the owner, see these.</p>
       {refused && <p className="ms-refused" role="alert" data-testid="ezy-refused">{refused}</p>}
-      {SWITCHES.map(s => {
-        const said = lately(s.key);
+      {list.map(s => {
+        const said = lately(s.key), waits = !!s.needs && !on[s.needs];
         return (
           <div key={s.key} className="ez-sw">
             <div>
               <h3 id={`ez-${s.key}`}>{s.title}</h3>
               <p>{s.where}</p>
+              {waits && <p data-testid={`${s.key}-waits`}><b>{s.first}</b></p>}
+              {s.credit && <p className="ez-credit">{s.credit}</p>}
               {said && <p className="ez-lately" data-testid={`${s.key}-counts`}>Last 30 days: {said}.</p>}
             </div>
-            <button type="button" role="switch" aria-checked={on[s.key]} aria-labelledby={`ez-${s.key}`} className={`pe-toggle${on[s.key] ? ' on' : ''}`} disabled={save.isPending}
+            <button type="button" role="switch" aria-checked={on[s.key]} aria-labelledby={`ez-${s.key}`} className={`pe-toggle${on[s.key] ? ' on' : ''}`} disabled={save.isPending || waits}
               onClick={() => flip(s.key, !on[s.key], `${s.title}: ${on[s.key] ? 'off' : 'on'}.`)} data-testid={`${s.key}-switch`} />
           </div>
         );

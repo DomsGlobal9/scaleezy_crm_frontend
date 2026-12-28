@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, Download, UserPlus } from 'lucide-react';
+import { ChevronDown, Mic, Users, Search, X, Loader2, ShieldOff, UserX, DownloadCloud, GitMerge, SlidersHorizontal, Upload, Download, UserPlus } from 'lucide-react';
 import MoreActions from '../components/common/MoreActions';
 import AddCustomerSheet from '../components/AddCustomerSheet';
 import DownloadCustomers from '../components/DownloadCustomers';
@@ -17,6 +17,9 @@ import LoadFailed from '../components/LoadFailed';
 import CustomerList from '../components/CustomerList';
 import EzySearch, { isSentence } from '../components/EzySearch';
 import { useAskEzy, useEzyDecide, useEzyOn } from '../hooks/useEzy';
+import EzySpeak, { SpokenWords } from '../components/EzySpeak';
+import { useSpeak } from '../hooks/useSpeak';
+import { useAuth } from '../context/AuthContext';
 
 import { TitleWithHelp } from '../components/common/PageHelp';
 /** The search as the address bar has it this moment, which can be ahead of what is drawn. */
@@ -87,6 +90,19 @@ export default function Customers() {
   const notRight = () => { setRules({}); setTyped(words); decide.mutate({ id: ezy.draft.id, what: 'wrong' }); };
   const closeEzy = () => { ezy.clear(); setWords(null); };
   const offersEzy = byWords && words === null && isSentence(typed);
+  // Speak to Ezy (28 Dec): the words come into the box, and are searched only when they press Find customers.
+  const { user } = useAuth();
+  const speak = useSpeak(user?.id);
+  const mayPress = useEzyOn('voice', can('crm:customer:view'));
+  const maySpeak = byWords && mayPress && speak.able;
+  const pressMic = () => { if (!speak.at) { closeEzy(); setTyped(''); } speak.press(); };
+  const findSpoken = () => {
+    const said = speak.words.trim().replace(/[.?!।]+$/, '');
+    if (said.length < 2) return;
+    speak.close();
+    // One or two words may be a name: that is the search as always.
+    if (speak.asks || isSentence(said)) askEzy(said); else setTyped(said);
+  };
 
   const setPage = (next) => setParams(p => {
     const n = typeof next === 'function' ? next(page) : next;
@@ -170,25 +186,30 @@ export default function Customers() {
       {!phone && glance}
 
       <div className="cf-bar">
-      <div className="crm-search">
+      <div className={`crm-search${maySpeak ? ' can-speak' : ''}${typed ? ' has-more' : ''}${speak.at === 'check' ? ' checking' : ''}`}>
         <Search size={20} className="crm-search-icon" />
-        <input
+        {speak.at === 'check' ? <SpokenWords value={speak.words} onChange={speak.setWords} onFind={findSpoken} /> : <input
           className="input-field"
           type="search"
           value={typed}
-          onChange={(e) => { setTyped(e.target.value); if (words !== null && ezy.state !== 'waiting') closeEzy(); }}
+          onChange={(e) => { setTyped(e.target.value); if (speak.at) speak.close(); if (words !== null && ezy.state !== 'waiting') closeEzy(); }}
           onKeyDown={(e) => { if (e.key === 'Enter' && offersEzy && total === 0 && !result.isFetching) askEzy(typed.trim()); }}
           placeholder={byWords ? 'Name, phone, or ask Ezy' : phone ? 'Name, phone or bill number' : 'Name, phone, code, email or bill number'}
           aria-label="Search customers"
           autoComplete="off"
           enterKeyHint="search"
-        />
+        />}
         <div className="crm-search-end">
           {result.isFetching && <Loader2 size={18} className="animate-spin" aria-label="Searching" />}
           {typed && (
             <button type="button" className="crm-iconbtn" aria-label="Clear search" onClick={() => setTyped('')}>
               <X size={16} />
             </button>
+          )}
+          {speak.at === 'check' && <button type="button" className="crm-iconbtn" aria-label="Clear search" onClick={speak.close}><X size={16} /></button>}
+          {maySpeak && (
+            <button type="button" className={`es-mic${speak.at === 'hear' ? ' on' : ''}`} onClick={pressMic} title={speak.at === 'hear' ? 'Stop listening' : 'Speak'}
+              aria-label={speak.at === 'hear' ? 'Stop listening' : 'Speak'} data-testid="speak-mic"><Mic size={20} aria-hidden="true" /></button>
           )}
         </div>
       </div>
@@ -203,7 +224,8 @@ export default function Customers() {
         </Select>
       </span>
       </div>
-      {byWords && <EzySearch ezy={ezy} words={words} typed={typed} filtered={filtered} onAsk={askEzy} onWrong={notRight} onClose={closeEzy} />}
+      {maySpeak && speak.at && <EzySpeak speak={speak} onFind={findSpoken} />}
+      {byWords && !speak.at && <EzySearch ezy={ezy} words={words} typed={typed} filtered={filtered} onAsk={askEzy} onWrong={notRight} onClose={closeEzy} />}
       {phone && glance}
 
       {filtered && (

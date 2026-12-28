@@ -71,13 +71,13 @@ export function sameShape(p, base) {
  * person can open Inventory too (23 Dec), and those about "In short" unless the owner switched it on, and those about Ezy where it is off (24 Dec). null for a page with no help.
  * `shownIn` says which language the page is really in (English when the translation was not whole).
  */
-export function pageHelp(id, words = en, { boutique = false, logistics = false, inventory = false, summary = false, ezyNotes = false, ezyLeads = false, ezySearch = false, ezyCampaigns = false, ezyReviews = false } = {}) {
+export function pageHelp(id, words = en, { boutique = false, logistics = false, inventory = false, summary = false, ezyNotes = false, ezyLeads = false, ezySearch = false, ezyCampaigns = false, ezyReviews = false, ezyVoice = false } = {}) {
   const base = en.PAGES[id];
   if (!base) return null;
   const whole = words !== en && sameShape(words.PAGES?.[id], base);
   const p = whole ? words.PAGES[id] : base;
   const w = whole ? words : en;
-  const has = { boutique, logistics, inventory, summary, ezyNotes, ezyLeads, ezySearch, ezyCampaigns, ezyReviews };
+  const has = { boutique, logistics, inventory, summary, ezyNotes, ezyLeads, ezySearch, ezyCampaigns, ezyReviews, ezyVoice };
   const ui = Object.fromEntries(Object.entries(en.UI).map(([k, v]) => [k, filled(words.UI?.[k]) ? words.UI[k] : v]));
   return {
     title: p.title,

@@ -12,7 +12,7 @@ const LOOK_AGAIN = 3000;
 const whileWaiting = (q) => (q.state.data?.state === 'waiting' ? LOOK_AGAIN : false);
 const quiet = { meta: { quiet: true }, retry: 1 };
 
-/** { available, on: { summary, notes, leads, search, campaigns, reviews } } */
+/** { available, canHear, on: { summary, notes, leads, search, campaigns, reviews, voice? } } */
 export function useEzy(enabled = true) {
   return useQuery({ queryKey: ['ezy', 'state'], queryFn: get('/ezy'), enabled, staleTime: 60_000, ...quiet });
 }
