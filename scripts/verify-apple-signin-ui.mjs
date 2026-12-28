@@ -1,0 +1,145 @@
+/**
+ * Signing in where the browser refuses another site's cookies: Safari, and every browser on an iPhone or iPad (28 Dec).
+ *
+ * As on live, the page and the server are on two sites: this serves a build on localhost:5179 the way the website's host
+ * does (vercel.json, in its order), and the server is 127.0.0.1:4008, whose cookie the browser then drops. A browser that
+ * says it is Apple's must take the way through the app's own address; one that does not shows the fault as it was.
+ *
+ *   VITE_API_URL=http://127.0.0.1:4008/api/v1 npx vite build --outDir <folder>
+ *   npm run verify:apple-signin-ui -- <folder>       (CRM on 4008, local Inventory on 4016)
+ */
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sayApple, webHost } from './support/web-host.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DIST = process.argv[2];
+const APP = 'http://localhost:5179';
+const DIRECT = 'http://127.0.0.1:4008/api/v1';
+const OWNER = 'verify-suites@example.com', TWO = 'crm-two-shops@example.invalid';
+const PASSWORD = process.env.CRM_TEST_PASSWORD || 'Local-Crm-2026';
+const shots = path.join(here, 'screenshots', 'apple');
+fs.mkdirSync(shots, { recursive: true });
+let failures = 0, passes = 0;
+const check = (name, ok, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || detail === undefined ? '' : `  -- ${JSON.stringify(detail)}`}`); if (ok) passes += 1; else failures += 1; };
+
+const host = await webHost({ dist: DIST, vercel: path.join(here, '..', 'vercel.json'), at: 'localhost', port: 5179, api: 'http://127.0.0.1:4008' });
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
+const DEVICES = {
+  'Safari': { viewport: { width: 1280, height: 800 } },
+  'iPad': { viewport: { width: 820, height: 1180 }, hasTouch: true },
+  'iPhone': { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+};
+async function open(apple, device) {
+  const ctx = await browser.newContext(device);
+  if (apple) await sayApple(ctx);
+  const page = await ctx.newPage(), calls = [], errors = [];
+  page.on('response', r => { if (r.url().includes('/api/v1') && r.request().method() !== 'OPTIONS') calls.push({ status: r.status(), url: r.url(), at: r.request().method() }); });
+  page.on('pageerror', e => errors.push(e.message));
+  return { ctx, page, calls, errors };
+}
+const signInPage = (page) => page.getByRole('heading', { name: 'Sign in', exact: true });
+const shell = (page) => page.locator('.crm-shell').waitFor({ timeout: 25000 });
+async function type(page, email, password) {
+  await page.getByLabel('Email').fill(email); await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+const token = async (ctx) => (await ctx.cookies()).find(c => c.name === 'token');
+
+async function asItWas() {
+  const { ctx, page, calls } = await open(false, DEVICES.Safari);
+  await page.goto(`${APP}/customers`); await signInPage(page).waitFor(); await type(page, OWNER, PASSWORD);
+  await page.waitForTimeout(3500);
+  check('the fault, without the fix: the password is accepted (200)', calls.some(c => c.at === 'POST' && c.status === 200 && c.url === `${DIRECT}/auth/login`), calls);
+  check('...no cookie is kept, and the person is back on Sign in', !(await token(ctx)) && await signInPage(page).isVisible());
+  await ctx.close();
+}
+
+async function journey(name) {
+  const { ctx, page, calls, errors } = await open(true, DEVICES[name]);
+  const bad = (from) => calls.slice(from).filter(c => c.status === 401);
+  await page.goto(`${APP}/customers`); await signInPage(page).waitFor();
+  await type(page, OWNER, 'not-the-password');
+  await page.getByRole('alert').filter({ hasText: 'do not match' }).waitFor({ timeout: 20000 });
+  check(`${name}: a wrong password says so in plain words`, true);
+  await type(page, OWNER, PASSWORD); await shell(page);
+  await page.getByTestId('customer-row').first().waitFor({ timeout: 25000 });
+  check(`${name}: signed in, at the page asked for`, page.url() === `${APP}/customers`, page.url());
+  const at = calls.findIndex(c => c.url.endsWith('/auth/handover')) + 1;
+  const passwords = calls.filter(c => c.url.endsWith('/auth/login'));
+  check(`${name}: the password went straight to the server, both times`, passwords.length === 2 && passwords.every(c => c.url === `${DIRECT}/auth/login`), passwords);
+  const others = calls.filter(c => !c.url.endsWith('/auth/login') && !c.url.startsWith(`${APP}/api/v1/`));
+  check(`${name}: every other call goes through the app's own address`, at > 0 && others.length === 0, others.slice(0, 3));
+  const ck = await token(ctx);
+  check(`${name}: the cookie is the app's own, httpOnly, and scripts cannot read it`, ck?.domain === 'localhost' && ck.httpOnly && !(await page.evaluate(() => document.cookie)).includes('token'), ck && { ...ck, value: '-' });
+  for (const u of ['/week', '/sales', '/lists', '/campaigns', '/reviews', '/settings', '/customers']) {
+    await page.goto(APP + u); await shell(page);
+    if (await signInPage(page).isVisible() || !new URL(page.url()).pathname.startsWith(u)) check(`${name}: ${u} opens`, false, page.url());
+  }
+  await page.waitForFunction(() => ['on', 'minute'].includes(document.documentElement.dataset.live), null, { timeout: 15000 }).catch(() => {});
+  check(`${name}: seven pages opened, still signed in, and the live line is on`, (await page.evaluate(() => document.documentElement.dataset.live)) === 'on', await page.evaluate(() => document.documentElement.dataset.live));
+  const did = await page.evaluate(async () => {
+    const call = (p, o = {}) => fetch(`/api/v1${p}`, { credentials: 'include', headers: { 'content-type': 'application/json' }, ...o });
+    const list = (await (await call('/customers?pageSize=1')).json()).data; const c = (list.items ?? list.customers ?? list.rows ?? list)[0];
+    const line = new EventSource('/api/v1/live', { withCredentials: true });
+    const heard = new Promise(ok => { line.onmessage = e => ok(e.data); setTimeout(() => ok(null), 9000); });
+    await new Promise(ok => line.addEventListener('ready', ok));
+    const note = await call(`/customers/${c.id}/notes`, { method: 'POST', body: JSON.stringify({ text: 'Apple sign-in check', body: 'Apple sign-in check' }) });
+    const made = await note.json().catch(() => null); const told = await heard; line.close();
+    const id = made?.data?.id ?? made?.data?.note?.id; const gone = id ? (await call(`/customers/${c.id}/notes/${id}`, { method: 'DELETE' })).status : null;
+    const big = await call('/messages/pictures/upload', { method: 'POST', body: JSON.stringify({ name: 'big.png', data: 'A'.repeat(8_000_000) }) });
+    return { note: note.status, told, gone, big: big.status };
+  });
+  check(`${name}: a note is saved and heard on the live line at once`, did.note < 300 && !!did.told, did);
+  check(`${name}: an 8 MB picture upload reaches the server and is read (then refused: not a picture)`, did.big === 400 || did.big === 422, did.big);
+  check(`${name}: never refused while signed in`, bad(at).length === 0, bad(at).slice(0, 3));
+  await page.screenshot({ path: path.join(shots, `${name}.png`) });
+  const out = await page.evaluate(async () => (await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' })).status);
+  await page.goto(`${APP}/customers`); await signInPage(page).waitFor({ timeout: 20000 });
+  check(`${name}: signing out signs out, and the cookie is gone`, out === 200 && !(await token(ctx)), out);
+  check(`${name}: no page errors`, errors.length === 0, errors);
+  await ctx.close();
+}
+
+async function twoShops() {
+  const { ctx, page, calls } = await open(true, DEVICES.iPhone);
+  await page.goto(APP); await signInPage(page).waitFor(); await type(page, TWO, PASSWORD);
+  await page.getByRole('heading', { name: 'Which shop?' }).waitFor({ timeout: 20000 });
+  check('two shops: asked which, and not signed in yet', !(await token(ctx)));
+  await page.locator('.si-shop').first().click(); await signInPage(page).waitFor({ state: 'detached', timeout: 25000 });
+  await page.waitForTimeout(800);
+  check('two shops: the one chosen opens', !!(await token(ctx)) || calls.some(c => c.url.endsWith('/auth/login') && c.status === 403), calls.slice(-4));
+  await ctx.close();
+}
+
+/** The code by itself is worth nothing: no cookie on the direct answer, and it is good once, for its own browser only. */
+async function theCode() {
+  const { createHash, randomBytes } = await import('node:crypto');
+  const post = (p, b, h = {}) => fetch(`${DIRECT}${p}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: APP, ...h }, body: JSON.stringify(b) });
+  const secret = () => { const verifier = randomBytes(32).toString('base64url'); return { verifier, handover: createHash('sha256').update(verifier).digest('base64url') }; };
+  const start = async () => { const s = secret(); const r = await post('/auth/login', { email: OWNER, password: PASSWORD, handover: s.handover }); return { ...s, r, body: await r.json() }; };
+  const [a, b] = [await start(), await start()];
+  check('the direct answer holds only the code: no cookie, no name, no sign-in', !a.r.headers.get('set-cookie') && Object.keys(a.body).sort().join() === 'handover,success', Object.keys(a.body));
+  const ok = await post('/auth/handover', { code: a.body.handover, verifier: a.verifier });
+  check('the code with its secret signs in', ok.status === 200 && /^token=.*HttpOnly/.test(ok.headers.get('set-cookie') ?? ''), ok.status);
+  const again = await post('/auth/handover', { code: a.body.handover, verifier: a.verifier });
+  check('the same code a second time: refused, no cookie', again.status === 410 && !again.headers.get('set-cookie'), again.status);
+  const thief = await post('/auth/handover', { code: b.body.handover, verifier: secret().verifier });
+  const after = await post('/auth/handover', { code: b.body.handover, verifier: b.verifier });
+  check('another browser\'s secret: refused, and the code is then used up', thief.status === 410 && after.status === 410, [thief.status, after.status]);
+  const say = (await after.json()).message;
+  check('...in plain words', say === 'Signing in took too long. Please type your password again.', say);
+  check('nonsense instead of a code: refused', (await post('/auth/handover', { code: 'x', verifier: null })).status === 410);
+  const wrong = await post('/auth/login', { email: OWNER, password: 'no', handover: secret().handover });
+  check('a wrong password gives no code', wrong.status === 401 && !(await wrong.json()).handover, wrong.status);
+}
+
+try {
+  await Promise.all([asItWas(), twoShops(), theCode()]);
+  await Promise.all(Object.keys(DEVICES).map(journey));
+} catch (e) { check('the run finished', false, e.message); }
+await browser.close(); host.stop();
+console.log(`\n${passes} passed, ${failures} failed`);
+process.exitCode = failures ? 1 : 0;

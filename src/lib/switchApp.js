@@ -1,4 +1,5 @@
 import { INVENTORY_URL } from './config';
+import { newSecret, sha256 } from './secret';
 import { showSplash } from './splash';
 
 /**
@@ -36,8 +37,6 @@ export function isPhone() {
 
 const KEEP = 'scaleezy:opening';
 export const SECRET = /^[A-Za-z0-9_-]{43}$/;
-const sha256 = async (text) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
-const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** Who is asking, so a shared counter never lands on somebody else's sign-in. Not a secret, and proves nothing by itself. */
 export async function whoIs(user) {
@@ -63,8 +62,7 @@ export async function openInventory(user) {
 
 /** CRM's /open: make the secret and go to ask Inventory, where the person is signed in. */
 export async function askForCrm(next, again = false) {
-  const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
-  const challenge = b64url(await sha256(verifier));
+  const { verifier, challenge } = await newSecret();
   sessionStorage.setItem(KEEP, JSON.stringify({ verifier, next: ownPath(next), again }));
   window.location.replace(`${INVENTORY_APP}/connect?app=crm&c=${challenge}`);
 }

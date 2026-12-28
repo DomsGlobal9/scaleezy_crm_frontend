@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Loader2, Store, ArrowLeft } from 'lucide-react';
-import { api } from '../lib/api';
+import { signInWith } from '../lib/signIn';
 import Arrived from '../components/Arrived';
 import { useAuth } from '../context/AuthContext';
 import CrmLogo from '../components/CrmLogo';
@@ -33,7 +33,7 @@ export default function SignIn() {
     setBusy(true);
     setError('');
     try {
-      const res = await api.post('/auth/login', { email: email.trim(), password, ...(clientId ? { clientId } : {}) });
+      const res = await signInWith({ email: email.trim(), password, ...(clientId ? { clientId } : {}) });
       if (res?.requiresWorkspaceSelection) {
         setShops(res.workspaces ?? []);
         return;
