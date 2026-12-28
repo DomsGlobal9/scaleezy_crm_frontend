@@ -190,10 +190,34 @@ async function main() {
       check('"Bring too": 2 now', (await page.getByTestId('sv-also').count()) === 0);
       await page.getByTestId('sv-to-how').click();
       check('How did they go: "Loved it" and "Tried on" beside the pieces', /Loved it/.test(await page.getByTestId('sv-how').innerText()) && /Tried on/.test(await page.getByTestId('sv-how').innerText()));
+      // A slow shop phone: every answer takes 1.5 seconds to save.
+      let fail = false, order = [];
+      await page.route(`**/sales/visits/${visit}/**`, async (route) => {
+        const m = route.request().method();
+        if (m === 'GET') return route.continue();
+        order.push(m === 'PATCH' ? route.request().postDataJSON().outcome ?? 'reason' : route.request().url().split('/').pop());
+        await new Promise(ok => setTimeout(ok, 1500));
+        return fail ? route.fulfill({ status: 500, json: { success: false, message: 'That could not be saved just now.' } }) : route.continue();
+      });
+      const on = (id, n) => page.getByTestId(id).nth(n).getAttribute('aria-checked');
+      const shown = async () => { await page.waitForTimeout(120); return [await on('sv-bought', 0), await on('sv-not_tried', 1), await on('sv-not_for_her', 1)].join(); };
+      fail = true;
+      await page.getByTestId('sv-not_tried').nth(1).click();
+      const early = await shown();
+      check('an answer that cannot be saved: shown, then put back and said', early === 'false,true,false' && await page.getByText('That could not be saved just now.').waitFor({ timeout: 9000 }).then(() => true).catch(() => false) && (await shown()) === 'false,false,false', early);
+      fail = false; order = [];
       await page.getByTestId('sv-bought').first().click();
-      await page.waitForFunction(() => document.querySelector('[data-testid="sv-bought"][aria-checked="true"]'), null, { timeout: 25000 });
+      const one = await shown();
+      check('slow to save: Bought looks pressed at once', one === 'true,false,false', one);
+      await page.getByTestId('sv-not_for_her').nth(1).click();
+      const seen = [await shown()];
+      for (let i = 0; i < 16; i++) { await page.waitForTimeout(200); seen.push([await on('sv-bought', 0), await on('sv-not_tried', 1), await on('sv-not_for_her', 1)].join()); }
+      check('...a second answer meanwhile: both stay, no flicker while they save', seen.every(x => x === 'true,false,true'), [...new Set(seen)]);
+      await page.getByTestId('sv-not_tried').nth(1).click();
       await page.getByTestId('sv-finish').click();
       await page.waitForURL(/\/sales$/, { timeout: 25000 });
+      check('Finish straight after a tap waits its turn, and all is saved', order.join() === 'bought,not_for_her,not_tried,finish' && sql(`select string_agg(outcome, ',' order by outcome) from crm.sales_visit_items where visit_id = '${visit}' and picked`) === 'bought,not_tried', order);
+      await page.unroute(`**/sales/visits/${visit}/**`);
       const line = sql(`select title from crm.timeline_events where ref = 'visit:${visit}'`);
       check('their timeline: saw 2 on their photo, loved 1', /saw 2 on their photo, loved 1/.test(line), line);
       check('nothing of the visit is left on this device', await page.evaluate((id) => localStorage.getItem(`crm_visit_picks:${id}`) === null, visit));
@@ -229,6 +253,8 @@ async function main() {
       check('a piece with no photo says so', /No photo yet/.test(await page.getByTestId('sv-card').innerText()));
       await page.getByTestId('sv-like').click(); await page.waitForTimeout(350);
       check('...liked: it can be brought, and Try on is not offered for it', (await page.getByTestId('sv-try').count()) === 0 && (await page.getByTestId('sv-picked').innerText()) === 'Done, bring 1');
+      await page.getByTestId('sv-picked').click(); await page.getByTestId('sv-bring').waitFor({ timeout: 25000 });
+      check('...and the salesperson reads why, on their own step', /has no photo, so it cannot be tried on their phone/.test(await page.getByTestId('sv-no-photo').innerText().catch(() => '')));
       await page.unroute(`**/sales/visits/${other}/pieces*`);
 
       // More than 10.
@@ -250,7 +276,7 @@ async function main() {
       await page.getByTestId('sv-like').click(); await page.waitForTimeout(350);
       check('no Try-On: Back and "Done, bring 1", as before', (await page.locator('.sv-her-foot button').allInnerTexts()).join('|') === 'Back|Done, bring 1', await page.locator('.sv-her-foot button').allInnerTexts());
       await page.getByTestId('sv-picked').click(); await page.getByTestId('sv-bring').waitFor({ timeout: 25000 });
-      check('...four steps, no word of trying on', (await page.locator('.sv-step').count()) === 4 && !/Try/.test(await page.locator('.sv-steps').innerText()));
+      check('...four steps, no word of trying on or of photos', (await page.getByTestId('sv-no-photo').count()) === 0 && (await page.locator('.sv-step').count()) === 4 && !/Try/.test(await page.locator('.sv-steps').innerText()));
       await page.unroute(`**/sales/visits/${plain}/try-on`);
       const used = "This month's try-ons are used up.";
       await page.route(`**/sales/visits/${plain}/try-on`, r => r.fulfill({ json: { success: true, data: { available: false, message: used, max: 10 } } }));

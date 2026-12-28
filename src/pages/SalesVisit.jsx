@@ -105,7 +105,7 @@ export default function SalesVisit() {
       {now === 'ask' && ask !== null && !noStore && <Ask ask={ask} setAsk={setAsk} pieces={pieces} onShow={() => setStep('show')} note={tryOn.data?.message} />}
       {now === 'show' && kept.picks && <ShowThem v={v} pieces={pieces} kept={kept} tryOn={tryOn.data} onBack={() => setStep('ask')} onBring={() => setStep('bring')} onTry={() => { setFresh(true); setStep('try'); }} />}
       {now === 'try' && <TryOnRoom v={v} max={tryOn.data?.max} fresh={fresh} onOpened={() => setFresh(false)} onMore={() => { setFresh(false); setStep('show'); }} onBring={(visitNow) => { setFresh(false); kept.saved(visitNow.items); setStep('bring'); }} />}
-      {now === 'bring' && <Bring v={v} onAdd={() => setStep('ask')} onNext={() => setStep('how')} onPicks={kept.saved} />}
+      {now === 'bring' && <Bring v={v} tryOn={!!tryOn.data?.available} onAdd={() => setStep('ask')} onNext={() => setStep('how')} onPicks={kept.saved} />}
       {now === 'how' && <How v={v} onFinish={done} finishing={finish.isPending} />}
     </main>
   );
@@ -179,7 +179,7 @@ function PieceWords({ i, more }) {
 }
 
 /** Bring these: photo, name and the number on its price tag; tick each as you bring it. */
-function Bring({ v, onAdd, onNext, onPicks }) {
+function Bring({ v, tryOn, onAdd, onNext, onPicks }) {
   const setItem = useSetItem(v.id);
   const setPicks = useSetPicks(v.id);
   // What they tried on since the QR was put away: looked at once, when this step opens.
@@ -188,7 +188,9 @@ function Bring({ v, onAdd, onNext, onPicks }) {
   const also = v.items.filter(i => !i.picked && (i.triedOn || i.loved));
   const picked = v.items.filter(i => i.picked);
   const all = picked.length > 0 && picked.every(i => i.brought);
-  const tick = (i) => setItem.mutate({ itemId: i.id, brought: !i.brought }, { onError: (e) => toast.error(e?.message || 'Could not save that.') });
+  // Why "Try on" was missing or had fewer: said here, on the salesperson's screen, never on the customer's.
+  const bare = tryOn ? picked.filter(i => !i.photo) : [];
+  const tick = (i) => setItem.mutate({ itemId: i.id, brought: !i.brought });
   const bringToo = async (i) => {
     try { onPicks((await setPicks.mutateAsync([...picked.map(x => x.variantId), i.variantId])).items); }
     catch (e) { toast.error(e?.message || 'Could not save that.'); }
@@ -197,6 +199,7 @@ function Bring({ v, onAdd, onNext, onPicks }) {
     <section className="crm-card sv-bring" data-testid="sv-bring">
       <h2>Bring {picked.length} for {v.customer?.firstName ?? 'them'}</h2>
       <p className="crm-muted sd-small">Find each by its photo and the number on its price tag.</p>
+      {bare.length > 0 && <p className="crm-muted sd-small" data-testid="sv-no-photo">{bare.length === 1 ? `${bare[0].title} has no photo, so it cannot be tried on their phone. Add one in Inventory.` : `${bare.length} of these have no photo, so they cannot be tried on their phone. Add photos in Inventory.`}</p>}
       <ul className="sv-list">
         {picked.map(i => (
           <li key={i.id} className={i.brought ? 'done' : ''}>
@@ -230,7 +233,7 @@ function How({ v, onFinish, finishing }) {
   const setItem = useSetItem(v.id);
   const [follow, setFollow] = useState(null);
   const picked = v.items.filter(i => i.picked);
-  const put = (i, body) => setItem.mutate({ itemId: i.id, ...body }, { onError: (e) => toast.error(e?.message || 'Could not save that.') });
+  const put = (i, body) => setItem.mutate({ itemId: i.id, ...body });
   const bought = picked.filter(i => i.outcome === 'bought');
   return (
     <section className="crm-card sv-how" data-testid="sv-how">
