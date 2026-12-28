@@ -1,5 +1,5 @@
 /**
- * Switch app on Safari and iPhones (28 Dec), with BOTH real apps. Each page is on another site than its server, so each
+ * Switch app on Safari, iPhones and in private windows (28 Dec), with BOTH real apps. Each page is on another site than its server, so each
  * server's cookie is dropped unless the app goes through its own address: CRM's page on 127.0.0.1:5178 with its server on
  * localhost:4008 (FRONTEND_URL=http://127.0.0.1:5178), Inventory's page on localhost:5186 with its server on 127.0.0.1:4016.
  * Build each with the other's page: VITE_INVENTORY_URL=http://localhost:5186, VITE_CRM_APP_URL=http://127.0.0.1:5178.
@@ -27,8 +27,8 @@ const PC = { viewport: { width: 1366, height: 768 } };
 const inside = (page, app) => page.waitForURL(u => u.origin === app && !/^\/(open|connect|login)/.test(u.pathname), { timeout: 30000 });
 const has = async (ctx, url) => (await ctx.cookies(url)).some(c => c.name === 'token');
 
-async function go(name, device) {
-  const ctx = await browser.newContext(device); await sayApple(ctx);
+async function go(name, device, apple = true) {
+  const ctx = await browser.newContext(device); if (apple) await sayApple(ctx);
   const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   try {
     await page.goto(`${CRM}/customers`);
@@ -52,7 +52,7 @@ async function go(name, device) {
   } catch (e) { check(`${name}: finished`, false, [page.url(), e.message.slice(0, 300)]); }
   await ctx.close();
 }
-await Promise.all([go('iPhone', PHONE), go('Safari', PC)]);
+await Promise.all([go('iPhone', PHONE), go('Safari', PC), go('private window', PC, false)]);
 await browser.close(); hosts.forEach(h => h.stop());
 console.log(`\n${passes} passed, ${failures} failed`);
 process.exitCode = failures ? 1 : 0;

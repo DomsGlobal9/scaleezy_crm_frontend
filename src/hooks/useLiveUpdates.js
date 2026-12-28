@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { API_BASE_URL } from '../lib/config';
+import { apiBase } from '../lib/config';
 
 /**
  * Instant updates (12 Nov 2026, as Inventory's): one line per signed-in tab to GET /api/v1/live, which says only
@@ -82,7 +82,7 @@ export function useLiveUpdates(enabled = true) {
 
     const connect = () => {
       if (closed) return;
-      source = new window.EventSource(`${API_BASE_URL}/live`, { withCredentials: true });
+      source = new window.EventSource(`${apiBase()}/live`, { withCredentials: true });
       // Seen by the screen tests: whether this tab is live, or on the minute refresh.
       document.documentElement.dataset.live = 'opening';
       source.addEventListener('ready', (event) => {

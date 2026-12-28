@@ -1,9 +1,10 @@
 /**
- * Signing in where the browser refuses another site's cookies: Safari, and every browser on an iPhone or iPad (28 Dec).
+ * Signing in where the browser refuses another site's cookies: Safari, every browser on an iPhone or iPad, private windows
+ * and Brave (28 Dec).
  *
  * As on live, the page and the server are on two sites: this serves a build on localhost:5179 the way the website's host
  * does (vercel.json, in its order), and the server is 127.0.0.1:4008, whose cookie the browser then drops. A browser that
- * says it is Apple's must take the way through the app's own address; one that does not shows the fault as it was.
+ * says it is Apple's must take the way through the app's own address; any other is found out just before signing in.
  *
  *   VITE_API_URL=http://127.0.0.1:4008/api/v1 npx vite build --outDir <folder>
  *   npm run verify:apple-signin-ui -- <folder>       (CRM on 4008, local Inventory on 4016)
@@ -48,12 +49,35 @@ async function type(page, email, password) {
 }
 const token = async (ctx) => (await ctx.cookies()).find(c => c.name === 'token');
 
-async function asItWas() {
+/** A browser nobody knows by name that drops the cookie (a private window): found out just before signing in, and remembered. */
+async function privateWindow() {
+  const { ctx, page, calls, errors } = await open(false, DEVICES.Safari);
+  await page.goto(`${APP}/customers`); await signInPage(page).waitFor();
+  check('private window: starts the direct way, with no questions before signing in', calls.every(c => c.url === `${DIRECT}/auth/session`), calls);
+  await type(page, OWNER, PASSWORD); await shell(page); await page.getByTestId('customer-row').first().waitFor({ timeout: 25000 });
+  const seen = calls.filter(c => c.url.includes('/auth/')).map(c => c.url.replace(DIRECT, 'direct').replace(`${APP}/api/v1`, 'own')).slice(1);
+  check('private window: asked, then signed in through the own address, the password still direct', seen.slice(0, 6).join() === ['direct/auth/cookie-check', 'direct/auth/cookie-check', 'own/auth/cookie-check', 'own/auth/cookie-check', 'direct/auth/login', 'own/auth/handover'].join(), seen);
+  const from = calls.length; await page.reload(); await page.getByTestId('customer-row').first().waitFor({ timeout: 25000 });
+  await page.waitForFunction(() => document.documentElement.dataset.live === 'on', null, { timeout: 15000 }).catch(() => {});
+  const later = calls.slice(from);
+  check('private window: remembered after a reload, live line and all, and not asked again', later.length > 2 && later.every(c => c.url.startsWith(`${APP}/api/v1/`) && !c.url.includes('cookie-check')) && await page.evaluate(() => document.documentElement.dataset.live) === 'on', later.slice(0, 4));
+  check('private window: no page errors', errors.length === 0, errors);
+  await ctx.close();
+}
+async function brave() {
+  const { ctx, page, calls } = await open(false, DEVICES.iPhone);
+  await ctx.addInitScript(() => Object.defineProperty(navigator, 'brave', { value: {} }));
+  await page.goto(`${APP}/customers`); await signInPage(page).waitFor(); await type(page, OWNER, PASSWORD); await page.getByTestId('customer-row').first().waitFor({ timeout: 25000 });
+  check('Brave: the own address from the start, no questions', !calls.some(c => c.url.includes('cookie-check')) && calls.every(c => c.url.startsWith(APP) || c.url.endsWith('/auth/login')), calls.slice(0, 4));
+  await ctx.close();
+}
+/** The question answered "kept", or not at all: the way does not change, and the old fault shows what it was for. */
+async function stays(name, answer) {
   const { ctx, page, calls } = await open(false, DEVICES.Safari);
-  await page.goto(`${APP}/customers`); await signInPage(page).waitFor(); await type(page, OWNER, PASSWORD);
-  await page.waitForTimeout(3500);
-  check('the fault, without the fix: the password is accepted (200)', calls.some(c => c.at === 'POST' && c.status === 200 && c.url === `${DIRECT}/auth/login`), calls);
-  check('...no cookie is kept, and the person is back on Sign in', !(await token(ctx)) && await signInPage(page).isVisible());
+  await page.route('**/auth/cookie-check', r => r.fulfill({ ...answer, headers: { 'access-control-allow-origin': APP, 'access-control-allow-credentials': 'true' }, contentType: 'application/json' }));
+  await page.goto(`${APP}/customers`); await signInPage(page).waitFor(); await type(page, OWNER, PASSWORD); await page.waitForTimeout(3000);
+  check(`${name}: stays on the direct address`, calls.every(c => c.url.startsWith(DIRECT)) && calls.some(c => c.url.endsWith('/auth/login') && c.status === 200), calls.slice(-3));
+  check(`${name}: (this browser drops the cookie, so the old fault shows: back on Sign in)`, !(await token(ctx)) && await signInPage(page).isVisible());
   await ctx.close();
 }
 
@@ -137,7 +161,7 @@ async function theCode() {
 }
 
 try {
-  await Promise.all([asItWas(), twoShops(), theCode()]);
+  await Promise.all([privateWindow(), brave(), stays('cookie kept', { status: 200, body: '{"success":true,"kept":true}' }), stays('an older server', { status: 404, body: '{}' }), twoShops(), theCode()]);
   await Promise.all(Object.keys(DEVICES).map(journey));
 } catch (e) { check('the run finished', false, e.message); }
 await browser.close(); host.stop();

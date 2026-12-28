@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE_URL } from './config';
+import { apiBase } from './config';
 import { callBegan, callEnded } from './splash';
 
 /**
@@ -8,14 +8,13 @@ import { callBegan, callEnded } from './splash';
  * can read -- never an axios sentence, never anything shaped like an engine error.
  */
 const api = axios.create({
-  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true, // the httpOnly cookie Inventory set
   timeout: 90000
 });
 
 // Counted, so the screen between the apps lifts from a finished page (lib/splash.js).
-api.interceptors.request.use((config) => { callBegan(); return config; });
+api.interceptors.request.use((config) => { callBegan(); config.baseURL = apiBase(); return config; });
 api.interceptors.response.use(
   (response) => { callEnded(); return response.data; },
   (error) => {

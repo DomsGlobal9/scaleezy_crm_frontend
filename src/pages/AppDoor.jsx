@@ -6,6 +6,7 @@ import CrmLogo from '../components/CrmLogo';
 import SignIn from './SignIn';
 import { askForCrm, INVENTORY_APP, joinedInventory, keptSecret, ownPath, SECRET, whoIs } from '../lib/switchApp';
 import { hideSplash, keepSplash, showSplash } from '../lib/splash';
+import { settleRoad } from '../lib/road';
 
 /**
  * The two pages between the apps (23 Dec; lib/switchApp.js says how it works). Nobody stops here: the moving screen
@@ -32,7 +33,7 @@ const LATER = 'CRM could not be opened just now. Please try again.';
 // A ticket works once: React's double run in development, or a quick reload, must not spend it twice.
 const opening = new Map();
 const openWith = (ticket, verifier) => {
-  if (!opening.has(ticket)) opening.set(ticket, api.post('/auth/open', { ticket, verifier }));
+  if (!opening.has(ticket)) opening.set(ticket, settleRoad().then(() => api.post('/auth/open', { ticket, verifier })));
   return opening.get(ticket);
 };
 
