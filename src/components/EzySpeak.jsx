@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import EzySays from './EzySays';
 import { LANGUAGES } from '../hooks/useSpeak';
+import { numbersIn } from '../lib/numbersIn';
 
 /** What each trouble says, and whether saying it again can help. */
 const SAYS = {
@@ -15,7 +16,7 @@ const BARS = [5, 1, 7, 3, 9, 4, 8, 2, 6, 3, 8, 1, 7, 4, 9, 2];
 
 /** Speaking a search, under the search box (approved drawing, 28 Dec): Ezy asks, listens, writes it down, and waits for a yes. */
 export default function EzySpeak({ speak, onFind }) {
-  const { at, lang, words, trouble, changes, wave, choose, again, stop, close, putBack } = speak;
+  const { at, lang, words, trouble, changes, also, wave, choose, again, stop, close, putBack, spelt } = speak;
   const main = useRef(null);
   // The next thing to press has the focus, so Enter works and a screen reader is there. Not the words: a phone would open its keyboard over them.
   useEffect(() => {
@@ -54,6 +55,7 @@ export default function EzySpeak({ speak, onFind }) {
     <div className="ez-acts"><button ref={main} type="button" className="btn-primary cp-btn" onClick={stop} data-testid="speak-stop">Stop</button>{cancel}</div>
   </>);
   if (at === 'write') return says('write', 'Writing down what you said…', <div className="ez-acts">{cancel}</div>);
+  const numbers = at === 'check' && speak.asks ? numbersIn(words) : [];
   if (at === 'check') return says('ready', <><b>Is this what you said?</b> Change any word in the box above.</>, <>
     {changes.map((c, i) => (
       <div key={`${c.heard}:${i}`} className="es-fix" data-testid="speak-fix">
@@ -61,6 +63,18 @@ export default function EzySpeak({ speak, onFind }) {
         <button type="button" onClick={() => putBack(c)} aria-label={`Put back ${c.heard}`}>Put back</button>
       </div>
     ))}
+    {numbers.length > 0 && (
+      <p className="es-numbers" data-testid="speak-numbers">
+        {numbers.map(n => <span key={n.says}>{n.kind === 'time' ? 'Time' : 'Amount'}: <b>{n.says}</b></span>)}
+        {numbers.some(n => n.odd) && <span className="es-odd">{numbers.find(n => n.odd).kind === 'time' ? 'That is a long time. Is it right?' : 'That is a small amount. Is it right?'}</span>}
+      </p>
+    )}
+    {also.length > 0 && (
+      <div className="es-fix" data-testid="speak-also">
+        <span>Some customers spell it another way.</span>
+        {also.map(n => <button key={n} type="button" onClick={() => spelt(n)}>Use {n}</button>)}
+      </div>
+    )}
     <div className="ez-acts">
       <button ref={main} type="button" className="btn-primary cp-btn" disabled={words.trim().length < 2} onClick={onFind} data-testid="speak-find">Find customers</button>
       <button type="button" className="btn-secondary cp-btn" onClick={again} data-testid="speak-again">Say it again</button>

@@ -16,7 +16,7 @@ const TROUBLE = {
   NotAllowedError: 'blocked', SecurityError: 'blocked', NotFoundError: 'none', OverconstrainedError: 'none', NotReadableError: 'taken', AbortError: 'taken'
 };
 
-export function useSpeak(who) {
+export function useSpeak(who, allowed) {
   const [at, setAt] = useState(null);
   const [lang, setLang] = useState(() => kept(who));
   const [words, setWords] = useState('');
@@ -35,6 +35,9 @@ export function useSpeak(who) {
     return () => { document.removeEventListener('visibilitychange', hidden); letGo(); };
   }, [close, letGo]);
 
+  // The owner switched it off meanwhile: nobody listens on behind a box that is gone.
+  useEffect(() => { if (!allowed) close(); }, [allowed, close]);
+
   const fail = (kind, message) => { setTrouble({ kind, message }); setAt('trouble'); };
 
   const listen = async (l) => {
@@ -45,6 +48,8 @@ export function useSpeak(who) {
     try { it = await record({ gone, onLevel: (v) => bars.current?.style.setProperty('--loud', v.toFixed(3)) }); }
     catch (e) { if (!gone()) fail(TROUBLE[e?.name] ?? 'taken'); return; }
     if (!it || gone()) { it?.cancel(); return; }
+    // Allowed only after they had gone to another app: not started behind their back.
+    if (document.hidden) { it.cancel(); close(); return; }
     mic.current = it; setAt('hear');
     const recording = await it.done;
     if (gone()) return;
@@ -61,7 +66,7 @@ export function useSpeak(who) {
   };
 
   return {
-    at, lang, words, setWords, trouble, wave, able: canRecord(), changes: heard?.changes ?? [], asks: !!heard?.asks,
+    at, lang, words, setWords, trouble, edited: !!heard && words !== heard.text, wave, able: canRecord(), changes: heard?.changes ?? [], also: heard?.also ?? [], asks: !!heard?.asks,
     /** The microphone in the box: starts, or stops and writes down what was said. */
     press: () => { if (at === 'hear') mic.current?.stop(); else if (at === 'asking' || at === 'write') close(); else if (lang) listen(lang); else { letGo(); setAt('lang'); } },
     choose: (l) => {
@@ -71,6 +76,8 @@ export function useSpeak(who) {
       if (at !== 'hear') listen(l);
     },
     again: () => listen(lang), stop: () => mic.current?.stop(), close,
-    putBack: (c) => { setWords(w => w.replace(c.written, c.heard)); setHeard(h => ({ ...h, changes: h.changes.filter(x => x !== c) })); }
+    /** Laxmi for Lakshmi: the same name, as other customers write it. The one that stood there is offered in its place. */
+    spelt: (n) => { setWords(n); setHeard(h => ({ ...h, text: n, changes: h.changes.map(c => ({ ...c, written: n })), also: h.also.map(x => (x === n ? h.text : x)) })); },
+    putBack: (c) => { setWords(w => w.replace(c.written, () => c.heard)); setHeard(h => ({ ...h, text: h.text.replace(c.written, () => c.heard), changes: h.changes.filter(x => x !== c), also: [] })); }
   };
 }

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Loader2, Store, ArrowLeft } from 'lucide-react';
+import { askAgain, settleRoad } from '../lib/road';
 import { signInWith } from '../lib/signIn';
 import Arrived from '../components/Arrived';
 import { useAuth } from '../context/AuthContext';
@@ -29,7 +30,11 @@ export default function SignIn() {
   const [error, setError] = useState('');
   const [shops, setShops] = useState(null);
 
+  // Pressed twice before the button could grey out: the password is sent once.
+  const sending = useRef(false);
   const signIn = async (clientId) => {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError('');
     try {
@@ -39,12 +44,14 @@ export default function SignIn() {
         return;
       }
       setPassword('');
-      await signedIn();
+      // The password was right, and the very next question is answered "nobody": this browser threw the sign-in away.
+      if (await signedIn() === 'out') { askAgain(); setError('Your password is right, but this browser did not keep your sign-in. Allow cookies for this page in the browser’s settings, or open CRM in another browser.'); }
     } catch (e) {
       const said = e?.message || 'Signing in is not possible just now. Please try again in a moment.';
       // A wrong email or password: say what to do next, since there is no reset by email.
       setError(e?.statusCode === 401 ? `${said} Check them, or ask your shop owner to set a new password.` : said);
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   };
@@ -89,7 +96,7 @@ export default function SignIn() {
               <label className="sn-label" htmlFor="si-password">Password</label>
               <div className="sn-password">
                 <input id="si-password" className="input-field sn-input" type={showPassword ? 'text' : 'password'} autoComplete="current-password"
-                  value={password} onChange={(e) => setPassword(e.target.value)} />
+                  value={password} onChange={(e) => setPassword(e.target.value)} onFocus={settleRoad} />
                 <button type="button" className="sn-show" aria-pressed={showPassword} aria-controls="si-password" onClick={() => setShowPassword(v => !v)}>
                   {showPassword ? 'Hide' : 'Show'}
                 </button>

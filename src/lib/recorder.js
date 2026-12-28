@@ -2,7 +2,7 @@
  * One short recording from the microphone (Speak to Ezy, 28 Dec). It stops by itself when the person goes quiet, and at
  * 15 seconds. The microphone is let go the moment it stops, whatever happened, so no phone keeps showing that it is on.
  */
-const LONGEST = 15_000, QUIET = 1_800, NOTHING_YET = 6_000;
+const LONGEST = 15_000, QUIET = 1_400, NOTHING_YET = 8_000;
 const KINDS = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
 
 export const canRecord = () => typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window.MediaRecorder === 'function';
@@ -51,8 +51,8 @@ export async function record({ onLevel, gone }) {
       // How loud the shop itself is, learnt as it goes: quick to go down, slow to go up.
       room = room === null ? loud : loud < room ? room * 0.7 + loud * 0.3 : room * 0.995 + loud * 0.005;
       if (loud > Math.max(0.012, room * 2.2)) { spoke += 1; last = now; }
-      // Three short looks are a word; one is a knock.
-      if (spoke >= 3 ? now - last >= QUIET : now - began >= NOTHING_YET) stop();
+      // Three short looks are a word; one is a knock. Somebody who thought first and is just starting is not cut off.
+      if (now - last >= QUIET && (spoke >= 3 || now - began >= NOTHING_YET)) stop();
       return undefined;
     }, 60);
     return { done, stop, cancel: () => { cancelled = true; stop(); } };

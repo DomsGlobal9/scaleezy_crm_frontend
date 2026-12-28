@@ -29,16 +29,17 @@ export function AuthProvider({ children }) {
       if (res?.authenticated && res.user) {
         setUser({ ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, inventory: res.client?.inventory !== false, logistics: res.client?.logistics === true, apps: res.apps ?? null, shopName: res.client?.name ?? null });
         setStatus('in');
-      } else {
-        setUser(null);
-        setStatus('out');
+        return 'in';
       }
+      setUser(null);
+      setStatus('out');
+      return 'out';
     } catch (error) {
       if (error?.reason === 'app_not_allowed') {
         retry.current.tries = 0;
         setUser({ apps: error.apps ?? null, permissions: [], roles: [] });
         setStatus('not_theirs');
-        return;
+        return 'not_theirs';
       }
       setUser(null);
       // Only a real "not signed in" (401) or "not allowed" (403) signs someone out (the owner's rule 14, 9 Dec).
@@ -52,6 +53,7 @@ export function AuthProvider({ children }) {
         retry.current.tries += 1;
         retry.current.timer = setTimeout(check, wait);
       }
+      return signedOut ? 'out' : 'unavailable';
     }
   }, []);
 
@@ -88,7 +90,7 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('pageshow', back);
   }, []);
   const tellOtherTabs = useCallback(() => { try { others.current?.postMessage('changed'); } catch { /* closing */ } }, []);
-  const signedIn = useCallback(async () => { forgetInventory(); queryClient.clear(); await checkSession(); tellOtherTabs(); }, [checkSession, queryClient, tellOtherTabs]);
+  const signedIn = useCallback(async () => { forgetInventory(); queryClient.clear(); const now = await checkSession(); tellOtherTabs(); return now; }, [checkSession, queryClient, tellOtherTabs]);
 
   /** Sign out on this device, of Inventory too (23 Dec): the cookie goes, and so does everything this person's screens had loaded. */
   const signOut = useCallback(async () => {

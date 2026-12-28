@@ -92,16 +92,16 @@ export default function Customers() {
   const offersEzy = byWords && words === null && isSentence(typed);
   // Speak to Ezy (28 Dec): the words come into the box, and are searched only when they press Find customers.
   const { user } = useAuth();
-  const speak = useSpeak(user?.id);
   const mayPress = useEzyOn('voice', can('crm:customer:view'));
+  const speak = useSpeak(user?.id, byWords && mayPress);
   const maySpeak = byWords && mayPress && speak.able;
   const pressMic = () => { if (!speak.at) { closeEzy(); setTyped(''); } speak.press(); };
   const findSpoken = () => {
     const said = speak.words.trim().replace(/[.?!।]+$/, '');
     if (said.length < 2) return;
     speak.close();
-    // One or two words may be a name: that is the search as always.
-    if (speak.asks || isSentence(said)) askEzy(said); else setTyped(said);
+    // The server knows the shop's names: "Lakshmi Narayana Rao" is one. Changed by hand, it is judged like anything typed.
+    if (speak.edited ? speak.asks || isSentence(said) : speak.asks) askEzy(said); else setTyped(said);
   };
 
   const setPage = (next) => setParams(p => {
