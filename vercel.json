@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/((?!api/|assets/).*)",
+      "has": [{ "type": "host", "value": "scaleezy-crm-frontend.vercel.app" }],
+      "destination": "https://crm.scaleezy.com/$1",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/v1/:path*",
