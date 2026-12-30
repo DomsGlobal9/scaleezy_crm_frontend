@@ -106,8 +106,7 @@ async function main() {
     await page.getByRole('button', { name: 'Hide' }).click();
     check('...hidden', (await page.getByLabel('Password').getAttribute('type')) === 'password');
     await page.getByLabel('Password').fill('');
-    await page.getByText('Forgot your password?').click();
-    check('"Forgot your password?" says who can set a new one', await page.getByText(/Ask your shop owner or manager/).isVisible());
+    check('"Forgot your password?" leads to the page that sets a new one', (await page.getByRole('link', { name: 'Forgot your password?' }).getAttribute('href')) === 'https://www.scaleezy.com/forgot-password');
     await page.screenshot({ path: path.join(shots, 'signin-desktop.png'), fullPage: true });
 
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -119,7 +118,7 @@ async function main() {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.getByRole('alert').filter({ hasText: 'do not match' }).waitFor({ timeout: 20000 });
     const wrong = await page.getByRole('alert').innerText();
-    check('wrong password: one plain sentence, nothing technical', /That email and password do not match an active account\./.test(wrong) && !/401|Invalid credentials|Unauthorized/.test(wrong), wrong);
+    check('wrong password: one plain sentence, nothing technical', /That email and password do not match an active account\. Check them, or press “Forgot your password\?”/.test(wrong) && !/401|Invalid credentials|Unauthorized/.test(wrong), wrong);
     check('...and still no customers', (await page.getByTestId('customer-row').count()) === 0);
 
     await page.getByLabel('Password').fill(PASSWORD);

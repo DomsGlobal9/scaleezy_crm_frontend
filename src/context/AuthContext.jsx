@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { appsOf, forgetInventory } from '../lib/switchApp';
 import { hideSplash } from '../lib/splash';
+import { LOGIN_PAGE } from '../lib/loginPage';
 
 const AuthContext = createContext(null);
 
@@ -21,6 +22,10 @@ export function AuthProvider({ children }) {
 
   // While the sign-in cannot be checked, it is asked again by itself: after 5, 10, 20, then every 30 seconds.
   const retry = useRef({ timer: null, tries: 0 });
+  // How the sign-in ended, for pages/SignedOut: 'ended' (while this page was in use), 'by_hand' (Sign out was pressed),
+  // 'inventory_not_told' (the same, but it still has to be done there too), or null: nobody was signed in here.
+  const [left, setLeft] = useState(null);
+  const wasIn = useRef(false);
   const checkSession = useCallback(async function check() {
     clearTimeout(retry.current.timer);
     try {
@@ -28,6 +33,8 @@ export function AuthProvider({ children }) {
       retry.current.tries = 0;
       if (res?.authenticated && res.user) {
         setUser({ ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, inventory: res.client?.inventory !== false, logistics: res.client?.logistics === true, apps: res.apps ?? null, shopName: res.client?.name ?? null });
+        wasIn.current = true;
+        setLeft(null);
         setStatus('in');
         return 'in';
       }
@@ -46,7 +53,7 @@ export function AuthProvider({ children }) {
       // No connection, a busy server (429), CRM waking up (502) or Inventory not answering (503) is not that:
       // saying "sign in" would be untrue and would not help, so it waits and asks again by itself.
       const signedOut = error?.statusCode === 401 || error?.statusCode === 403;
-      if (signedOut) forgetInventory();
+      if (signedOut) { forgetInventory(); setLeft(l => l ?? (wasIn.current ? 'ended' : null)); }
       setStatus(signedOut ? 'out' : 'unavailable');
       if (!signedOut) {
         const wait = Math.min(30_000, 5_000 * 2 ** retry.current.tries);
@@ -65,7 +72,7 @@ export function AuthProvider({ children }) {
 
   // A 401 from any request means the sign-in ended while the page was open.
   useEffect(() => {
-    const out = () => { forgetInventory(); setUser(null); setStatus('out'); };
+    const out = () => { forgetInventory(); setLeft(l => l ?? (wasIn.current ? 'ended' : null)); setUser(null); setStatus('out'); };
     window.addEventListener('scaleezy:signed-out', out);
     return () => window.removeEventListener('scaleezy:signed-out', out);
   }, []);
@@ -98,7 +105,11 @@ export function AuthProvider({ children }) {
     let told = null;
     try { told = (await api.post('/auth/logout')).everywhere; } catch { /* already signed out, or offline: the screen still clears */ }
     // Only when there is something to do about it.
-    if (told === false && appsOf(user).includes('inventory')) toast.error('You are signed out of CRM, but Inventory could not be reached. Please sign out there too.', { duration: 10_000 });
+    const tell = told === false && appsOf(user).includes('inventory');
+    // The card says it where the one login page is used (pages/SignedOut); CRM's own page has no place for it.
+    if (tell && !LOGIN_PAGE) toast.error('You are signed out of CRM, but Inventory could not be reached. Please sign out there too.', { duration: 10_000 });
+    setLeft(tell ? 'inventory_not_told' : 'by_hand');
+    wasIn.current = false;
     tellOtherTabs();
     queryClient.clear();
     setUser(null);
@@ -108,6 +119,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     status,
+    left,
     signOut,
     signedIn,
     clientId: user?.clientId || null,

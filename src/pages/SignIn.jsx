@@ -18,9 +18,11 @@ import SignInStory from '../components/SignInStory';
  * The page is kept basic (the owner, 28 Oct): the Scaleezy CRM logo and the form, centred, on a
  * laptop and a phone alike. Made calmer on 17 Dec (the owner chose option "Quiet" of
  * mockups/sign-in-redesign.html): the form sits on one card, with a thin lime thread under the logo.
- * There is no self-service reset, as in Inventory: the shop owner sets passwords in Team members,
- * so a wrong password says so and points there.
+ * A forgotten password is set anew on the website (30 Dec), for Inventory and CRM alike; that page also says what to do
+ * when the email has no login there. A wrong password points to it.
  */
+const FORGOT_PAGE = 'https://www.scaleezy.com/forgot-password';
+
 export default function SignIn() {
   const { signedIn } = useAuth();
   const [email, setEmail] = useState('');
@@ -48,8 +50,8 @@ export default function SignIn() {
       if (await signedIn() === 'out') { askAgain(); setError('Your password is right, but this browser did not keep your sign-in. Allow cookies for this page in the browser’s settings, or open CRM in another browser.'); }
     } catch (e) {
       const said = e?.message || 'Signing in is not possible just now. Please try again in a moment.';
-      // A wrong email or password: say what to do next, since there is no reset by email.
-      setError(e?.statusCode === 401 ? `${said} Check them, or ask your shop owner to set a new password.` : said);
+      // A wrong email or password: say what to do next.
+      setError(e?.statusCode === 401 ? `${said} Check them, or press “Forgot your password?” to set a new one.` : said);
     } finally {
       sending.current = false;
       setBusy(false);
@@ -105,11 +107,7 @@ export default function SignIn() {
               <button type="submit" className="sn-submit" disabled={busy}>
                 {busy ? <><Loader2 size={16} className="animate-spin" /> Signing in…</> : 'Sign in'}
               </button>
-              {/* No self-service reset, as in Inventory: saying so beats trying passwords until locked out. */}
-              <details className="sn-forgot">
-                <summary>Forgot your password?</summary>
-                <p>Ask your shop owner or manager. They can set a new one for you where your team is kept: in Inventory, <strong>Settings → Team members</strong>.</p>
-              </details>
+              <a className="sn-forgot" href={FORGOT_PAGE}>Forgot your password?</a>
             </form>
           )}
           <p className="sn-one">One sign-in for your Scaleezy apps.</p>

@@ -3,8 +3,9 @@ import { DoorOpen, Loader2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import CrmLogo from '../components/CrmLogo';
-import SignIn from './SignIn';
-import { askForCrm, INVENTORY_APP, joinedInventory, keptSecret, ownPath, SECRET, whoIs } from '../lib/switchApp';
+import SignedOut from './SignedOut';
+import { goToLoginPage, OWN_PAGE, takeSignIn } from '../lib/loginPage';
+import { askForCrm, forgetInventory, INVENTORY_APP, joinedInventory, keptSecret, ownPath, SECRET, whoIs } from '../lib/switchApp';
 import { hideSplash, keepSplash, showSplash } from '../lib/splash';
 import { settleRoad } from '../lib/road';
 
@@ -39,6 +40,46 @@ const openWith = (ticket, verifier) => {
   if (!opening.has(ticket)) opening.set(ticket, settleRoad().then(() => api.post('/auth/open', { ticket, verifier })));
   return opening.get(ticket);
 };
+
+const handing = new Map();
+/** The code from the login page and this tab's secret become the sign-in; then one look whether the browser kept it. */
+const comeIn = (code, kept) => {
+  if (!handing.has(code)) handing.set(code, (async () => {
+    await settleRoad();
+    await api.post('/auth/handover', { code, verifier: kept.verifier });
+    try { await api.get('/auth/session'); } catch (e) {
+      if (e?.statusCode === 401) throw { message: NOT_KEPT }; // anything else (a slow server) the next page asks again
+    }
+  })());
+  return handing.get(code);
+};
+const NOT_KEPT = 'Your password is right, but this browser did not keep your sign-in. Allow cookies for this page in the browser’s settings, or open CRM in another browser.';
+const tellOtherTabs = () => { try { new BroadcastChannel('scaleezy-crm-signin').postMessage('changed'); } catch { /* an old browser: its other tabs ask again by themselves */ } };
+
+/** Back from the one login page (lib/loginPage.js), on /open#h=<code>. Never sent round again by itself: said, with a button. */
+export function ComeInPage({ code }) {
+  const [kept] = useState(takeSignIn);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    window.history.replaceState(null, '', '/open');
+    if (!kept || !SECRET.test(code)) { setError('This sign-in was started in another tab or has ended. Please sign in again.'); return; }
+    comeIn(code, kept).then(() => {
+      forgetInventory();
+      tellOtherTabs();
+      // A fresh page: nothing the person before had on this screen stays.
+      keepSplash('crm');
+      window.location.replace(kept.next ?? '/');
+    }, (e) => setError(e?.message || LATER));
+  }, [code, kept]);
+  const again = async () => { setBusy(true); if (!await goToLoginPage(kept?.next)) window.location.assign(OWN_PAGE); };
+  return (
+    <Door title={error ? 'You are not signed in yet' : 'Opening CRM…'} error={error}>
+      <button type="button" className="btn-primary" disabled={busy} onClick={again} data-testid="door-again">Sign in again</button>
+      <a className="btn-secondary" href={OWN_PAGE}>Sign in here instead</a>
+    </Door>
+  );
+}
 
 /** /open: CRM opened from Inventory. Without a ticket it goes to fetch one; with one, the person is signed in here. */
 export function OpenPage({ onArrive }) {
@@ -75,7 +116,7 @@ export function OpenPage({ onArrive }) {
       const here = await openWith(from.ticket, from.kept.verifier);
       joinedInventory(here?.user?.id);
       forgetTry();
-      try { new BroadcastChannel('scaleezy-crm-signin').postMessage('changed'); } catch { /* an old browser: its other tabs ask again by themselves */ }
+      tellOtherTabs();
       // A fresh page: nothing the person before had on this screen stays.
       keepSplash('crm');
       window.location.replace(ownPath(from.kept.next) ?? '/');
@@ -111,7 +152,7 @@ export function ConnectPage() {
   }, [good, signedIn, error, to, user?.id]);
 
   if (!good) return <Door title="This page could not be opened" error="Please go back to the app you came from and try again."><a className="btn-primary" href="/">Open CRM</a></Door>;
-  if (status === 'out') return <SignIn />;
+  if (status === 'out') return <SignedOut />;
   if (error || status === 'unavailable') {
     return (
       <Door title="Inventory did not open" error={error ?? 'Your sign-in could not be checked just now. Please try again in a moment.'}>

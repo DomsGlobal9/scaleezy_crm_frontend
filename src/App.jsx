@@ -5,7 +5,9 @@ import { useAuth } from './context/AuthContext';
 import AppShell, { homeOf } from './components/AppShell';
 import { usePermission } from './hooks/usePermission';
 import SignIn from './pages/SignIn';
-import { ConnectPage, OpenPage } from './pages/AppDoor';
+import SignedOut from './pages/SignedOut';
+import { OWN_PAGE } from './lib/loginPage';
+import { ComeInPage, ConnectPage, OpenPage } from './pages/AppDoor';
 import NotTheirs from './pages/NotTheirs';
 import Arrived from './components/Arrived';
 import Customers from './pages/Customers';
@@ -47,7 +49,8 @@ export default function App() {
   // Between the apps (23 Dec): these two work signed in or not. Already here as the same person: on into CRM with no new load.
   const [door, setDoor] = useState(window.location.pathname);
   const arrive = useCallback((path) => { window.history.replaceState(null, '', path); setDoor(path); }, []);
-  if (door === '/open') return <OpenPage onArrive={arrive} />;
+  const [code] = useState(() => (window.location.pathname === '/open' ? new URLSearchParams(window.location.hash.slice(1)).get('h') : null));
+  if (door === '/open') return code ? <ComeInPage code={code} /> : <OpenPage onArrive={arrive} />;
   if (status === 'checking') {
     return (
       <div className="crm-notice" aria-busy="true">
@@ -56,7 +59,7 @@ export default function App() {
     );
   }
   if (door === '/connect') return <ConnectPage />;
-  if (status === 'out') return <SignIn />;
+  if (status === 'out') return window.location.pathname === OWN_PAGE ? <SignIn /> : <SignedOut />;
   if (status === 'not_theirs') return <NotTheirs />;
   if (status === 'unavailable') {
     return (
