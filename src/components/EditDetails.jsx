@@ -78,7 +78,7 @@ export default function EditDetails({ customer: p, only, onClose }) {
   const title = ask?.kind === 'taken' ? `This number is ${ask.customer.name}'s`
     : ask?.kind === 'near' ? (ask.near.length === 1 ? `Is this ${ask.near[0].name}?` : 'Is this one of these people?')
     : ask?.kind === 'change' ? `Change ${p.name}'s number?`
-    : phoneOnly ? `Add ${p.name}'s number` : `Edit ${p.name}`;
+    : phoneOnly ? `${p.hasWrongNumber ? 'Correct' : 'Add'} ${p.name}'s number` : `Edit ${p.name}`;
   return createPortal(
     <div className="cr-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) closing.current(); }}>
       <div className={`cr-dialog cfm ed${phoneOnly || whoOnly || ask ? '' : ' ed-wide'}`} role="dialog" aria-modal="true" aria-labelledby="ed-title" data-testid="edit-details" data-ask={ask?.kind}>
@@ -184,7 +184,7 @@ export function AddNumber({ customer, className = 'pe-chg', label = 'Add number'
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)} aria-label={`${label}: ${customer.name}`} data-testid="add-number">{label}</button>
-      {open && <EditDetails customer={{ id: customer.id, name: customer.name, phone: null }} only="phone" onClose={() => setOpen(false)} />}
+      {open && <EditDetails customer={{ id: customer.id, name: customer.name, phone: null, hasWrongNumber: !!customer.phone }} only="phone" onClose={() => setOpen(false)} />}
     </>
   );
 }

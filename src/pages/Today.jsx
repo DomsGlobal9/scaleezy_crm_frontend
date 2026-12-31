@@ -25,7 +25,8 @@ const SWATCH = { Pink: '#e0569b', Orange: '#ee8a3c', Red: '#c62f3a', Gold: '#c9a
 const NO_WHATSAPP = {
   stopped: 'Replied STOP: call or talk in person',
   no_consent: 'Has not agreed to WhatsApp offers: a call is best',
-  no_phone: 'No phone number'
+  // Only said beside a number: one that was typed, but is not a mobile number WhatsApp can use (30 Dec).
+  no_phone: 'WhatsApp cannot use this number: check it'
 };
 
 export default function Today() {
@@ -127,13 +128,14 @@ const WISH_WHY = {
   no_consent: 'automatic wishes go only to those who agreed to offers. They have not, so wish them yourself.',
   stopped: 'they asked for no WhatsApp messages, so wish them yourself.',
   no_phone: 'there is no number for them. Add it, or wish them when they come in.',
-  not_reached: 'the automatic wish did not reach them, so wish them yourself.'
+  not_reached: 'the automatic wish did not reach them, so wish them yourself.',
+  bad_phone: 'WhatsApp cannot use their number. Correct it, or call to wish them.'
 };
 function reasonOf(item) {
   const f = item.facts;
   switch (item.kind) {
     case 'wish':
-      return { label: f.what === 'birthday' ? 'Birthday today' : 'Anniversary today', text: <><Who item={item} />: {WISH_WHY[f.why] ?? WISH_WHY.off}</> };
+      return { label: f.what === 'birthday' ? 'Birthday today' : 'Anniversary today', text: <><Who item={item} />: {WISH_WHY[f.why === 'no_phone' && item.customer.phone ? 'bad_phone' : f.why] ?? WISH_WHY.off}</> };
     case 'promise':
       return { label: `${f.lateDays > 0 ? `You promised · ${f.lateDays} ${f.lateDays === 1 ? 'day' : 'days'} late` : 'You promised · due today'}${f.wasFor ? ` · was for ${f.wasFor}` : ''}`, late: f.lateDays > 0, text: <><Who item={item} />: {f.promise}</> };
     case 'lead': {
@@ -212,8 +214,8 @@ function Row({ item, rank, shopName, mayAct }) {
         </div>
       </div>
       <div className="tk-acts">
-        {!item.customer.phone && <AddNumber customer={item.customer} className="tk-btn" />}
-        {!item.whatsapp.allowed && item.customer.phone && <span className="tk-nowa" data-testid="no-whatsapp">{NO_WHATSAPP[item.whatsapp.why] ?? 'No WhatsApp'}</span>}
+        {item.whatsapp.why === 'no_phone' && <AddNumber customer={item.customer} className="tk-btn" label={item.customer.phone ? 'Correct number' : 'Add number'} />}
+        {!item.whatsapp.allowed && item.customer.phone && !(item.kind === 'wish' && item.whatsapp.why === 'no_phone') && <span className="tk-nowa" data-testid="no-whatsapp">{NO_WHATSAPP[item.whatsapp.why] ?? 'No WhatsApp'}</span>}
         {item.whatsapp.allowed && <button type="button" className="tk-btn wa" onClick={() => setComposing(v => !v)} aria-expanded={composing}><MessageCircle size={15} /> WhatsApp</button>}
         {item.customer.phone && <a className="tk-btn call" href={`tel:${item.customer.phone}`} onClick={() => setHow('call')}><Phone size={14} /> {item.kind === 'wish' ? 'Call to wish' : 'Call'}</a>}
         {mayAct && <button type="button" className={`tk-btn done${how ? ' ready' : ''}`} onClick={done} disabled={busy}><Check size={15} /> Done</button>}

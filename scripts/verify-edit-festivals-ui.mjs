@@ -140,13 +140,15 @@ async function main() {
       // The page may be closing while this is still on its way: then there is nobody to answer.
     const res = await route.fetch().catch(() => null); if (!res) return;
     const body = await res.json();
-      body.data.items = [{ key: 'wish|0', kind: 'wish', ref: 'wish:birthday:x', followUpId: null, customer: { id: kavya, name: 'Rama D', firstName: 'Rama', phone: null, groups: [], language: 'en' }, facts: { what: 'birthday', why: 'no_phone' }, whatsapp: { allowed: false, why: 'no_phone' }, context: { spend: null, colours: [], consent: {} } }, ...body.data.items.filter(i => i.kind !== 'wish').slice(0, 1)];
+      body.data.items = [{ key: 'wish|0', kind: 'wish', ref: 'wish:birthday:x', followUpId: null, customer: { id: kavya, name: 'Rama D', firstName: 'Rama', phone: null, groups: [], language: 'en' }, facts: { what: 'birthday', why: 'no_phone' }, whatsapp: { allowed: false, why: 'no_phone' }, context: { spend: null, colours: [], consent: {} } }, { key: 'wish|1', kind: 'wish', ref: 'wish:birthday:y', followUpId: null, customer: { id: kavya, name: 'Sita W', firstName: 'Sita', phone: '9876543210', groups: [], language: 'en' }, facts: { what: 'birthday', why: 'no_phone' }, whatsapp: { allowed: false, why: 'no_phone' }, context: { spend: null, colours: [], consent: {} } }, ...body.data.items.filter(i => i.kind !== 'wish').slice(0, 1)];
       await route.fulfill({ response: res, json: body }).catch(() => {});
     });
     await m.page.goto(`${APP}/today`);
     const row = m.page.getByTestId('talk-row').filter({ hasText: 'Rama D' });
     await row.waitFor();
     check('To do today: a birthday with no number says so and has "Add number"', /no number for them/.test(await row.innerText()) && await row.getByTestId('add-number').count() === 1 && await fits(m.page), await row.innerText());
+    const wrong = m.page.getByTestId('talk-row').filter({ hasText: 'Sita W' });
+    check('...with a number WhatsApp cannot use: said so beside it, never "no number", and it can be corrected', /cannot use their number/.test(await wrong.innerText()) && !/no (phone )?number/i.test(await wrong.innerText()) && /Correct number/.test(await wrong.innerText()), await wrong.innerText());
     await m.ctx.close();
 
     console.log('\n2. The shop\'s own festivals');

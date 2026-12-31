@@ -139,7 +139,7 @@ const parts = {
   async twoShops() {
     const { ctx, page } = await open(PHONE);
     await page.goto(`${APP}/today`); await onSite(page); await type(page, PASSWORD, 'crm-two-shops@example.invalid');
-    const shops = REAL ? page.locator('.login-in .grid button') : page.locator('#shops button');
+    const shops = REAL ? page.locator('.login-in .grid.gap-3 .login-go') : page.locator('#shops button');
     await shops.nth(1).waitFor({ timeout: 15000 }); await shops.first().click(); await shell(page);
     check('one email in two shops: chosen there, opened here', await token(ctx));
     await ctx.close();
